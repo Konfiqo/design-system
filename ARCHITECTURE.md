@@ -103,23 +103,25 @@ and tree-shakable).
 Allowed internal dependencies (runtime = `dependencies` / `peerDependencies`). The config
 packages are always allowed as `devDependencies`.
 
-| Package                              | May depend on (runtime)                                 | Notes                                                              |
-| ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------ |
-| `typescript-config`, `eslint-config` | —                                                       | private leaves                                                     |
-| `token-engine`                       | —                                                       | build tooling, never shipped in a UI bundle                        |
-| `tokens`                             | —                                                       | `token-engine` as **devDependency only** (it builds the artifacts) |
-| `assets`                             | —                                                       |                                                                    |
-| `foundations`                        | `tokens`                                                |                                                                    |
-| `icons-react`                        | `tokens`, `foundations`                                 | web only                                                           |
-| `icons-react-native`                 | `tokens`, `foundations`                                 | native only                                                        |
-| `react`                              | `tokens`, `foundations`, `assets`, `icons-react`        | web only                                                           |
-| `react-native`                       | `tokens`, `foundations`, `assets`, `icons-react-native` | native only                                                        |
-| `docs`, `playground` (apps)          | web packages + shared                                   | leaves                                                             |
-| `mobile-playground` (app)            | native packages + shared                                | leaves                                                             |
-| `workspace-scripts`                  | —                                                       | private tooling                                                    |
+| Package                              | May depend on (runtime)                                 | Notes                                                                       |
+| ------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `typescript-config`, `eslint-config` | —                                                       | private leaves                                                              |
+| `token-engine`                       | —                                                       | build tooling, never shipped in a UI bundle                                 |
+| `tokens`                             | —                                                       | `token-engine` as **devDependency only** (it builds the artifacts)          |
+| `assets`                             | —                                                       |                                                                             |
+| `foundations`                        | `tokens`                                                |                                                                             |
+| `theme`                              | —                                                       | `tokens` as **devDependency only** (data embedded at build time); ESM + CJS |
+| `icons-react`                        | `tokens`, `foundations`                                 | web only                                                                    |
+| `icons-react-native`                 | `tokens`, `foundations`                                 | native only                                                                 |
+| `react`                              | `tokens`, `foundations`, `assets`, `icons-react`        | web only                                                                    |
+| `react-native`                       | `tokens`, `foundations`, `assets`, `icons-react-native` | native only                                                                 |
+| `docs`, `playground` (apps)          | web packages + shared                                   | leaves                                                                      |
+| `mobile-playground` (app)            | native packages + shared                                | leaves                                                                      |
+| `workspace-scripts`                  | —                                                       | private tooling                                                             |
 
 ```
-token-engine ··(dev)··> tokens ──> foundations ──┬──> icons-react ──────> react
+token-engine ··(dev)··> tokens ··(dev)··> theme
+                         tokens ──> foundations ──┬──> icons-react ──────> react
                                                  ├──> icons-react-native ──> react-native
                                   assets ────────┴──> react / react-native
 ```

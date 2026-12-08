@@ -16,3 +16,5 @@ test-results/
 
 # Agent workspace
 .superpowers/
+# Generated from @konfiqo/tokens at build time
+packages/theme/src/generated/

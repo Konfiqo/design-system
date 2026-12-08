@@ -6,3 +6,4 @@ coverage
 .superpowers
 # Intentionally malformed fixtures
 **/test-fixtures/**/broken*.json
+packages/theme/src/generated
