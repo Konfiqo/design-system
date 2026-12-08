@@ -31,3 +31,10 @@ export {
 } from './document/schema.js';
 export { validateThemeDocument, type ValidationResult } from './document/validate.js';
 export { resolveTheme, ThemeError, type ResolvedTheme } from './resolve/resolve.js';
+export {
+  BODY_TEXT_RATIO,
+  checkContrast,
+  CONTRAST_PAIRS,
+  newContrastFailures,
+  type ContrastResult,
+} from './contrast.js';
