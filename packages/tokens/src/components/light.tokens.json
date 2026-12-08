@@ -1,0 +1,50 @@
+{
+  "sidebar": {
+    "$type": "color",
+    "background": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.98, 0.002, 270]
+      }
+    },
+    "foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.18, 0.01, 270]
+      }
+    },
+    "primary": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.45, 0.2, 265]
+      }
+    },
+    "on-primary": {
+      "$value": "{color.neutral.50}"
+    },
+    "accent": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.955, 0.01, 270]
+      }
+    },
+    "on-accent": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.18, 0.01, 270]
+      }
+    },
+    "border": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.92, 0.005, 270]
+      }
+    },
+    "ring": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.55, 0.15, 265]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "base": {
+      "$value": "{radius.lg}",
+      "$description": "Base corner radius; component radii derive from it."
+    }
+  },
+  "motion": {
+    "hover-lift": {
+      "$type": "dimension",
+      "$value": {
+        "value": -2,
+        "unit": "px"
+      },
+      "$description": "Vertical offset of interactive cards on hover."
+    }
+  }
+}

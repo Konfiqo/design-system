@@ -5,7 +5,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!**/*.test.tsx", "!README.md"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!**/*.test.tsx", "!README.md", "!test/**"],
       "outputs": ["dist/**"]
     },
     "typecheck": {
@@ -22,6 +22,18 @@
     },
     "clean": {
       "cache": false
+    },
+    "@konfiqo/tokens#test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "@konfiqo/tokens#typecheck": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "@konfiqo/tokens#lint": {
+      "dependsOn": ["build"],
+      "outputs": []
     }
   }
 }

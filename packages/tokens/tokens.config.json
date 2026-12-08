@@ -1,0 +1,22 @@
+{
+  "prefix": "ds",
+  "selectors": { "light": ":root", "dark": ".dark", "compat": ":root, [data-ds-theme]" },
+  "base": {
+    "shared": [
+      "src/primitives/color.tokens.json",
+      "src/primitives/dimension.tokens.json",
+      "src/primitives/typography.tokens.json",
+      "src/primitives/motion.tokens.json",
+      "src/primitives/opacity.tokens.json",
+      "src/primitives/z-index.tokens.json",
+      "src/primitives/breakpoint.tokens.json",
+      "src/primitives/icon.tokens.json",
+      "src/semantic/shared.tokens.json"
+    ],
+    "light": ["src/semantic/light.tokens.json", "src/components/light.tokens.json"],
+    "dark": ["src/semantic/dark.tokens.json", "src/components/dark.tokens.json"]
+  },
+  "presets": [{ "id": "default", "name": "Default", "shared": [], "light": [], "dark": [] }],
+  "defaultPreset": "default",
+  "compat": "src/compat.json"
+}

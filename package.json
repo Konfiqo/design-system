@@ -17,7 +17,9 @@
     "check:workspace": "pnpm --filter @konfiqo/workspace-scripts run check",
     "validate": "pnpm run format:check && pnpm run check:workspace && turbo run typecheck lint test build",
     "changeset": "changeset",
-    "version-packages": "changeset version"
+    "version-packages": "changeset version",
+    "tokens:validate": "pnpm --filter @konfiqo/tokens run tokens:validate",
+    "tokens:build": "pnpm --filter @konfiqo/tokens run build"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

@@ -1,0 +1,11 @@
+{
+  "opacity": {
+    "$type": "number",
+    "disabled": {
+      "$value": 0.5
+    },
+    "muted": {
+      "$value": 0.7
+    }
+  }
+}

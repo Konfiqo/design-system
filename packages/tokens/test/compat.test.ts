@@ -1,0 +1,53 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { compat, tokens } from '../dist/index.js';
+
+interface Legacy {
+  root: Record<string, string>;
+  light: Record<string, string>;
+  dark: Record<string, string>;
+}
+
+const legacy = JSON.parse(
+  await readFile(join(import.meta.dirname, 'fixtures/legacy-default.json'), 'utf8'),
+) as Legacy;
+
+const resolve = (mode: 'light' | 'dark', legacyName: string): string | undefined => {
+  const target = compat[legacyName];
+  if (target === undefined) return undefined;
+  return tokens[mode][target] ?? tokens.shared[target];
+};
+
+describe('legacy compatibility (default preset)', () => {
+  it('covers exactly the legacy variables', () => {
+    const expected = [
+      ...new Set([
+        ...Object.keys(legacy.root),
+        ...Object.keys(legacy.light),
+        ...Object.keys(legacy.dark),
+      ]),
+    ].sort();
+    expect(expected).toHaveLength(57);
+    expect(Object.keys(compat).sort()).toEqual(expected);
+  });
+
+  it('reproduces the legacy default in light', () => {
+    for (const [name, value] of Object.entries(legacy.light)) {
+      expect.soft(resolve('light', name), name).toBe(value);
+    }
+  });
+
+  it('reproduces the legacy default in dark', () => {
+    for (const [name, value] of Object.entries(legacy.dark)) {
+      expect.soft(resolve('dark', name), name).toBe(value);
+    }
+  });
+
+  it('reproduces the mode-independent legacy variables', () => {
+    for (const [name, value] of Object.entries(legacy.root)) {
+      const target = compat[name];
+      expect.soft(target === undefined ? undefined : tokens.shared[target], name).toBe(value);
+    }
+  });
+});
