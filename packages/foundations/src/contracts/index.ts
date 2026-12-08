@@ -1,6 +1,10 @@
 import type { ComponentContract } from '../contract.js';
 import {
+  checkboxContract,
   fieldContract,
+  radioGroupContract,
+  selectContract,
+  switchContract,
   inputContract,
   labelContract,
   nativeSelectContract,
@@ -37,4 +41,8 @@ export const CONTRACTS: readonly ComponentContract[] = Object.freeze([
   inputContract,
   textareaContract,
   nativeSelectContract,
+  checkboxContract,
+  switchContract,
+  radioGroupContract,
+  selectContract,
 ]);

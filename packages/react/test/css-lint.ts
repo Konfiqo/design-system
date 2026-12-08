@@ -48,7 +48,8 @@ export function lintCss(css: string, tokens: Set<string>, declared: Set<string>)
   }
   for (const m of body.matchAll(/var\(\s*(--[\w-]+)/g)) {
     const name = m[1] ?? '';
-    if (name.startsWith('--_')) continue;
+    // Private (`--_x`) and Radix runtime variables (`--radix-select-trigger-width`) are not tokens.
+    if (name.startsWith('--_') || name.startsWith('--radix-')) continue;
     if (!name.startsWith('--ds-')) problems.push(`non-design-system variable ${name}`);
     else if (!tokens.has(name) && !declared.has(name)) problems.push(`unknown token ${name}`);
   }

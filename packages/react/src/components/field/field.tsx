@@ -43,22 +43,24 @@ export function Field({
       ? children.props.id
       : undefined;
   const id = ownId ?? `${generated}-control`;
+  const labelId = `${generated}-label`;
   const descriptionId = description ? `${generated}-description` : undefined;
   const errorId = error ? `${generated}-error` : undefined;
   const invalid = Boolean(error);
   const value = useMemo(
     () => ({
       id,
+      labelId,
       describedBy: [descriptionId, errorId].filter(Boolean).join(' ') || undefined,
       invalid,
       required,
       disabled,
     }),
-    [id, descriptionId, errorId, invalid, required, disabled],
+    [id, labelId, descriptionId, errorId, invalid, required, disabled],
   );
   return (
     <div {...rest} className={cx(styles.root, className)} data-invalid={invalid ? '' : undefined}>
-      <Label htmlFor={id} required={required}>
+      <Label id={labelId} htmlFor={id} required={required}>
         {label}
       </Label>
       {description ? (

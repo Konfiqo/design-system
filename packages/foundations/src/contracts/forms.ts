@@ -73,3 +73,86 @@ export const nativeSelectContract = defineContract({
   },
   example: '<NativeSelect options={[{ value: "tr", label: "Türkiye" }]} placeholder="Ülke" />',
 });
+
+export const checkboxContract = defineContract({
+  name: 'Checkbox',
+  description: 'A checkbox with an optional label; supports an indeterminate state.',
+  props: {
+    checked: { type: 'boolean', description: "Controlled state: true, false or 'indeterminate'." },
+    defaultChecked: {
+      type: 'boolean',
+      default: false,
+      description: 'Initial state when uncontrolled.',
+    },
+    onCheckedChange: { type: 'function', description: 'Called with the new state.' },
+    label: { type: 'node', description: 'Clickable label (omit inside a Field).' },
+    description: { type: 'node', description: 'Help text under the label.' },
+    disabled: { type: 'boolean', default: false, description: 'Disables it.' },
+    invalid: { type: 'boolean', default: false, description: 'Invalid styling and aria-invalid.' },
+  },
+  example: '<Checkbox label="Koşulları kabul ediyorum" />',
+});
+
+export const switchContract = defineContract({
+  name: 'Switch',
+  description: 'An on/off toggle that takes effect immediately.',
+  props: {
+    checked: { type: 'boolean', description: 'Controlled state.' },
+    defaultChecked: {
+      type: 'boolean',
+      default: false,
+      description: 'Initial state when uncontrolled.',
+    },
+    onCheckedChange: { type: 'function', description: 'Called with the new state.' },
+    label: { type: 'node', description: 'Clickable label (omit inside a Field).' },
+    size: { values: ['md', 'sm'], default: 'md', description: 'Track size.' },
+    disabled: { type: 'boolean', default: false, description: 'Disables it.' },
+  },
+  example: '<Switch label="Bildirimler" defaultChecked />',
+});
+
+export const radioGroupContract = defineContract({
+  name: 'RadioGroup',
+  description: 'Pick exactly one of a few visible options.',
+  props: {
+    options: {
+      type: 'array',
+      required: true,
+      description: 'Items: { value, label, description?, disabled? }.',
+    },
+    value: { type: 'string', description: 'Controlled value.' },
+    defaultValue: { type: 'string', description: 'Initial value when uncontrolled.' },
+    onValueChange: { type: 'function', description: 'Called with the new value.' },
+    orientation: {
+      values: ['vertical', 'horizontal'],
+      default: 'vertical',
+      description: 'Layout and arrow-key axis.',
+    },
+    disabled: { type: 'boolean', default: false, description: 'Disables every option.' },
+  },
+  example: '<RadioGroup aria-label="Teslimat" options={[{ value: "std", label: "Standart" }]} />',
+});
+
+export const selectContract = defineContract({
+  name: 'Select',
+  description: 'Pick one option from a styled list (keyboard and typeahead).',
+  props: {
+    options: { type: 'array', description: 'Items: { value, label, disabled? }.' },
+    groups: {
+      type: 'array',
+      description: 'Grouped items: { label, options }[] (instead of options).',
+    },
+    value: { type: 'string', description: 'Controlled value.' },
+    defaultValue: { type: 'string', description: 'Initial value when uncontrolled.' },
+    onValueChange: { type: 'function', description: 'Called with the new value.' },
+    placeholder: { type: 'string', description: 'Shown while nothing is selected.' },
+    size: {
+      values: ['md', 'sm', 'lg'],
+      default: 'md',
+      description: 'Height from the control-size tokens.',
+    },
+    invalid: { type: 'boolean', default: false, description: 'Invalid styling and aria-invalid.' },
+    disabled: { type: 'boolean', default: false, description: 'Disables it.' },
+  },
+  example: '<Select aria-label="Durum" options={[{ value: "open", label: "Açık" }]} />',
+});
