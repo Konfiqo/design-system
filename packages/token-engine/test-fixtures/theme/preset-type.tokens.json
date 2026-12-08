@@ -1,0 +1,5 @@
+{
+  "color": {
+    "text": { "default": { "$type": "dimension", "$value": { "value": 1, "unit": "px" } } }
+  }
+}

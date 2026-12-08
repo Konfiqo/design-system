@@ -1,0 +1,6 @@
+{
+  "color": {
+    "$type": "color",
+    "text": { "nope": { "$value": { "colorSpace": "oklch", "components": [0.3, 0, 0] } } }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "color": {
+    "$type": "color",
+    "text": { "default": { "$value": { "colorSpace": "oklch", "components": [0.3, 0.05, 260] } } }
+  }
+}

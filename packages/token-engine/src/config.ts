@@ -95,5 +95,5 @@ export async function loadConfig(configPath: string): Promise<TokenConfig> {
   }
   if (issues.length > 0) throw new TokenError(issues);
 
-  return { prefix, selectors, base, presets, defaultPreset, compat, configDir };
+  return { prefix, selectors, base, presets, defaultPreset, compat, compatFile, configDir };
 }

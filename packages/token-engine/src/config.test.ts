@@ -11,6 +11,7 @@ describe('loadConfig', () => {
     expect(config.configDir).toBe(dir);
     expect(config.base.light).toEqual([join(dir, 'src/light.tokens.json')]);
     expect(config.compat).toEqual({ '--radius': 'radius.base' });
+    expect(config.compatFile).toBe(join(dir, 'src/compat.json'));
     expect(config.presets.map((p) => p.id)).toEqual(['default']);
   });
 

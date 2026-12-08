@@ -1,0 +1,6 @@
+{
+  "color": {
+    "$type": "color",
+    "neutral": { "0": { "$value": { "colorSpace": "oklch", "components": [1, 0, 0] } } }
+  }
+}

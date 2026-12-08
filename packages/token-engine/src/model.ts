@@ -57,5 +57,7 @@ export interface TokenConfig {
   readonly defaultPreset: string;
   /** Legacy CSS variable → token path, in output order. */
   readonly compat: Readonly<Record<string, string>>;
+  /** Absolute path of the compat file, for error messages. */
+  readonly compatFile: string;
   readonly configDir: string;
 }
