@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@konfiqo/foundations": "workspace:^",
+    "@konfiqo/icons-react": "workspace:^",
     "@konfiqo/tokens": "workspace:^",
     "radix-ui": "^1.8.4"
   },

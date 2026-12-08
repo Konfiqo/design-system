@@ -37,3 +37,10 @@ export type {
 } from './components/text/text.js';
 export { Link } from './components/link/link.js';
 export type { LinkProps } from './components/link/link.js';
+
+export { Button } from './components/button/button.js';
+export type { ButtonProps, ButtonSize, ButtonVariant } from './components/button/button.js';
+export { IconButton } from './components/icon-button/icon-button.js';
+export type { IconButtonProps } from './components/icon-button/icon-button.js';
+export { Spinner } from './components/spinner/spinner.js';
+export type { SpinnerProps, SpinnerSize } from './components/spinner/spinner.js';

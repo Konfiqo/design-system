@@ -374,6 +374,9 @@ importers:
       '@konfiqo/foundations':
         specifier: workspace:^
         version: link:../foundations
+      '@konfiqo/icons-react':
+        specifier: workspace:^
+        version: link:../icons-react
       '@konfiqo/tokens':
         specifier: workspace:^
         version: link:../tokens

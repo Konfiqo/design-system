@@ -1,4 +1,5 @@
 import type { ComponentContract } from '../contract.js';
+import { buttonContract, iconButtonContract, spinnerContract } from './actions.js';
 import {
   gridContract,
   separatorContract,
@@ -7,6 +8,7 @@ import {
 } from './layout.js';
 import { headingContract, linkContract, textContract } from './typography.js';
 
+export * from './actions.js';
 export * from './layout.js';
 export * from './typography.js';
 
@@ -19,4 +21,7 @@ export const CONTRACTS: readonly ComponentContract[] = Object.freeze([
   headingContract,
   textContract,
   linkContract,
+  buttonContract,
+  iconButtonContract,
+  spinnerContract,
 ]);
