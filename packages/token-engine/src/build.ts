@@ -7,13 +7,13 @@ import { toTree } from './names.js';
 import type { ResolvedToken } from './resolve.js';
 import { resolveTheme, validateAll, type ResolvedTheme } from './theme.js';
 
-export type Platform = 'web' | 'json';
-export const PLATFORMS: readonly Platform[] = ['web', 'json'];
+export type Platform = 'web' | 'json' | 'data';
+export const PLATFORMS: readonly Platform[] = ['web', 'json', 'data'];
 
 export interface BuildOptions {
   readonly outDir: string;
   readonly platforms: readonly Platform[];
-  /** Presets to emit as JSON; all presets when omitted. */
+  /** Presets to emit as JSON and data; all presets when omitted. */
   readonly presets?: readonly string[];
 }
 
@@ -70,6 +70,14 @@ async function format(
   }
   const css = typeof output?.output === 'string' ? output.output : '';
   return { css, vars: new Map([...vars].sort(([a], [b]) => a.localeCompare(b))), names };
+}
+
+/** Token path → `{ type, value }` with aliases resolved, sorted by path. */
+function dataRecord(
+  tokens: Iterable<ResolvedToken>,
+): Record<string, { type: string; value: unknown }> {
+  const sorted = [...tokens].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return Object.fromEntries(sorted.map((t) => [t.path, { type: t.type, value: t.value }]));
 }
 
 const record = (vars: Map<string, string>): Record<string, string> => Object.fromEntries(vars);
@@ -162,6 +170,19 @@ export async function buildArtifacts(
         dark: record(vars.dark),
       };
       files.set(`json/${id}.json`, `${JSON.stringify(content, null, 2)}\n`);
+    }
+  }
+
+  if (options.platforms.includes('data')) {
+    const wanted = options.presets ?? config.presets.map((p) => p.id);
+    for (const id of wanted) {
+      const theme = await resolveTheme(config, id);
+      const content = {
+        shared: dataRecord(theme.shared.values()),
+        light: dataRecord(theme.light.values()),
+        dark: dataRecord(theme.dark.values()),
+      };
+      files.set(`data/${id}.json`, `${JSON.stringify(content, null, 2)}\n`);
     }
   }
 
