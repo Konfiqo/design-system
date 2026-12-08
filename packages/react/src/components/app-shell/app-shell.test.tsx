@@ -84,6 +84,30 @@ describe('AppShell', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Panel' })).toBeTruthy();
   });
 
+  it('renders no banner when topBar is omitted', () => {
+    const { container } = render(
+      <AppShell sidebar={<Sidebar label="Ana menü" />}>x</AppShell>,
+    );
+    expect(screen.queryByRole('banner')).toBeNull();
+    expect(container.firstElementChild?.hasAttribute('data-no-topbar')).toBe(true);
+  });
+
+  it('keeps the top bar when given', () => {
+    const { container } = render(<Shell />);
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(container.firstElementChild?.hasAttribute('data-no-topbar')).toBe(false);
+  });
+
+  it('renders exactly one main without a top bar', () => {
+    render(<AppShell sidebar={<Sidebar label="Ana menü" />}>x</AppShell>);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
+  it('zeroes the top bar height without a top bar', () => {
+    const css = readFileSync(join(srcDir, 'components/app-shell/app-shell.module.css'), 'utf8');
+    expect(css).toMatch(/\[data-no-topbar\]\s*\{[^}]*--ds-shell-topbar-height:\s*0px/);
+  });
+
   it('marks the active item and shows badges', () => {
     render(<Shell />);
     const nav = screen.getByRole('navigation', { name: 'Ana menü' });
