@@ -1,5 +1,6 @@
 import { composeStories } from '@storybook/react';
 import { render } from '@testing-library/react';
+import type { ComponentType } from 'react';
 import { describe, expect, it } from 'vitest';
 import { DesignSystemProvider } from '../src/index.js';
 import { expectNoAxeViolations } from './axe.js';
@@ -19,7 +20,8 @@ describe('stories', () => {
         const stories = composeStories((await import(file)) as StoryModule);
         const entries = Object.entries(stories);
         expect(entries.length).toBeGreaterThan(0);
-        for (const [name, Story] of entries) {
+        for (const [name, composed] of entries) {
+          const Story = composed as ComponentType;
           const { container, unmount } = render(
             <DesignSystemProvider>
               <Story />

@@ -1,0 +1,20 @@
+/* Text color stays readable on every surface; the brand shows in the underline. */
+.root {
+  color: var(--ds-color-text-default);
+  text-decoration-line: underline;
+  text-decoration-color: var(--ds-color-action-primary);
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+  border-radius: var(--ds-radius-xs);
+  transition: text-decoration-thickness var(--ds-motion-duration-fast)
+    var(--ds-motion-easing-standard);
+
+  &:hover {
+    text-decoration-thickness: 0.15em;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 2px;
+  }
+}

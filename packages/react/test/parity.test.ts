@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { CONTRACTS } from '@konfiqo/foundations';
 import { describe, expect, it } from 'vitest';
 import * as api from '../src/index.js';
-import { srcDir } from './css-lint.js';
+import { srcDir, tokenVariables } from './css-lint.js';
 
 /** Exports that are not components of the closed vocabulary. */
 const INFRASTRUCTURE = new Set(['DesignSystemProvider']);
@@ -42,12 +42,10 @@ describe('contracts, exports, stories and manifest agree', () => {
       components: ManifestEntry[];
     };
     expect(manifest.components.map((c) => c.name)).toEqual(CONTRACTS.map((c) => c.name));
+    expect(manifest.components.find((c) => c.name === 'Stack')?.tokens).toContain('--ds-space-4');
+    const tokens = tokenVariables();
     for (const entry of manifest.components) {
-      const hasCss = existsSync(
-        join(srcDir, `components/${kebab(entry.name)}/${kebab(entry.name)}.module.css`),
-      );
-      if (hasCss) expect(entry.tokens.length, entry.name).toBeGreaterThan(0);
-      for (const t of entry.tokens) expect(t).toMatch(/^--ds-/);
+      for (const t of entry.tokens) expect(tokens.has(t), `${entry.name}: ${t}`).toBe(true);
     }
   });
 
