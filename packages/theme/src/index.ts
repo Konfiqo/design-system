@@ -30,3 +30,4 @@ export {
   type ThemeDocument,
 } from './document/schema.js';
 export { validateThemeDocument, type ValidationResult } from './document/validate.js';
+export { resolveTheme, ThemeError, type ResolvedTheme } from './resolve/resolve.js';
