@@ -21,6 +21,7 @@ const componentExports = Object.entries(api)
 interface ManifestEntry {
   name: string;
   tokens: string[];
+  cssVariables: string[];
 }
 const manifestPath = join(import.meta.dirname, '../dist/manifest.json');
 
@@ -43,6 +44,11 @@ describe('contracts, exports, stories and manifest agree', () => {
     };
     expect(manifest.components.map((c) => c.name)).toEqual(CONTRACTS.map((c) => c.name));
     expect(manifest.components.find((c) => c.name === 'Stack')?.tokens).toContain('--ds-space-4');
+    expect(manifest.components.find((c) => c.name === 'AppShell')?.cssVariables).toEqual([
+      '--ds-shell-sidebar-width',
+      '--ds-shell-topbar-height',
+      '--ds-shell-viewport-height',
+    ]);
     const tokens = tokenVariables();
     for (const entry of manifest.components) {
       for (const t of entry.tokens) expect(tokens.has(t), `${entry.name}: ${t}`).toBe(true);

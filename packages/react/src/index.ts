@@ -161,3 +161,26 @@ export type { DatePickerProps } from './components/date-picker/date-picker.js';
 export type { PickerProps } from './components/date-picker/picker-frame.js';
 export { DateRangePicker } from './components/date-range-picker/date-range-picker.js';
 export type { DateRangePickerProps } from './components/date-range-picker/date-range-picker.js';
+
+export { AppShell } from './components/app-shell/app-shell.js';
+export type { AppShellProps } from './components/app-shell/app-shell.js';
+export {
+  Sidebar,
+  SidebarItem,
+  SidebarSection,
+  SidebarTrigger,
+} from './components/sidebar/sidebar.js';
+export type {
+  SidebarItemProps,
+  SidebarProps,
+  SidebarSectionProps,
+  SidebarTriggerProps,
+} from './components/sidebar/sidebar.js';
+export { TopBar } from './components/top-bar/top-bar.js';
+export type { TopBarProps } from './components/top-bar/top-bar.js';
+export { Breadcrumbs } from './components/breadcrumbs/breadcrumbs.js';
+export type { BreadcrumbItem, BreadcrumbsProps } from './components/breadcrumbs/breadcrumbs.js';
+export { Page, PageBody, PageHeader } from './components/page/page.js';
+export type { PageHeaderProps, PageLayout, PageProps, PageWidth } from './components/page/page.js';
+export { useShell } from './internal/shell-context.js';
+export type { ShellState } from './internal/shell-context.js';

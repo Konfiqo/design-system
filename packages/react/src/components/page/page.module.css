@@ -1,0 +1,87 @@
+.root {
+  inline-size: 100%;
+  margin-inline: auto;
+  padding: var(--ds-space-6);
+
+  &[data-width='default'] {
+    max-inline-size: 80rem;
+  }
+  &[data-width='narrow'] {
+    max-inline-size: 48rem;
+  }
+  &[data-width='wide'] {
+    max-inline-size: 120rem;
+  }
+  &[data-width='full'] {
+    max-inline-size: none;
+  }
+
+  /* The one place a page derives its height from the viewport (through the shell variables). */
+  &[data-layout='fill'] {
+    display: flex;
+    flex-direction: column;
+    block-size: calc(var(--ds-shell-viewport-height, 100dvh) - var(--ds-shell-topbar-height, 0px));
+    overflow: hidden;
+  }
+
+  @media (max-width: 767.98px) {
+    padding: var(--ds-space-4);
+  }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--ds-space-2);
+  margin-block-end: var(--ds-space-6);
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--ds-color-text-default);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-2xl);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
+.body {
+  min-inline-size: 0;
+
+  .root[data-layout='fill'] & {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+}

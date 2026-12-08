@@ -1,10 +1,10 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 
-// jsdom gaps that Radix relies on, defined only where jsdom lacks them.
+// jsdom gaps that Radix relies on, defined only where jsdom lacks them (absent or undefined).
 const noop = (): undefined => undefined;
 function polyfill(target: object, key: string, value: unknown): void {
-  if (!(key in target))
+  if ((target as Record<string, unknown>)[key] === undefined)
     Object.defineProperty(target, key, { value, configurable: true, writable: true });
 }
 polyfill(

@@ -1,0 +1,31 @@
+.root {
+  --ds-shell-sidebar-width: var(--ds-size-shell-sidebar);
+  --ds-shell-topbar-height: var(--ds-size-shell-topbar);
+  --ds-shell-viewport-height: 100dvh;
+
+  display: grid;
+  grid-template-columns: var(--ds-shell-sidebar-width) minmax(0, 1fr);
+  min-block-size: 100%;
+  background-color: var(--ds-color-surface-canvas);
+  color: var(--ds-color-text-default);
+
+  &[data-collapsed] {
+    --ds-shell-sidebar-width: var(--ds-size-shell-sidebar-collapsed);
+  }
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: var(--ds-shell-viewport-height);
+}
+
+.main {
+  flex: 1;
+  min-inline-size: 0;
+}

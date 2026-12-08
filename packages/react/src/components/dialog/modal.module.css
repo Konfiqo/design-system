@@ -10,7 +10,8 @@
   z-index: var(--ds-z-index-modal);
   display: flex;
   flex-direction: column;
-  max-block-size: calc(100dvh - var(--ds-space-8));
+  /* Fixed: percentages resolve against the viewport, so no viewport units are needed. */
+  max-block-size: calc(100% - var(--ds-space-8));
   border: var(--ds-border-width-thin) solid var(--ds-color-border-default);
   background-color: var(--ds-color-surface-popover);
   color: var(--ds-color-text-on-popover);
@@ -25,7 +26,7 @@
 .dialog {
   inset-block-start: 50%;
   inset-inline-start: 50%;
-  inline-size: calc(100vw - var(--ds-space-8));
+  inline-size: calc(100% - var(--ds-space-8));
   border-radius: var(--ds-radius-lg);
   transform: translate(-50%, -50%);
 
@@ -42,19 +43,19 @@
     max-inline-size: 64rem;
   }
   &[data-size='full'] {
-    inline-size: calc(100vw - var(--ds-space-8));
-    block-size: calc(100dvh - var(--ds-space-8));
+    inline-size: calc(100% - var(--ds-space-8));
+    block-size: calc(100% - var(--ds-space-8));
   }
 }
 
 .sheet {
-  max-block-size: 100dvh;
+  max-block-size: 100%;
   border-radius: 0;
 
   &[data-side='right'],
   &[data-side='left'] {
     inset-block: 0;
-    inline-size: calc(100vw - var(--ds-space-12));
+    inline-size: calc(100% - var(--ds-space-12));
   }
   &[data-side='right'] {
     inset-inline-end: 0;
@@ -88,15 +89,15 @@
   }
   &[data-side='top'][data-size='sm'],
   &[data-side='bottom'][data-size='sm'] {
-    max-block-size: 30dvh;
+    max-block-size: 30%;
   }
   &[data-side='top'][data-size='md'],
   &[data-side='bottom'][data-size='md'] {
-    max-block-size: 50dvh;
+    max-block-size: 50%;
   }
   &[data-side='top'][data-size='lg'],
   &[data-side='bottom'][data-size='lg'] {
-    max-block-size: 80dvh;
+    max-block-size: 80%;
   }
 }
 

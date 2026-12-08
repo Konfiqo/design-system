@@ -1,0 +1,36 @@
+.root {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--ds-z-index-sticky);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ds-space-3);
+  block-size: var(--ds-shell-topbar-height, var(--ds-size-shell-topbar));
+  padding-inline: var(--ds-space-3);
+  border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-default);
+  background-color: var(--ds-color-surface-canvas);
+  color: var(--ds-color-text-default);
+}
+
+.start {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+
+.center {
+  display: flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.end {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+}

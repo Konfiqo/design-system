@@ -30,6 +30,13 @@ import {
   tooltipContract,
 } from './overlays.js';
 import { calendarContract, datePickerContract, dateRangePickerContract } from './dates.js';
+import {
+  appShellContract,
+  breadcrumbsContract,
+  pageContract,
+  sidebarContract,
+  topBarContract,
+} from './shell.js';
 import { buttonContract, iconButtonContract, spinnerContract } from './actions.js';
 import {
   gridContract,
@@ -43,6 +50,7 @@ export * from './actions.js';
 export * from './display.js';
 export * from './overlays.js';
 export * from './dates.js';
+export * from './shell.js';
 export * from './forms.js';
 export * from './layout.js';
 export * from './typography.js';
@@ -86,4 +94,9 @@ export const CONTRACTS: readonly ComponentContract[] = Object.freeze([
   calendarContract,
   datePickerContract,
   dateRangePickerContract,
+  appShellContract,
+  sidebarContract,
+  topBarContract,
+  breadcrumbsContract,
+  pageContract,
 ]);
