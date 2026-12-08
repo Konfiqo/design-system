@@ -3,14 +3,8 @@
   "compilerOptions": {
     "rootDir": "${configDir}",
     "noEmit": true,
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": [
-    "src",
-    "test",
-    "scripts"
-  ]
+  "include": ["src", "test", "scripts"]
 }
