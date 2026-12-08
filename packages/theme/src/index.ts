@@ -4,3 +4,14 @@ export { MODES } from './types.js';
 export { formatValue } from './value/format.js';
 export { cssVarName } from './value/names.js';
 export { parseColor, parseValue, type ColorValue, type ParseResult } from './value/parse.js';
+export { composite, contrastRatio, relativeLuminance } from './color/contrast.js';
+export { inGamut, toOklch, toSrgb, type Srgb } from './color/convert.js';
+export {
+  generateRamp,
+  NEUTRAL_NAMES,
+  neutralRamp,
+  RAMP_STEPS,
+  type NeutralName,
+  type Ramp,
+  type RampStep,
+} from './color/ramp.js';
