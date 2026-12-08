@@ -34,7 +34,7 @@ Token engine (load, validate, layer, resolve, format, Style Dictionary build, CL
 `@konfiqo/tokens` (primitives, semantic light/dark, sidebar components, `default` preset,
 57-variable compatibility map). Verified 2026-12-08:
 
-- `TURBO_FORCE=true pnpm validate` → 35/35 tasks; engine 46 tests, tokens 8 tests.
+- `TURBO_FORCE=true pnpm validate` → 35/35 tasks; engine 48 tests, tokens 8 tests.
 - The default preset reproduces every legacy variable's value in light and dark.
 - Two forced builds are byte-identical (81 `dist` files).
 - A broken alias fails `pnpm tokens:validate` with

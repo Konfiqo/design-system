@@ -23,6 +23,7 @@ Exit codes: `0` ok, `1` token issues, `2` usage error. Every issue prints as
   preset layers only override existing paths and keep `$type`; no duplicate base definitions.
 - Completeness: light and dark define the same paths.
 - Compatibility map targets exist.
+- No two token paths produce the same CSS variable (`brandPrimary` vs `brand.primary`).
 
 ## Outputs
 
