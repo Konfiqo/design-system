@@ -1,11 +1,12 @@
 # Architecture
 
-Konfiqo Design System: a code-first, multi-brand, cross-platform design system for React /
-Next.js and React Native / Expo, driven by W3C DTCG design tokens.
+Konfiqo Design System: the design tokens, theming and components behind every Konfiqo surface —
+backoffice, module pages, custom-code widgets, and later Expo mobile apps.
 
 This document is the source of truth for structure and rules. Anything enforced by tooling says
 where it is enforced. Decisions are recorded in [§11](#11-decision-log); a change to a decision
-updates its entry rather than adding prose elsewhere.
+updates its entry rather than adding prose elsewhere. The product design these rules serve is
+the Platform UI 1.5 spec (private vault: `ui/specs/2026-12-08-platform-ui-1-5-design.md`).
 
 ---
 
@@ -13,20 +14,22 @@ updates its entry rather than adding prose elsewhere.
 
 **Goals**
 
-- Several independent brands, each with light and dark themes and room for custom themes.
 - One canonical token source (DTCG JSON) feeding web (CSS custom properties) and native
   (TypeScript objects), with generated TypeScript types.
-- Build-time brand packages **and** validated runtime theme JSON.
-- Accessible components on both platforms with shared design contracts, not shared code.
-- Deterministic, independently buildable and versioned packages.
-- A data model clean enough for a later Brand Studio to read and write.
+- Tenant themes are runtime data: a small, validated theme document (preset + brand inputs +
+  allowlisted overrides) resolved against the base tokens. Presets ship in `@konfiqo/tokens`.
+- Light and dark for every theme; legacy public CSS variables keep working through a generated
+  compatibility layer.
+- Accessible components on web and native with shared design contracts, not shared code.
+- Deterministic, independently buildable and versioned packages, published publicly on npmjs.
+- A closed, documented component and token vocabulary that a generator can target later.
 
-**Non-goals (initial system)**
+**Non-goals**
 
-- No backend services. Everything runs as a local monorepo.
+- No backend services in this repository.
 - No mandatory CSS framework (Tailwind) and no runtime CSS-in-JS.
 - No identical implementation across web and native.
-- No publishing without explicit authorization.
+- No build-time per-brand packages: Konfiqo brands are database rows, not repository files.
 
 ---
 
@@ -38,16 +41,13 @@ design-system/
 │   ├── docs/                #   Storybook (Phase 7)
 │   ├── playground/          #   Next.js playground (Phase 7)
 │   └── mobile-playground/   #   Expo playground (Phase 6–7)
-├── brands/                  # DATA, not packages: DTCG sources per brand (Phase 2)
-│   ├── brand-a/{identity,tokens/{primitives,semantic,components},assets}
-│   └── brand-b/...
 ├── packages/
 │   ├── typescript-config/   # private: strict tsconfig presets
 │   ├── eslint-config/       # private: ESLint flat configs
 │   ├── token-engine/        # build tooling: parse → validate → resolve → Style Dictionary
-│   ├── tokens/              # generated artifacts (CSS vars, TS objects, d.ts)
+│   ├── tokens/              # DTCG sources (src/) + generated artifacts (dist/)
 │   ├── foundations/         # platform-neutral scales, motion, a11y constants, types
-│   ├── assets/              # brand assets referenced by identity config
+│   ├── assets/              # shared assets (icons sources, fonts metadata)
 │   ├── react/               # web components
 │   ├── react-native/        # native components
 │   ├── icons-react/         # web icons
@@ -66,10 +66,9 @@ design-system/
 
 | Deviation                                                                             | Reason                                                                                                                                                                                                                                          |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brands/*` are **not** workspace packages.                                            | They are pure data. Making them packages would add manifests, versions and build tasks to files that nothing imports; the token engine reads them by path and `@konfiqo/tokens` is the versioned output.                                        |
+| No `brands/` directory.                                                               | Konfiqo brands are runtime theme documents stored per tenant; base tokens and presets live in `packages/tokens/src` (D6, D12).                                                                                                                  |
 | `tooling/scripts` **is** a workspace package (`@konfiqo/workspace-scripts`, private). | It has its own dependencies and tests; as a package it is linted, type-checked and tested by the same Turborepo pipeline as everything else.                                                                                                    |
 | `apps/*` hold only a README until their phase.                                        | Installing Storybook, Next.js and Expo before there is anything to render adds the heaviest dependencies to every install and CI run for no verification value. Each app is created, with a `package.json`, in the phase that gives it content. |
-| A shared base token layer (`brands/base/`) will be added in Phase 2.                  | The precedence model starts from "base defaults" (§5.4); those need a home that is not a brand.                                                                                                                                                 |
 
 ---
 
@@ -133,7 +132,7 @@ Rules:
 3. **Apps are leaves.**
 4. Internal dependencies use the `workspace:` protocol.
 5. Every publishable library: `"type": "module"`, a description and license, `sideEffects`
-   declared, typed `exports["."]`, `files: ["dist"]`, `publishConfig.access: "restricted"`, and
+   declared, typed `exports["."]`, `files: ["dist"]`, `publishConfig.access: "public"`, and
    the scripts `build`, `typecheck`, `lint`, `test`, `clean`.
 
 **Enforcement:** `pnpm check:workspace` runs
@@ -148,97 +147,77 @@ and `policy.ts` together.
 
 ### 5.1 Format
 
-- **W3C DTCG** (Design Tokens Format Module) JSON is the only source of token values:
-  `$value`, `$type`, `$description`, `$extensions`, groups, and `{group.token}` references.
-- Files use the `.tokens.json` extension.
-- Anything outside the DTCG format (brand identity, theme lists, override allowlists) lives in
-  a separate, schema-validated `brand.json`, never as invented keys inside token files.
-  Engine-specific metadata, if needed, goes under `$extensions["com.konfiqo.ds"]`, which the
-  DTCG format reserves for exactly this purpose.
+- **W3C DTCG** (2025.10) JSON is the only source of token values: `$value`, `$type`,
+  `$description`, groups (group `$type` is inherited), and `{group.token}` whole-value aliases.
+- Colors use the DTCG color object `{ colorSpace: "oklch" | "srgb", components, alpha?, hex? }`.
+- Files use the `.tokens.json` extension. Engine-specific metadata, if ever needed, goes under
+  `$extensions["com.konfiqo.ds"]`. Theme selection and identity are **not** token-file concerns.
 
-### 5.2 Four-part model
+### 5.2 Model
 
-| Part                        | Contains                                                                                                                   | Example path                |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Primitive                   | Raw scales: colors, typography, spacing, sizing, radius, border, shadow, opacity, z-index, motion, breakpoints, icon sizes | `color.blue.600`, `space.4` |
-| Semantic                    | Purpose-named aliases, identical names across themes: text, background, surface, border, action, status, focus, overlay    | `color.action.primary`      |
-| Component                   | Only where a semantic token is not enough                                                                                  | `button.primary.background` |
-| Brand / theme configuration | Selects sources and overrides values; **defines no new token names**                                                       | `brands/brand-a/brand.json` |
+| Part                    | Contains                                                                                                                                                         | Example path                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Primitive               | Raw scales: colors, typography, spacing, radius, border, opacity, z-index, motion, breakpoints, icon sizes                                                       | `color.neutral.950`, `space.4`                |
+| Semantic                | Purpose-named tokens, identical names in light and dark: surface, text, action, border, focus, chart, status, shadow; mode-independent `radius.base`, `motion.*` | `color.action.primary`                        |
+| Component               | Only where semantics are not enough                                                                                                                              | `sidebar.background`                          |
+| Preset / theme document | Selects and overrides values; **defines no new token names**                                                                                                     | preset `default`; tenant theme documents (M2) |
 
-Semantic tokens reference primitives; component tokens reference semantics (or, when
-unavoidable, primitives). Components consume semantic and component tokens only, never
-primitives.
+Components consume semantic and component tokens only, never primitives.
 
-### 5.3 Brand source layout (Phase 2)
+### 5.3 Source layout (`packages/tokens`)
 
 ```
-brands/brand-a/
-├── brand.json                      # id, name, themes, defaultTheme, logos, typography, sources
-├── identity/                       # logo and mark definitions referenced by brand.json
-├── tokens/
-│   ├── primitives/*.tokens.json
-│   ├── semantic/light.tokens.json  # one file per theme, same token names
-│   ├── semantic/dark.tokens.json
-│   └── components/*.tokens.json
-└── assets/
+packages/tokens/
+├── tokens.config.json            # prefix, selectors, base layers, presets, compat file
+└── src/
+    ├── primitives/*.tokens.json
+    ├── semantic/{shared,light,dark}.tokens.json
+    ├── components/{light,dark}.tokens.json
+    ├── presets/<id>/…            # override-only layers per preset
+    └── compat.json               # legacy CSS variable → token path
 ```
 
 ### 5.4 Precedence
 
-```
-base defaults  →  brand primitives  →  theme semantic overrides  →  allowed component overrides
-(brands/base)     (brand tokens/primitives)  (semantic/<theme>)        (components, allowlisted)
-```
+Per mode: `base.shared → base[mode] → preset.shared → preset[mode]` (and, at runtime in
+`@konfiqo/theme`, → tenant brand inputs → tenant overrides). Base layers define tokens; every
+later layer may only override existing paths and must keep their `$type`.
 
-Later layers override earlier ones by token path. An override must target a path that exists in
-an earlier layer (no new names) and keep its `$type`. Component overrides are accepted only for
-paths listed as overridable. Themes inherit from the brand's default theme, so a custom theme
-lists only what differs.
+### 5.5 Validation (token engine)
 
-### 5.5 Validation (token engine, Phase 2–3)
-
-Schema and `$type` validation, reference existence, circular reference detection (reported as
-the full chain), missing-token detection (every semantic name present in every theme), override
-legality (§5.4). Errors name the file and token path.
+Value shape per `$type`, alias existence and type agreement, circular aliases (reported as the
+full chain), completeness (light and dark define the same paths), duplicate base definitions,
+preset override legality, compatibility targets. Errors print as `<file>: <token path>: <message>`.
 
 ### 5.6 Outputs (`@konfiqo/tokens`)
 
-| Target  | Artifact                                                                              |
-| ------- | ------------------------------------------------------------------------------------- |
-| Web     | CSS custom properties scoped as `[data-brand="<id>"][data-mode="<theme>"] { --ds-… }` |
-| Native  | Typed TypeScript objects per brand × theme                                            |
-| Both    | Generated TypeScript declarations for token names and value types                     |
-| Runtime | JSON Schema for runtime theme files                                                   |
+| File                      | Content                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `css/tokens.css`          | Default preset: `:root { shared + light }`, `.dark { dark }`, `--ds-*` names                               |
+| `css/compat.css`          | `:root, [data-ds-theme] { --primary: var(--ds-color-action-primary); … }` for every legacy public variable |
+| `index.js` / `index.d.ts` | `tokens` (default preset maps), `compat`, `presets`, `TokenVariable` type                                  |
+| `json/<preset>.json`      | Resolved `{ shared, light, dark }` maps per preset                                                         |
 
-CSS variable names are `--ds-` + kebab-cased token path (`color.action.primary` →
-`--ds-color-action-primary`). The prefix is brand-neutral on purpose: white-label deployments
-must not expose the vendor name.
-
-Artifacts are generated into `dist/`, not committed. They must be byte-identical across builds;
-CI rebuilds and diffs every `dist/` file.
-
----
+CSS variable names are `--ds-` + kebab-cased token path. The prefix is vendor-neutral on purpose
+(white-label). Artifacts are generated into `dist/`, not committed, and must be byte-identical
+across builds (CI diffs them).
 
 ## 6. Token engine
 
-`@konfiqo/token-engine` owns: reading brand sources, DTCG parsing, schema validation, reference
-resolution, cycle detection, override merging, theme resolution, and orchestrating
-**Style Dictionary** (v5) for platform transforms and formats. The engine adds the validation
-and resolution model around Style Dictionary; it does not re-implement transforms or formats.
-
-CLI (exposed at the root in Phase 3):
+`@konfiqo/token-engine` owns loading and flattening DTCG files, validation, layer merging,
+alias resolution and value formatting. It hands fully resolved tokens to **Style Dictionary 5**
+for naming and the CSS format and writes the returned outputs itself in a fixed order. It does
+not re-implement Style Dictionary's transforms or formats.
 
 ```
 pnpm tokens:validate
-pnpm tokens:build [--brand <id>] [--platform web|native]
+pnpm tokens:build [--preset <id>] [--platform web|json]
 ```
-
----
 
 ## 7. Styling and theming
 
 **Web.** Components style themselves with CSS custom properties from `@konfiqo/tokens`,
-encapsulated per component (CSS Modules). `DesignSystemProvider` sets `data-brand` and
+encapsulated per component (CSS Modules). `DesignSystemProvider` sets `data-ds-theme` and
 `data-mode` on its root element; switching theme changes attributes, not React state consumed
 by every component, so components do not re-render on theme change. System color scheme is
 supported via `mode="system"`. Works under Next.js App Router (provider is a client
@@ -271,15 +250,13 @@ CSS and no JavaScript are ever accepted or injected.
 
 ## 9. Versioning and release
 
-- Changesets, independent versions, `access: restricted`.
+- Changesets, independent versions, `access: public`, license MIT.
 - Publishable: `tokens`, `token-engine`, `foundations`, `assets`, `react`, `react-native`,
-  `icons-react`, `icons-react-native`. Private: configs, tooling, apps.
-- Private registry: configured per environment through `.npmrc`
-  (`@konfiqo:registry=…` and `_authToken=${NPM_TOKEN}`); no token is committed.
-- **There is no publish workflow.** One is added only after explicit authorization, and then
-  through OIDC trusted publishing, with the tag commit required to be on `main`.
-
----
+  `icons-react`, `icons-react-native` (and `theme` from M2). Private: configs, tooling, apps.
+- Registry: public npmjs under `@konfiqo`, via OIDC trusted publishing (same flow as
+  `Konfiqo/client-sdk`); no token is stored in the repository.
+- **There is no publish workflow yet.** It is added in M8, and publishing happens only on an
+  explicit release decision, with the tag commit required to be on `main`.
 
 ## 10. Quality gates
 
@@ -296,30 +273,32 @@ visual regression (7–8).
 
 ## 11. Decision log
 
-| #   | Decision                                                                                                          | Status                                |
-| --- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| D1  | pnpm + Turborepo + Changesets monorepo, its own git repository at `konfiqo/design-system`.                        | Accepted (Phase 1)                    |
-| D2  | npm scope `@konfiqo`.                                                                                             | Accepted (Phase 1)                    |
-| D3  | TypeScript pinned to 6.0.x and ESLint to 9.x for typescript-eslint / eslint-plugin-react compatibility (§3).      | Accepted (Phase 1)                    |
-| D4  | ESM-only packages compiled by `tsc` with NodeNext resolution (§8).                                                | Accepted (Phase 1)                    |
-| D5  | Package boundaries enforced by `tooling/scripts` from the first commit (§4).                                      | Accepted (Phase 1)                    |
-| D6  | Brands are data directories, not packages (§2).                                                                   | Accepted (Phase 1)                    |
-| D7  | Brand identity and theme selection in `brand.json`; token files stay pure DTCG (§5.1).                            | Accepted (Phase 1); schema in Phase 2 |
-| D8  | CSS variable prefix `--ds-` (vendor-neutral, white-label safe).                                                   | Accepted (Phase 1)                    |
-| D9  | Generated token artifacts are not committed; determinism is verified in CI.                                       | Accepted (Phase 1)                    |
-| D10 | Bundler for `@konfiqo/react` CSS Modules.                                                                         | Open (Phase 5)                        |
-| D11 | Whether to adopt the DTCG Resolver module for theme/brand sets once stable, instead of `brand.json` source lists. | Open (Phase 2)                        |
+| #   | Decision                                                                                                                                        | Status             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| D1  | pnpm + Turborepo + Changesets monorepo, its own git repository at `konfiqo/design-system`.                                                      | Accepted (Phase 1) |
+| D2  | npm scope `@konfiqo`.                                                                                                                           | Accepted (Phase 1) |
+| D3  | TypeScript pinned to 6.0.x and ESLint to 9.x for typescript-eslint / eslint-plugin-react compatibility (§3).                                    | Accepted (Phase 1) |
+| D4  | ESM-only packages compiled by `tsc` with NodeNext resolution (§8).                                                                              | Accepted (Phase 1) |
+| D5  | Package boundaries enforced by `tooling/scripts` from the first commit (§4).                                                                    | Accepted (Phase 1) |
+| D6  | ~~Brands are data directories~~ — superseded by D12.                                                                                            | Superseded (M1)    |
+| D7  | Theme selection lives outside token files (tokens.config.json presets; tenant theme documents in `@konfiqo/theme`); token files stay pure DTCG. | Accepted (M1)      |
+| D8  | CSS variable prefix `--ds-` (vendor-neutral, white-label safe).                                                                                 | Accepted (Phase 1) |
+| D9  | Generated token artifacts are not committed; determinism is verified in CI.                                                                     | Accepted (Phase 1) |
+| D10 | Bundler for `@konfiqo/react` CSS Modules.                                                                                                       | Open (Phase 5)     |
+| D11 | Whether to adopt the DTCG Resolver module for preset/theme sets once stable, instead of `tokens.config.json` layer lists.                       | Open               |
+| D12 | Base tokens and presets live in `packages/tokens/src`; no `brands/` directory.                                                                  | Accepted (M1)      |
+| D13 | Packages are published publicly on npmjs (`access: public`, MIT).                                                                               | Accepted (M1)      |
 
 ---
 
 ## 12. Risks
 
-| Risk                                                                 | Mitigation                                                                                                          |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| DTCG is still evolving (resolver/theming not final).                 | Token files stay strictly within the published format; theming lives in `brand.json` (D7, D11).                     |
-| Style Dictionary's own DTCG handling may diverge from our validator. | Engine resolves and validates before handing tokens to Style Dictionary; tests compare both.                        |
-| Pinned TypeScript 6 / ESLint 9 age.                                  | Pins documented with their blockers (§3); upgrade is config-only.                                                   |
-| React Native peer ranges (RN, Expo SDK, react-native-svg) move fast. | Peer ranges set in Phase 6 against the Expo SDK chosen then; mobile playground is the compatibility test.           |
-| Overlap with the existing `@konfiqo/ui` (vendored in backoffice).    | Separate packages and names; adoption or migration of backoffice is out of scope until this system reaches Phase 5. |
-| Runtime themes as an injection vector.                               | Value-only JSON, schema-validated per `$type`, no CSS/JS (§7).                                                      |
-| Visual regression flakiness across OS fonts.                         | Run in a pinned Playwright container in CI (Phase 8).                                                               |
+| Risk                                                                 | Mitigation                                                                                                                  |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| DTCG is still evolving (resolver/theming not final).                 | Token files stay strictly within the published format; theming lives in `tokens.config.json` and theme documents (D7, D11). |
+| Style Dictionary's own DTCG handling may diverge from our validator. | Engine resolves and validates before handing tokens to Style Dictionary; tests compare both.                                |
+| Pinned TypeScript 6 / ESLint 9 age.                                  | Pins documented with their blockers (§3); upgrade is config-only.                                                           |
+| React Native peer ranges (RN, Expo SDK, react-native-svg) move fast. | Peer ranges set in Phase 6 against the Expo SDK chosen then; mobile playground is the compatibility test.                   |
+| Overlap with the existing `@konfiqo/ui` (vendored in backoffice).    | Separate packages and names; adoption or migration of backoffice is out of scope until this system reaches Phase 5.         |
+| Runtime themes as an injection vector.                               | Value-only JSON, schema-validated per `$type`, no CSS/JS (§7).                                                              |
+| Visual regression flakiness across OS fonts.                         | Run in a pinned Playwright container in CI (Phase 8).                                                                       |

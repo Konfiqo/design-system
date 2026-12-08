@@ -67,10 +67,8 @@ function checkManifestShape(
     report('libraries must declare "sideEffects" so bundlers can tree-shake them');
   }
   if (!manifest.files?.includes('dist')) report('"files" must include "dist"');
-  if (manifest.publishConfig?.['access'] !== 'restricted') {
-    report(
-      '"publishConfig.access" must be "restricted" (private registry; see ARCHITECTURE.md §9)',
-    );
+  if (manifest.publishConfig?.['access'] !== 'public') {
+    report('"publishConfig.access" must be "public" (public npmjs; see ARCHITECTURE.md §9)');
   }
   const root = (manifest.exports as Record<string, unknown> | undefined)?.['.'];
   if (typeof root !== 'object' || root === null || !('types' in root)) {

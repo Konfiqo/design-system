@@ -2,7 +2,7 @@
   "name": "@konfiqo/token-engine",
   "version": "0.0.0",
   "description": "Token engine: reads DTCG brand sources, validates, resolves references and themes, and drives Style Dictionary to emit platform artifacts.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -34,6 +34,6 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   }
 }

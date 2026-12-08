@@ -13,3 +13,6 @@ storybook-static/
 .expo/
 playwright-report/
 test-results/
+
+# Agent workspace
+.superpowers/

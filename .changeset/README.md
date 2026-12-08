@@ -7,5 +7,5 @@ Every change to a publishable package (`@konfiqo/tokens`, `token-engine`, `found
 pnpm changeset
 ```
 
-Packages are versioned independently. Nothing is published from this repository without
-explicit authorization — see `ARCHITECTURE.md` §9.
+Packages are versioned independently and published publicly on npmjs. Nothing is published
+without an explicit release decision — see `ARCHITECTURE.md` §9.

@@ -2,7 +2,7 @@
   "name": "@konfiqo/tokens",
   "version": "0.0.0",
   "description": "Generated, deterministic design-token artifacts per brand and theme: CSS custom properties, TypeScript token objects and declarations.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -31,6 +31,6 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   }
 }

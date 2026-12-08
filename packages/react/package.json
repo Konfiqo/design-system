@@ -2,7 +2,7 @@
   "name": "@konfiqo/react",
   "version": "0.0.0",
   "description": "Accessible React components styled with design-token CSS variables. Works with Next.js App Router.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -44,6 +44,6 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   }
 }

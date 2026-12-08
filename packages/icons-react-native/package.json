@@ -2,7 +2,7 @@
   "name": "@konfiqo/icons-react-native",
   "version": "0.0.0",
   "description": "Tree-shakable React Native icon components (react-native-svg) with token-based sizing and accessible labels.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -40,6 +40,6 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   }
 }

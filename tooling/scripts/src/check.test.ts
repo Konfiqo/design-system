@@ -13,7 +13,7 @@ const library = (name: string, extra: Partial<PackageJson> = {}): WorkspacePacka
     sideEffects: false,
     files: ['dist'],
     exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
-    publishConfig: { access: 'restricted' },
+    publishConfig: { access: 'public' },
     scripts: { build: 'x', typecheck: 'x', lint: 'x', test: 'x', clean: 'x' },
     ...extra,
   },
@@ -63,6 +63,16 @@ describe('checkWorkspace', () => {
     expect(checkWorkspace(pkgs, loose).map((p) => p.message)).toEqual([
       'circular package dependency: @konfiqo/foundations -> @konfiqo/tokens -> @konfiqo/foundations',
     ]);
+  });
+
+  it('rejects restricted access', () => {
+    const messages = checkWorkspace(
+      [library('tokens', { publishConfig: { access: 'restricted' } })],
+      policy,
+    ).map((p) => p.message);
+    expect(messages).toContain(
+      '"publishConfig.access" must be "public" (public npmjs; see ARCHITECTURE.md §9)',
+    );
   });
 
   it('requires every package to be declared in the policy', () => {

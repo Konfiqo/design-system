@@ -2,7 +2,7 @@
   "name": "@konfiqo/icons-react",
   "version": "0.0.0",
   "description": "Tree-shakable React icon components: Lucide integration and custom SVG icons with token-based sizing and accessible labels.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -38,6 +38,6 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   }
 }

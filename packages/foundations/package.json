@@ -2,7 +2,7 @@
   "name": "@konfiqo/foundations",
   "version": "0.0.0",
   "description": "Platform-independent foundations: typography, spacing, radius, elevation, motion, breakpoints, accessibility constants and shared design types.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -33,6 +33,6 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   }
 }
