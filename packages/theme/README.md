@@ -84,6 +84,10 @@ Outputs format token values without re-validating them: pass themes from `resolv
 canvas, the canvas over white or black). `pass` uses the exact ratio; `ratio` is rounded. `newContrastFailures(before, after)` returns only new
 failures: block saving on those. For a new theme, `before` is its preset's report.
 
+Guarantees (tested): every preset meets AA for every pair in both modes, and so does every
+combination of preset, neutral and brand primary. Button text on a brand primary is the
+theme's light or dark ink, or pure white/black when neither reaches AA.
+
 ## Data
 
 Preset data comes from `@konfiqo/tokens` (`data/<preset>.json`) and is embedded at build time

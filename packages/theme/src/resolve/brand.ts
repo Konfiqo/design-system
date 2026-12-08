@@ -89,9 +89,20 @@ export function applyNeutral(name: NeutralName, set: SetColor, get: GetColor): v
 
 const toOklchL = (color: ColorValue): number => toOklch(color).components[0];
 
-/** Whichever of `light` / `dark` reads better on `surface`. */
+const PURE_WHITE: ColorValue = { colorSpace: 'srgb', components: [1, 1, 1], hex: '#ffffff' };
+const PURE_BLACK: ColorValue = { colorSpace: 'srgb', components: [0, 0, 0], hex: '#000000' };
+
+/**
+ * Text for a fill: the theme's light or dark ink, whichever reads better; if neither reaches AA
+ * (mid-tone fills, where the dark ink is not black), pure white or black — one of the two always
+ * does, since max(contrast with white, contrast with black) ≥ √21 ≈ 4.58.
+ */
 export function readableOn(surface: ColorValue, light: ColorValue, dark: ColorValue): ColorValue {
-  return contrastRatio(light, surface) >= contrastRatio(dark, surface) ? light : dark;
+  const ink = contrastRatio(light, surface) >= contrastRatio(dark, surface) ? light : dark;
+  if (contrastRatio(ink, surface) >= BODY_TEXT_RATIO) return ink;
+  return contrastRatio(PURE_WHITE, surface) >= contrastRatio(PURE_BLACK, surface)
+    ? PURE_WHITE
+    : PURE_BLACK;
 }
 
 export interface Ink {

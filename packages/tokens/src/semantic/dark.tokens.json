@@ -54,7 +54,7 @@
       "destructive": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.704, 0.191, 22.216]
+          "components": [0.581, 0.191, 22.216]
         }
       },
       "on-destructive": {

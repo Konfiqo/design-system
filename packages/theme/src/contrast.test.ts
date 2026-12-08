@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkContrast, CONTRAST_PAIRS, newContrastFailures } from './contrast.js';
+import { NEUTRAL_NAMES } from './color/ramp.js';
 import { PRESET_IDS, presetTokens } from './data.js';
 import { resolveTheme } from './resolve/resolve.js';
 
@@ -23,19 +24,40 @@ describe('checkContrast', () => {
     });
   });
 
-  it('reports the failures the legacy default already has (grandfathered, not fixed here)', () => {
-    expect(failing(checkContrast(presetTokens('default')))).toEqual([
-      'light color.text.muted on color.surface.muted: 4.34',
-      'dark color.action.on-destructive on color.action.destructive: 2.77',
-      'dark sidebar.on-primary on sidebar.primary: 3.98',
-    ]);
+  it('every preset meets AA for every pair in both modes', () => {
+    for (const id of PRESET_IDS) expect(failing(checkContrast(presetTokens(id))), id).toEqual([]);
   });
 
-  it('records every preset so a regression shows', () => {
-    const report = Object.fromEntries(
-      PRESET_IDS.map((id) => [id, failing(checkContrast(presetTokens(id)))]),
-    );
-    expect(report).toMatchSnapshot();
+  it('every preset with any neutral and any brand primary meets AA', () => {
+    const primaries = [
+      'oklch(0.55 0.2 260)',
+      'oklch(0.7 0.37 145)',
+      '#fde047',
+      '#808080',
+      '#0f172a',
+      '#f472b6',
+      '#14b8a6',
+    ];
+    for (const preset of PRESET_IDS) {
+      for (const neutral of [undefined, ...NEUTRAL_NAMES]) {
+        for (const primary of [undefined, ...primaries]) {
+          const brand = { ...(neutral ? { neutral } : {}), ...(primary ? { primary } : {}) };
+          const theme = resolveTheme({ ...doc, preset, brand });
+          expect(
+            failing(checkContrast(theme)),
+            `${preset} ${String(neutral)} ${String(primary)}`,
+          ).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it('a mid-tone brand primary still gets readable button text (worst case near #777777)', () => {
+    for (let v = 0x50; v <= 0xa0; v++) {
+      const primary = `#${v.toString(16).repeat(3)}`;
+      const theme = resolveTheme({ ...doc, brand: { primary } });
+      expect(failing(checkContrast(theme)), primary).toEqual([]);
+    }
   });
 
   it('flags an override that makes muted text unreadable', () => {
@@ -49,13 +71,25 @@ describe('checkContrast', () => {
 
 describe('newContrastFailures', () => {
   it('ignores failures that were already there and reports new ones', () => {
-    const before = checkContrast(presetTokens('default'));
+    // A stored (e.g. converted legacy) theme that already fails on muted text.
+    const before = checkContrast(
+      resolveTheme({ ...doc, overrides: { light: { 'color.text.muted': '#8a8a8a' } } }),
+    );
     const after = checkContrast(
       resolveTheme({ ...doc, overrides: { light: { 'color.text.muted': '#bbbbbb' } } }),
     );
+    expect(failing(before).map((f) => f.replace(/: [\d.]+$/, ''))).toEqual([
+      'light color.text.muted on color.surface.canvas',
+      'light color.text.muted on color.surface.muted',
+    ]);
+    expect(newContrastFailures(before, after)).toEqual([]);
+    const fresh = checkContrast(presetTokens('default'));
     expect(
-      newContrastFailures(before, after).map((r) => `${r.mode} ${r.text} on ${r.surface}`),
-    ).toEqual(['light color.text.muted on color.surface.canvas']);
+      newContrastFailures(fresh, after).map((r) => `${r.mode} ${r.text} on ${r.surface}`),
+    ).toEqual([
+      'light color.text.muted on color.surface.canvas',
+      'light color.text.muted on color.surface.muted',
+    ]);
   });
 
   it('choosing a preset never introduces failures against that preset', () => {

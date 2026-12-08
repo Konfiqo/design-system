@@ -36,6 +36,13 @@ enforces it against `test/fixtures/legacy-default.json`; `test/presets.test.ts` 
 every ported preset against `test/fixtures/legacy-presets.json` (captured from the backoffice's
 `buildThemeCss()`).
 
+**Contrast corrections.** Every preset meets WCAG AA (4.5) for every text/surface pair. Where
+the legacy theme did not, the value was changed by a fixed rule (text moves just enough on its
+own side; light text on a light fill becomes the dark ink; otherwise the fill darkens or
+lightens just enough, keeping its hue). Each change is listed in
+`test/fixtures/contrast-corrections.json`; the compatibility tests compare against the legacy
+fixtures except those entries and fail on any unlisted change or stale entry.
+
 ## Commands
 
 ```sh

@@ -5,7 +5,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [1.0, 1.0, 1.0],
+          "components": [1, 1, 1],
           "hex": "#ffffff"
         }
       },
@@ -13,7 +13,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [1.0, 1.0, 1.0],
+          "components": [1, 1, 1],
           "hex": "#ffffff"
         }
       },
@@ -29,7 +29,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8157, 0.8863, 1.0],
+          "components": [0.8157, 0.8863, 1],
           "hex": "#d0e2ff"
         }
       }
@@ -63,7 +63,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.0, 0.1765, 0.6118],
+          "components": [0, 0.1765, 0.6118],
           "hex": "#002d9c"
         }
       }
@@ -81,7 +81,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [1.0, 1.0, 1.0],
+          "components": [1, 1, 1],
           "hex": "#ffffff"
         }
       },
@@ -97,8 +97,8 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.0588, 0.3843, 0.9961],
-          "hex": "#0f62fe"
+          "components": [0.0309, 0.366, 0.9771],
+          "hex": "#085df9"
         }
       },
       "destructive": {
@@ -113,7 +113,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [1.0, 1.0, 1.0],
+          "components": [1, 1, 1],
           "hex": "#ffffff"
         }
       }
@@ -149,7 +149,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.0, 0.4902, 0.4745],
+          "components": [0, 0.4902, 0.4745],
           "hex": "#007d79"
         }
       },
@@ -157,7 +157,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [1.0, 0.4941, 0.7137],
+          "components": [1, 0.4941, 0.7137],
           "hex": "#ff7eb6"
         }
       },

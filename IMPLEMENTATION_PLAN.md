@@ -48,10 +48,12 @@ radius, density, motion, overrides), WCAG contrast report, `toCss` / `toCssVaria
 `toNativeTheme`, ESM + CJS. `@konfiqo/tokens` gained the nine backoffice presets, chart colors
 6–10, control sizes and the `data` artifact. Verified 2026-12-08:
 
-- `TURBO_FORCE=true pnpm validate` → 39/39 tasks; engine 49, tokens 19, theme 119 + 2 (CJS) tests.
-- Every ported preset reproduces the backoffice's current theme CSS exactly, through the token
-  build and through `resolveTheme` + `toCssVariables`.
+- `TURBO_FORCE=true pnpm validate` → 39/39 tasks; engine 49, tokens 20, theme 138 + 2 (CJS) tests.
+- Every ported preset reproduces the backoffice's current theme CSS (except the listed contrast
+  corrections), through the token build and through `resolveTheme` + `toCssVariables`.
 - `toCss` for the default preset equals the built `tokens.css` + `compat.css`.
 - Two forced builds are byte-identical (273 `dist` files).
-- Known: every preset, default included, already has some AA failures (pinned in
-  `packages/theme/src/__snapshots__/contrast.test.ts.snap`); they are grandfathered, not changed.
+- Every preset meets WCAG AA for every text/surface pair, and so does every combination of
+  preset × neutral × brand primary (tested). The legacy presets did not; 31 values were changed by
+  a fixed rule and are listed in `packages/tokens/test/fixtures/contrast-corrections.json` (user
+  decision 2026-12-08). Everything else reproduces the legacy themes exactly.

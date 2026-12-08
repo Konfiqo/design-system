@@ -1,0 +1,222 @@
+{
+  "_source": "Platform UI 1.5 M2 Task 11: values changed so every text/surface pair meets WCAG AA (4.5). Every difference from the legacy fixtures is listed; tests fail on any unlisted change or stale entry.",
+  "corrections": [
+    {
+      "preset": "default",
+      "mode": "light",
+      "variable": "--muted-foreground",
+      "legacy": "oklch(0.556 0 0)",
+      "corrected": "oklch(0.547 0 0)"
+    },
+    {
+      "preset": "default",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "oklch(0.704 0.191 22.216)",
+      "corrected": "oklch(0.581 0.191 22.216)"
+    },
+    {
+      "preset": "default",
+      "mode": "dark",
+      "variable": "--sidebar-primary",
+      "legacy": "oklch(0.6 0.22 265)",
+      "corrected": "oklch(0.569 0.22 265)"
+    },
+    {
+      "preset": "classic",
+      "mode": "light",
+      "variable": "--muted-foreground",
+      "legacy": "#737373",
+      "corrected": "#707070"
+    },
+    {
+      "preset": "classic",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#ef4444",
+      "corrected": "#db2e34"
+    },
+    {
+      "preset": "classic",
+      "mode": "dark",
+      "variable": "--sidebar-primary",
+      "legacy": "#818cf8",
+      "corrected": "#6269d2"
+    },
+    {
+      "preset": "midnight-ocean",
+      "mode": "light",
+      "variable": "--destructive-foreground",
+      "legacy": "#fff1f2",
+      "corrected": "#fff9f9"
+    },
+    {
+      "preset": "midnight-ocean",
+      "mode": "light",
+      "variable": "--sidebar-primary",
+      "legacy": "#60a5fa",
+      "corrected": "#3075c6"
+    },
+    {
+      "preset": "midnight-ocean",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#f43f5e",
+      "corrected": "#d91d49"
+    },
+    {
+      "preset": "midnight-ocean",
+      "mode": "dark",
+      "variable": "--sidebar-primary",
+      "legacy": "#3b82f6",
+      "corrected": "#286fe1"
+    },
+    {
+      "preset": "corporate-blue",
+      "mode": "light",
+      "variable": "--secondary-foreground",
+      "legacy": "#0f62fe",
+      "corrected": "#085df9"
+    },
+    {
+      "preset": "corporate-blue",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#fa4d56",
+      "corrected": "#df3140"
+    },
+    {
+      "preset": "corporate-blue",
+      "mode": "dark",
+      "variable": "--sidebar-primary",
+      "legacy": "#4589ff",
+      "corrected": "#2c6fe2"
+    },
+    {
+      "preset": "forest",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#ef4444",
+      "corrected": "#d72930"
+    },
+    {
+      "preset": "forest",
+      "mode": "dark",
+      "variable": "--sidebar-primary-foreground",
+      "legacy": "oklch(0.985 0 0)",
+      "corrected": "oklch(0.145 0 0)"
+    },
+    {
+      "preset": "sunset",
+      "mode": "light",
+      "variable": "--primary",
+      "legacy": "#ea580c",
+      "corrected": "#c84801"
+    },
+    {
+      "preset": "sunset",
+      "mode": "light",
+      "variable": "--sidebar-primary",
+      "legacy": "#ea580c",
+      "corrected": "#ca4901"
+    },
+    {
+      "preset": "sunset",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#f87171",
+      "corrected": "#c54247"
+    },
+    {
+      "preset": "sunset",
+      "mode": "dark",
+      "variable": "--sidebar-primary-foreground",
+      "legacy": "oklch(0.985 0 0)",
+      "corrected": "oklch(0.145 0 0)"
+    },
+    {
+      "preset": "bloom",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#fb7185",
+      "corrected": "#c53f58"
+    },
+    {
+      "preset": "bloom",
+      "mode": "dark",
+      "variable": "--sidebar-primary-foreground",
+      "legacy": "oklch(0.985 0 0)",
+      "corrected": "oklch(0.145 0 0)"
+    },
+    {
+      "preset": "paper",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#f87171",
+      "corrected": "#c34146"
+    },
+    {
+      "preset": "paper",
+      "mode": "dark",
+      "variable": "--sidebar-primary-foreground",
+      "legacy": "oklch(0.985 0 0)",
+      "corrected": "oklch(0.145 0 0)"
+    },
+    {
+      "preset": "mono",
+      "mode": "dark",
+      "variable": "--sidebar-primary-foreground",
+      "legacy": "oklch(0.985 0 0)",
+      "corrected": "oklch(0.145 0 0)"
+    },
+    {
+      "preset": "neon-pulse",
+      "mode": "light",
+      "variable": "--destructive",
+      "legacy": "#f43f5e",
+      "corrected": "#d91d49"
+    },
+    {
+      "preset": "neon-pulse",
+      "mode": "light",
+      "variable": "--sidebar-primary-foreground",
+      "legacy": "oklch(0.985 0 0)",
+      "corrected": "oklch(0.145 0 0)"
+    },
+    {
+      "preset": "neon-pulse",
+      "mode": "light",
+      "variable": "--sidebar-accent",
+      "legacy": "#0891b2",
+      "corrected": "#03718b"
+    },
+    {
+      "preset": "neon-pulse",
+      "mode": "dark",
+      "variable": "--muted-foreground",
+      "legacy": "#64748b",
+      "corrected": "#718199"
+    },
+    {
+      "preset": "neon-pulse",
+      "mode": "dark",
+      "variable": "--destructive",
+      "legacy": "#fb7185",
+      "corrected": "#c53f58"
+    },
+    {
+      "preset": "neon-pulse",
+      "mode": "dark",
+      "variable": "--sidebar-primary-foreground",
+      "legacy": "oklch(0.985 0 0)",
+      "corrected": "oklch(0.145 0 0)"
+    },
+    {
+      "preset": "neon-pulse",
+      "mode": "dark",
+      "variable": "--sidebar-accent",
+      "legacy": "#0891b2",
+      "corrected": "#03718b"
+    }
+  ]
+}

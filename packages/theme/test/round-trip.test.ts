@@ -17,18 +17,39 @@ const legacy: Record<string, Legacy> = {
   ...(await read<{ presets: Record<string, Legacy> }>('legacy-presets.json')).presets,
 };
 
+interface Correction {
+  preset: string;
+  mode: 'light' | 'dark';
+  variable: string;
+  legacy: string;
+  corrected: string;
+}
+const corrections = (await read<{ corrections: Correction[] }>('contrast-corrections.json'))
+  .corrections;
+/** Legacy value, unless the contrast-corrections table changes it. */
+const expectedValue = (
+  preset: string,
+  mode: 'light' | 'dark',
+  name: string,
+  legacyValue: string,
+): string =>
+  corrections.find(
+    (c) =>
+      c.preset === preset && c.mode === mode && c.variable === name && c.legacy === legacyValue,
+  )?.corrected ?? legacyValue;
+
 /** `0rem` renders exactly like `0` (the engine writes zero lengths unitless). */
 const normalize = (value: string | undefined): string | undefined =>
   value?.replace(/^0(?:rem|px)$/, '0');
 
-describe('a document naming only a preset reproduces the legacy theme variables', () => {
+describe('a document naming only a preset reproduces the legacy theme variables, except listed contrast corrections', () => {
   for (const [id, expected] of Object.entries(legacy)) {
     it(id, () => {
       const theme = resolveTheme({ schemaVersion: 1, name: id, preset: id });
       for (const mode of ['light', 'dark'] as const) {
         const vars = toCssVariables(theme, mode);
         for (const [name, value] of Object.entries(expected[mode])) {
-          expect.soft(vars[name], `${mode} ${name}`).toBe(value);
+          expect.soft(vars[name], `${mode} ${name}`).toBe(expectedValue(id, mode, name, value));
         }
         for (const [name, value] of Object.entries(expected.root)) {
           expect.soft(normalize(vars[name]), `${mode} ${name}`).toBe(normalize(value));

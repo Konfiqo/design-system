@@ -32,7 +32,10 @@
         "$value": "{color.neutral.950}"
       },
       "muted": {
-        "$value": "{color.neutral.500}"
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.547, 0, 0]
+        }
       },
       "on-accent": {
         "$value": "{color.neutral.900}"

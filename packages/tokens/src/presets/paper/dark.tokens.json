@@ -105,8 +105,8 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.9725, 0.4431, 0.4431],
-          "hex": "#f87171"
+          "components": [0.7667, 0.2555, 0.2743],
+          "hex": "#c34146"
         }
       },
       "on-destructive": {
@@ -211,6 +211,10 @@
         "components": [0.9961, 0.9529, 0.7804],
         "hex": "#fef3c7"
       }
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "{color.neutral.950}"
     }
   }
 }

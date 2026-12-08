@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compat, presets } from '../dist/index.js';
+import { expectedValue } from './expected.js';
 
 interface LegacyPreset {
   name: string;
@@ -33,7 +34,7 @@ describe('ported backoffice presets', () => {
   });
 
   for (const [id, preset] of Object.entries(legacy)) {
-    it(`${id} reproduces the legacy theme CSS in light, dark and root`, async () => {
+    it(`${id} reproduces the legacy theme CSS in light, dark and root, except listed contrast corrections`, async () => {
       const json = await read<PresetJson>(`../dist/json/${id}.json`);
       const value = (mode: 'light' | 'dark', name: string): string | undefined => {
         const target = compat[name];
@@ -41,7 +42,9 @@ describe('ported backoffice presets', () => {
       };
       for (const mode of ['light', 'dark'] as const) {
         for (const [name, expected] of Object.entries(preset[mode])) {
-          expect.soft(value(mode, name), `${mode} ${name}`).toBe(expected);
+          expect
+            .soft(value(mode, name), `${mode} ${name}`)
+            .toBe(expectedValue(id, mode, name, expected));
         }
         for (const [name, expected] of Object.entries(preset.root)) {
           expect.soft(normalize(value(mode, name)), `${mode} ${name}`).toBe(normalize(expected));
