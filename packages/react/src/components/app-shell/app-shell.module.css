@@ -9,6 +9,10 @@
   background-color: var(--ds-color-surface-canvas);
   color: var(--ds-color-text-default);
 
+  &[data-no-topbar] {
+    --ds-shell-topbar-height: 0px;
+  }
+
   &[data-collapsed] {
     --ds-shell-sidebar-width: var(--ds-size-shell-sidebar-collapsed);
   }

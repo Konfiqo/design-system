@@ -166,11 +166,13 @@ export { AppShell } from './components/app-shell/app-shell.js';
 export type { AppShellProps } from './components/app-shell/app-shell.js';
 export {
   Sidebar,
+  SidebarGroup,
   SidebarItem,
   SidebarSection,
   SidebarTrigger,
 } from './components/sidebar/sidebar.js';
 export type {
+  SidebarGroupProps,
   SidebarItemProps,
   SidebarProps,
   SidebarSectionProps,
@@ -182,7 +184,7 @@ export { Breadcrumbs } from './components/breadcrumbs/breadcrumbs.js';
 export type { BreadcrumbItem, BreadcrumbsProps } from './components/breadcrumbs/breadcrumbs.js';
 export { Page, PageBody, PageHeader } from './components/page/page.js';
 export type { PageHeaderProps, PageLayout, PageProps, PageWidth } from './components/page/page.js';
-export { useShell } from './internal/shell-context.js';
+export { useIsMobile, useShell } from './internal/shell-context.js';
 export type { ShellState } from './internal/shell-context.js';
 
 /* eslint-disable @typescript-eslint/no-deprecated -- re-exports of the deprecated names below */

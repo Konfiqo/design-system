@@ -17,6 +17,7 @@ import {
   SidebarItem,
   SidebarSection,
   TopBar,
+  useIsMobile,
   useShell,
 } from '../../index.js';
 import { MOBILE_QUERY } from '../../internal/shell-context.js';
@@ -82,6 +83,28 @@ describe('AppShell', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('main').querySelector('main')).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Panel' })).toBeTruthy();
+  });
+
+  it('renders no banner when topBar is omitted', () => {
+    const { container } = render(<AppShell sidebar={<Sidebar label="Ana menü" />}>x</AppShell>);
+    expect(screen.queryByRole('banner')).toBeNull();
+    expect(container.firstElementChild?.hasAttribute('data-no-topbar')).toBe(true);
+  });
+
+  it('keeps the top bar when given', () => {
+    const { container } = render(<Shell />);
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(container.firstElementChild?.hasAttribute('data-no-topbar')).toBe(false);
+  });
+
+  it('renders exactly one main without a top bar', () => {
+    render(<AppShell sidebar={<Sidebar label="Ana menü" />}>x</AppShell>);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
+  it('zeroes the top bar height without a top bar', () => {
+    const css = readFileSync(join(srcDir, 'components/app-shell/app-shell.module.css'), 'utf8');
+    expect(css).toMatch(/\[data-no-topbar\]\s*\{[^}]*--ds-shell-topbar-height:\s*0px/);
   });
 
   it('marks the active item and shows badges', () => {
@@ -170,6 +193,26 @@ describe('AppShell', () => {
     expect(JSON.parse(probe.dataset['state'] ?? '')).toEqual({ c: false, o: false, m: false });
     await userEvent.click(probe);
     expect(JSON.parse(probe.dataset['state'] ?? '')).toEqual({ c: true, o: false, m: false });
+  });
+
+  it('useIsMobile follows the shell breakpoint outside the shell too', () => {
+    const spy = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === '(max-width: 767.98px)',
+          media: query,
+          onchange: null,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+    );
+    function Probe() {
+      return <p>{useIsMobile() ? 'mobile' : 'desktop'}</p>;
+    }
+    render(<Probe />);
+    expect(screen.getByText('mobile')).toBeTruthy();
+    spy.mockRestore();
   });
 
   it('declares the shell variables from the size.shell tokens', () => {

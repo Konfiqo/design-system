@@ -64,6 +64,19 @@ export const Flow: Story = {
   },
 };
 
+/** No top bar: the sidebar trigger sits in the sidebar header; fill pages size against 0. */
+export const NoTopBar: Story = {
+  args: {
+    topBar: undefined,
+    children: (
+      <Page>
+        <PageHeader title="Panel" />
+        <PageBody>İçerik</PageBody>
+      </Page>
+    ),
+  },
+};
+
 export const Fill: Story = {
   args: {
     children: (

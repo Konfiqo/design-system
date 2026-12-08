@@ -12,8 +12,8 @@ import {
 export interface AppShellProps extends ComponentPropsWithRef<'div'> {
   /** A Sidebar. */
   sidebar: ReactNode;
-  /** A TopBar. */
-  topBar: ReactNode;
+  /** A TopBar. Leave it out for no top bar: fill pages then size against a zero top-bar height. */
+  topBar?: ReactNode;
   /** The page, rendered inside the one <main>. */
   children?: ReactNode;
 }
@@ -39,6 +39,7 @@ export function AppShell({ sidebar, topBar, children, className, ...rest }: AppS
         {...rest}
         className={cx(styles.root, className)}
         data-collapsed={collapsed && !isMobile ? '' : undefined}
+        data-no-topbar={topBar == null ? '' : undefined}
       >
         {sidebar}
         <div className={styles.column}>
