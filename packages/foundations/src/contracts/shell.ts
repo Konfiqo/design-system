@@ -41,7 +41,10 @@ export const sidebarContract = defineContract({
       default: false,
       description: 'SidebarGroup: initially open.',
     },
-    onOpenChange: { type: 'function', description: 'SidebarGroup: called with the new open state.' },
+    onOpenChange: {
+      type: 'function',
+      description: 'SidebarGroup: called with the new open state.',
+    },
   },
   example:
     '<Sidebar label="Ana menü"><SidebarSection title="Satış"><SidebarItem icon={Package} label="Siparişler" href="/orders" /></SidebarSection></Sidebar>',

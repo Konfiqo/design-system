@@ -86,9 +86,7 @@ describe('AppShell', () => {
   });
 
   it('renders no banner when topBar is omitted', () => {
-    const { container } = render(
-      <AppShell sidebar={<Sidebar label="Ana menü" />}>x</AppShell>,
-    );
+    const { container } = render(<AppShell sidebar={<Sidebar label="Ana menü" />}>x</AppShell>);
     expect(screen.queryByRole('banner')).toBeNull();
     expect(container.firstElementChild?.hasAttribute('data-no-topbar')).toBe(true);
   });
