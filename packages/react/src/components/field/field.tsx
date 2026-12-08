@@ -1,0 +1,77 @@
+'use client';
+
+import {
+  isValidElement,
+  useId,
+  useMemo,
+  type ComponentPropsWithRef,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import styles from '../../generated/styles/field.js';
+import { cx } from '../../internal/cx.js';
+import { FieldContext } from '../../internal/field-context.js';
+import { Label } from '../label/label.js';
+
+export interface FieldProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
+  /** Visible label; the control's accessible name. */
+  label: ReactNode;
+  /** Help text, read after the label. */
+  description?: ReactNode;
+  /** Error text; marks the control invalid and is announced. */
+  error?: ReactNode;
+  required?: boolean;
+  disabled?: boolean;
+  /** One control: Input, Textarea, NativeSelect, Select, Checkbox… */
+  children: ReactElement;
+}
+
+/** Labels one form control and wires its description, error and required state. */
+export function Field({
+  label,
+  description,
+  error,
+  required = false,
+  disabled = false,
+  className,
+  children,
+  ...rest
+}: FieldProps) {
+  const generated = useId();
+  const ownId =
+    isValidElement<{ id?: unknown }>(children) && typeof children.props.id === 'string'
+      ? children.props.id
+      : undefined;
+  const id = ownId ?? `${generated}-control`;
+  const descriptionId = description ? `${generated}-description` : undefined;
+  const errorId = error ? `${generated}-error` : undefined;
+  const invalid = Boolean(error);
+  const value = useMemo(
+    () => ({
+      id,
+      describedBy: [descriptionId, errorId].filter(Boolean).join(' ') || undefined,
+      invalid,
+      required,
+      disabled,
+    }),
+    [id, descriptionId, errorId, invalid, required, disabled],
+  );
+  return (
+    <div {...rest} className={cx(styles.root, className)} data-invalid={invalid ? '' : undefined}>
+      <Label htmlFor={id} required={required}>
+        {label}
+      </Label>
+      {description ? (
+        <p id={descriptionId} className={styles.description}>
+          {description}
+        </p>
+      ) : null}
+      <FieldContext.Provider value={value}>{children}</FieldContext.Provider>
+      {error ? (
+        <p id={errorId} role="alert" className={styles.error}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

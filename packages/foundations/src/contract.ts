@@ -2,7 +2,16 @@
 export interface PropSpec {
   readonly values?: readonly string[];
   readonly type?:
-    'boolean' | 'string' | 'number' | 'node' | 'function' | 'date' | 'element' | 'icon';
+    | 'boolean'
+    | 'string'
+    | 'number'
+    | 'node'
+    | 'function'
+    | 'date'
+    | 'element'
+    | 'icon'
+    | 'array'
+    | 'object';
   readonly default?: string | boolean | number;
   readonly required?: boolean;
   readonly description: string;
