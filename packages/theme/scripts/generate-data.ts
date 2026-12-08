@@ -62,6 +62,17 @@ const legacyDefault = JSON.parse(
   ),
 ) as { root: Record<string, string>; light: Record<string, string>; dark: Record<string, string> };
 
+// Values M2 changed for contrast in each preset; conversion applies them to rows that still hold
+// the old preset value (user decision 2026-12-08).
+const contrastCorrections = (
+  JSON.parse(
+    await readFile(
+      join(import.meta.dirname, '../../tokens/test/fixtures/contrast-corrections.json'),
+      'utf8',
+    ),
+  ) as { corrections: unknown[] }
+).corrections;
+
 // Precise type of toNativeTheme()'s result, nested by token path.
 const NATIVE_LEAF: Record<string, string> = {
   color: 'string',
@@ -117,6 +128,9 @@ await writeFile(
     '',
     "/** backoffice globals.css before any tenant theme: `root` (both modes) and each mode's variables. */",
     `export const LEGACY_DEFAULT: Readonly<{ root: Readonly<Record<string, string>>; light: Readonly<Record<string, string>>; dark: Readonly<Record<string, string>> }> = ${json(legacyDefault)};`,
+    '',
+    '/** Preset values changed for WCAG AA: applied to legacy rows that still hold the old value. */',
+    `export const CONTRAST_CORRECTIONS: readonly { readonly preset: string; readonly mode: 'light' | 'dark'; readonly variable: string; readonly legacy: string; readonly corrected: string }[] = ${json(contrastCorrections)};`,
     '',
     '/** The theme for React Native, nested by token path. */',
     `export type NativeTheme = ${printType(typeTree, '')};`,

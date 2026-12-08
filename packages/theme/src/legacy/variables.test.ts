@@ -1,63 +1,8 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { legacyFixture, paletteOf, type LegacyVariables } from '../../test/legacy-rows.js';
 import { legacyThemeVariables, type LegacyPalette, type LegacyTheme } from '../index.js';
 
-const fixture = JSON.parse(
-  await readFile(
-    join(import.meta.dirname, '../../../tokens/test/fixtures/legacy-default.json'),
-    'utf8',
-  ),
-) as { root: Record<string, string>; light: Record<string, string>; dark: Record<string, string> };
-
-/** A legacy palette holding exactly the values backoffice's globals.css shows for one mode. */
-const paletteOf = (vars: Record<string, string>): LegacyPalette => {
-  const v = (name: string) => vars[name] ?? '';
-  return {
-    background: v('--background'),
-    foreground: v('--foreground'),
-    card: v('--card'),
-    cardForeground: v('--card-foreground'),
-    primary: v('--primary'),
-    primaryForeground: v('--primary-foreground'),
-    secondary: v('--secondary'),
-    secondaryForeground: v('--secondary-foreground'),
-    muted: v('--muted'),
-    mutedForeground: v('--muted-foreground'),
-    accent: v('--accent'),
-    accentForeground: v('--accent-foreground'),
-    destructive: v('--destructive'),
-    destructiveForeground: v('--destructive-foreground'),
-    border: v('--border'),
-    sidebar: v('--sidebar'),
-    sidebarForeground: v('--sidebar-foreground'),
-    sidebarPrimary: v('--sidebar-primary'),
-    sidebarAccent: v('--sidebar-accent'),
-    sidebarPrimaryForeground: v('--sidebar-primary-foreground'),
-    sidebarAccentForeground: v('--sidebar-accent-foreground'),
-    sidebarBorder: v('--sidebar-border'),
-    sidebarRing: v('--sidebar-ring'),
-    chartColors: [1, 2, 3, 4, 5].map((n) => v(`--chart-${String(n)}`)),
-    statusSuccessBase: v('--status-success-base'),
-    statusSuccessBg: v('--status-success-bg'),
-    statusSuccessText: v('--status-success-text'),
-    statusWarningBase: v('--status-warning-base'),
-    statusWarningBg: v('--status-warning-bg'),
-    statusWarningText: v('--status-warning-text'),
-    statusErrorBase: v('--status-error-base'),
-    statusErrorBg: v('--status-error-bg'),
-    statusErrorText: v('--status-error-text'),
-    statusInfoBase: v('--status-info-base'),
-    statusInfoBg: v('--status-info-bg'),
-    statusInfoText: v('--status-info-text'),
-    statusNeutralBase: v('--status-neutral-base'),
-    statusNeutralBg: v('--status-neutral-bg'),
-    statusNeutralText: v('--status-neutral-text'),
-    shadowCard: v('--shadow-card'),
-    shadowElevated: v('--shadow-elevated'),
-  };
-};
-
+const fixture = legacyFixture('legacy-default.json') as LegacyVariables;
 const defaultRow = (): LegacyTheme => ({
   lightColors: paletteOf(fixture.light),
   darkColors: paletteOf(fixture.dark),

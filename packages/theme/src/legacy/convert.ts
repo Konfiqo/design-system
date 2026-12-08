@@ -1,0 +1,257 @@
+import { PRESET_IDS } from '../data.js';
+import { OVERRIDE_PATHS } from '../document/allowlist.js';
+import { MONO_FONTS, SANS_FONTS } from '../document/fonts.js';
+import { MOTION_LEVELS, type OverrideSection, type ThemeDocument } from '../document/schema.js';
+import { BASE, COMPAT, CONTRAST_CORRECTIONS } from '../generated/data.js';
+import { toCssVariables } from '../output/css.js';
+import { resolveTheme } from '../resolve/resolve.js';
+import { MODES, type Mode, type TokenType } from '../types.js';
+import { formatValue } from '../value/format.js';
+import { parseValue } from '../value/parse.js';
+import { NAMED_COLORS } from './named-colors.js';
+import type { LegacyTheme } from './types.js';
+import { legacyThemeVariables } from './variables.js';
+
+/** Something conversion could not carry over exactly; `lossy` when it changes what tenants see. */
+export interface ConversionNote {
+  /** `/light/--border`, `/fontFamilyMono`, … */
+  path: string;
+  message: string;
+  lossy: boolean;
+}
+
+export interface LegacyConversion {
+  document: ThemeDocument;
+  notes: ConversionNote[];
+  /** Every legacy variable resolves to the same value (or its listed contrast correction). */
+  lossless: boolean;
+}
+
+export interface LegacyDiff {
+  mode: Mode;
+  variable: string;
+  expected: string;
+  resolved: string;
+}
+
+const NAME_MAX = 80;
+
+interface Target {
+  path: string;
+  section: OverrideSection;
+  type: TokenType;
+}
+
+/** The token a legacy variable maps to, in the section that holds it for `mode`. */
+function target(variable: string, mode: Mode): Target | undefined {
+  const path = COMPAT[variable];
+  if (path === undefined) return undefined;
+  for (const section of ['shared', mode] as const) {
+    const token = BASE[section][path];
+    if (token) return { path, section, type: token.type };
+  }
+  return undefined;
+}
+
+/** A legacy value as document text: named colors (legal in the old CSS) become hex. */
+function documentText(type: TokenType, text: string): string {
+  const name = text.trim().toLowerCase();
+  return type === 'color' && Object.hasOwn(NAMED_COLORS, name)
+    ? (NAMED_COLORS[name] ?? text)
+    : text;
+}
+
+/** Parses a legacy value as a document value of `type`. */
+const parseLegacy = (type: TokenType, text: string) => parseValue(type, documentText(type, text));
+
+/** Canonical text of a value of `type` (so `#FFF` equals `rgb(255, 255, 255)`); raw text if it does not parse. */
+function canonical(type: TokenType | undefined, text: string): string {
+  if (type === undefined) return text.trim();
+  const parsed = parseLegacy(type, text);
+  return parsed.ok ? formatValue(type, parsed.value) : text.trim();
+}
+
+/**
+ * The variables a converted theme must reproduce: what the backoffice shows for `theme`, with the
+ * preset's contrast corrections applied where the row still holds the old preset value.
+ */
+export function expectedLegacyVariables(
+  theme: LegacyTheme,
+  preset: string,
+  mode: Mode,
+): Record<string, string> {
+  const vars = legacyThemeVariables(theme, mode);
+  for (const c of CONTRAST_CORRECTIONS) {
+    if (c.preset !== preset || c.mode !== mode) continue;
+    const value = vars[c.variable];
+    const type = target(c.variable, mode)?.type;
+    if (value !== undefined && canonical(type, value) === canonical(type, c.legacy)) {
+      vars[c.variable] = c.corrected;
+    }
+  }
+  return vars;
+}
+
+/** Variables whose resolved value differs from what the legacy row shows. Empty: no visual diff. */
+export function compareLegacyConversion(theme: LegacyTheme, document: ThemeDocument): LegacyDiff[] {
+  const resolved = resolveTheme(document);
+  const diffs: LegacyDiff[] = [];
+  for (const mode of MODES) {
+    const actual = toCssVariables(resolved, mode);
+    for (const [variable, expected] of Object.entries(
+      expectedLegacyVariables(theme, document.preset, mode),
+    )) {
+      const type = target(variable, mode)?.type;
+      const value = actual[variable] ?? '';
+      if (type === undefined || canonical(type, expected) !== canonical(type, value)) {
+        diffs.push({ mode, variable, expected, resolved: value });
+      }
+    }
+  }
+  return diffs;
+}
+
+interface Candidate {
+  document: ThemeDocument;
+  notes: ConversionNote[];
+  overrides: number;
+}
+
+function candidate(
+  theme: LegacyTheme,
+  common: Omit<ThemeDocument, 'preset'>,
+  preset: string,
+): Candidate {
+  const doc: ThemeDocument = { ...common, preset };
+  const notes: ConversionNote[] = [];
+
+  // The primary the row should show: its own value, or the preset's corrected one.
+  const legacyPrimary = expectedLegacyVariables(theme, preset, 'light')['--primary'] ?? '';
+  const primary = parseLegacy('color', legacyPrimary);
+  if (primary.ok) {
+    const presetPrimary = toCssVariables(resolveTheme(doc), 'light')['--primary'] ?? '';
+    const text = formatValue('color', primary.value);
+    if (text !== canonical('color', presetPrimary)) doc.brand = { primary: text };
+  }
+
+  const resolved = resolveTheme(doc);
+  const overrides: Partial<Record<OverrideSection, Record<string, string>>> = {};
+  let count = 0;
+  for (const mode of MODES) {
+    const actual = toCssVariables(resolved, mode);
+    for (const [variable, value] of Object.entries(expectedLegacyVariables(theme, preset, mode))) {
+      const at = `/${mode}/${variable}`;
+      const t = target(variable, mode);
+      if (!t) {
+        notes.push({ path: at, message: `no theme token holds ${variable}`, lossy: true });
+        continue;
+      }
+      const parsed = parseLegacy(t.type, value);
+      if (!parsed.ok) {
+        notes.push({
+          path: at,
+          message: `"${value}" is not a ${t.type}: ${parsed.message}`,
+          lossy: true,
+        });
+        continue;
+      }
+      const text = formatValue(t.type, parsed.value);
+      if (text === canonical(t.type, actual[variable] ?? '')) continue;
+      if (!OVERRIDE_PATHS[t.section].includes(t.path)) {
+        notes.push({ path: at, message: `${t.path} cannot be overridden`, lossy: true });
+        continue;
+      }
+      const section = (overrides[t.section] ??= {});
+      if (section[t.path] === undefined) count += 1;
+      section[t.path] = text;
+    }
+  }
+  if (count > 0) doc.overrides = overrides;
+  return { document: doc, notes, overrides: count };
+}
+
+/**
+ * Converts a stored legacy theme into a theme document: the preset needing the fewest overrides,
+ * the legacy primary as brand primary, allowlisted fonts, the motion level, and an override for
+ * every legacy variable the preset does not already reproduce. Never throws for row content.
+ */
+export function fromLegacyTheme(theme: LegacyTheme, name: string): LegacyConversion {
+  const notes: ConversionNote[] = [];
+  const trimmed = name.trim() === '' ? 'Theme' : name.trim();
+  if (trimmed.length > NAME_MAX) {
+    notes.push({
+      path: '/name',
+      message: `shortened to ${String(NAME_MAX)} characters`,
+      lossy: false,
+    });
+  }
+  const common: Omit<ThemeDocument, 'preset'> = {
+    schemaVersion: 1,
+    name: trimmed.slice(0, NAME_MAX),
+  };
+
+  const typography: NonNullable<ThemeDocument['typography']> = {};
+  if (theme.fontFamily != null) {
+    if ((SANS_FONTS as readonly string[]).includes(theme.fontFamily)) {
+      typography.fontFamily = theme.fontFamily as (typeof SANS_FONTS)[number];
+    } else {
+      notes.push({
+        path: '/fontFamily',
+        message: `"${theme.fontFamily}" is not an offered font; the preset font is used`,
+        lossy: false,
+      });
+    }
+  }
+  if (theme.fontFamilyMono != null) {
+    if ((MONO_FONTS as readonly string[]).includes(theme.fontFamilyMono)) {
+      typography.fontFamilyMono = theme.fontFamilyMono as (typeof MONO_FONTS)[number];
+    } else {
+      notes.push({
+        path: '/fontFamilyMono',
+        message: `"${theme.fontFamilyMono}" is not an offered font; the preset font is used`,
+        lossy: false,
+      });
+    }
+  }
+  if (Object.keys(typography).length > 0) common.typography = typography;
+
+  if (theme.motionLevel != null) {
+    if ((MOTION_LEVELS as readonly string[]).includes(theme.motionLevel)) {
+      if (theme.motionLevel !== 'standard') {
+        common.motion = { level: theme.motionLevel as (typeof MOTION_LEVELS)[number] };
+      }
+    } else {
+      notes.push({
+        path: '/motionLevel',
+        message: `"${theme.motionLevel}" is not a motion level; standard is used`,
+        lossy: false,
+      });
+    }
+  }
+
+  let best: Candidate | undefined;
+  for (const preset of PRESET_IDS) {
+    const next = candidate(theme, common, preset);
+    const score = (c: Candidate) => c.notes.length * 1000 + c.overrides;
+    if (!best || score(next) < score(best)) best = next;
+  }
+  if (!best) throw new Error('no presets');
+
+  const all = [...notes, ...best.notes];
+  const diffs = compareLegacyConversion(theme, best.document);
+  for (const d of diffs) {
+    const path = `/${d.mode}/${d.variable}`;
+    if (!all.some((n) => n.path === path)) {
+      all.push({
+        path,
+        message: `resolves to "${d.resolved}", expected "${d.expected}"`,
+        lossy: true,
+      });
+    }
+  }
+  return {
+    document: best.document,
+    notes: all,
+    lossless: diffs.length === 0 && !all.some((n) => n.lossy),
+  };
+}

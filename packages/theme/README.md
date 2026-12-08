@@ -92,3 +92,22 @@ theme's light or dark ink, or pure white/black when neither reaches AA.
 
 Preset data comes from `@konfiqo/tokens` (`data/<preset>.json`) and is embedded at build time
 (`scripts/generate-data.ts` → `src/generated/data.ts`, stored as diffs against `default`).
+
+## Legacy themes
+
+Themes stored before theme documents (one column per CSS variable) convert with
+`fromLegacyTheme(theme, name)` → `{ document, notes, lossless }`:
+
+- the preset needing the fewest overrides, the row's light primary as `brand.primary` when it
+  differs, allowlisted fonts and the motion level, and an override for every legacy variable the
+  preset does not already reproduce;
+- values are compared parsed (`#FFF` equals `rgb(255, 255, 255)`); CSS named colors, legal in the
+  old CSS, become hex;
+- where the row still holds a preset value that was corrected for WCAG AA, the corrected value is
+  used; any value the tenant chose stays as it was;
+- `notes` lists what could not be carried over (`lossy: true` changes what tenants see; a font
+  outside the allowlist is `lossy: false`). `lossless` is true when
+  `compareLegacyConversion(theme, document)` is empty.
+
+`legacyThemeVariables(theme, mode)` is what the backoffice shows for a legacy row (its
+`globals.css` defaults plus the injected tenant theme), the reference those comparisons use.
