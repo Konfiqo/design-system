@@ -46,3 +46,14 @@
 .action {
   margin-block-start: var(--ds-space-2);
 }
+
+/* Legacy (@konfiqo/ui) EmptyIcon: a wrapper around the caller's svg. */
+.legacyIcon {
+  display: flex;
+  color: var(--ds-color-text-muted);
+
+  & > svg {
+    inline-size: var(--ds-space-10);
+    block-size: var(--ds-space-10);
+  }
+}

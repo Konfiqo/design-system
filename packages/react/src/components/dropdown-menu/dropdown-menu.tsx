@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @typescript-eslint/no-deprecated -- implements (or tests) the deprecated @konfiqo/ui shims */
 
 import type { ComponentPropsWithRef } from 'react';
 import { DropdownMenu as MenuPrimitive } from 'radix-ui';
@@ -7,6 +8,7 @@ import { Check, Icon, type LucideIcon } from '@konfiqo/icons-react';
 import styles from '../../generated/styles/dropdown-menu.js';
 import { usePortalContainer } from '../../internal/context.js';
 import { cx } from '../../internal/cx.js';
+import { warnShim } from '../../internal/warn-deprecated.js';
 
 export type DropdownMenuItemTone = PropValues<typeof dropdownMenuContract, 'tone'>;
 
@@ -39,7 +41,12 @@ export function DropdownMenuContent({
   );
 }
 
+/** @deprecated `destructive` → `tone="danger"`. Removed in 2.0.0 (see COMPAT.md). */
+export type LegacyDropdownMenuItemVariant = 'destructive';
+
 export interface DropdownMenuItemProps extends ComponentPropsWithRef<typeof MenuPrimitive.Item> {
+  /** @deprecated Use `tone="danger"`. */
+  variant?: LegacyDropdownMenuItemVariant;
   /** Default `default`. */
   tone?: DropdownMenuItemTone;
   startIcon?: LucideIcon;
@@ -48,13 +55,19 @@ export interface DropdownMenuItemProps extends ComponentPropsWithRef<typeof Menu
 }
 
 export function DropdownMenuItem({
-  tone = 'default',
+  variant,
+  tone: toneProp = 'default',
   startIcon,
   shortcut,
   className,
   children,
   ...rest
 }: DropdownMenuItemProps) {
+  let tone = toneProp;
+  if (variant === 'destructive') {
+    warnShim('DropdownMenuItem.variant=destructive');
+    tone = 'danger';
+  }
   return (
     <MenuPrimitive.Item {...rest} className={cx(styles.item, className)} data-tone={tone}>
       {startIcon ? <Icon icon={startIcon} size="sm" /> : null}

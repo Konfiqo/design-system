@@ -10,3 +10,4 @@ packages/theme/src/generated
 packages/react/src/generated
 .next
 next-env.d.ts
+packages/react/COMPAT.md

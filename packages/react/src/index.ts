@@ -184,3 +184,44 @@ export { Page, PageBody, PageHeader } from './components/page/page.js';
 export type { PageHeaderProps, PageLayout, PageProps, PageWidth } from './components/page/page.js';
 export { useShell } from './internal/shell-context.js';
 export type { ShellState } from './internal/shell-context.js';
+
+/* eslint-disable @typescript-eslint/no-deprecated -- re-exports of the deprecated names below */
+/*
+ * Deprecated: names kept for pages written against @konfiqo/ui. Each warns once in development
+ * and is removed in 2.0.0; COMPAT.md lists the replacements.
+ */
+export { AlertDescription, AlertTitle } from './components/alert/alert.js';
+export type { LegacyAlertVariant } from './components/alert/alert.js';
+export { AvatarFallback, AvatarImage } from './components/avatar/avatar.js';
+export type { LegacyAvatarProps } from './components/avatar/avatar.js';
+export type { LegacyBadgeVariant } from './components/badge/badge.js';
+export type { LegacyButtonSize, LegacyButtonVariant } from './components/button/button.js';
+export { CardAction, CardContent, CardDescription, CardTitle } from './components/card/card.js';
+export type { LegacyCardHeaderProps } from './components/card/card.js';
+export {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from './components/dialog/legacy-parts.js';
+export type { DialogContentProps, SheetContentProps } from './components/dialog/legacy-parts.js';
+export type { LegacyDialogProps } from './components/dialog/dialog.js';
+export type { LegacyDropdownMenuItemVariant } from './components/dropdown-menu/dropdown-menu.js';
+export {
+  Empty,
+  EmptyAction,
+  EmptyDescription,
+  EmptyIcon,
+  EmptyTitle,
+} from './components/empty-state/legacy-parts.js';
+export { FieldDescription, FieldLabel, FieldMessage } from './components/field/field.js';
+export type { LegacyFieldProps } from './components/field/field.js';
+export type { LegacySheetProps } from './components/sheet/sheet.js';

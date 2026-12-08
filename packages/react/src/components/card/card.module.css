@@ -71,3 +71,20 @@
   gap: var(--ds-space-2);
   padding: 0 var(--_pad, var(--ds-space-5)) var(--_pad, var(--ds-space-5));
 }
+
+/* Legacy (@konfiqo/ui) children-only header: title and description, an action at the end. */
+.legacyHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--ds-space-3);
+  row-gap: var(--ds-space-1);
+  padding: var(--_pad, var(--ds-space-5)) var(--_pad, var(--ds-space-5)) 0;
+}
+
+.legacyAction {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  gap: var(--ds-space-2);
+}

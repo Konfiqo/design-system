@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @typescript-eslint/no-deprecated -- implements (or tests) the deprecated @konfiqo/ui shims */
 
 import {
   isValidElement,
@@ -10,6 +11,7 @@ import {
 } from 'react';
 import styles from '../../generated/styles/field.js';
 import { cx } from '../../internal/cx.js';
+import { warnShim } from '../../internal/warn-deprecated.js';
 import { FieldContext } from '../../internal/field-context.js';
 import { Label } from '../label/label.js';
 
@@ -26,8 +28,23 @@ export interface FieldProps extends Omit<ComponentPropsWithRef<'div'>, 'children
   children: ReactElement;
 }
 
+/**
+ * @deprecated Field without `label` (a container for FieldLabel, the control, FieldDescription and
+ * FieldMessage): use the `label`, `description` and `error` props. Removed in 2.0.0 (see COMPAT.md).
+ */
+export type LegacyFieldProps = ComponentPropsWithRef<'div'> & { label?: undefined };
+
 /** Labels one form control and wires its description, error and required state. */
-export function Field({
+export function Field(props: FieldProps | LegacyFieldProps) {
+  if (props.label === undefined) {
+    warnShim('Field.children');
+    const { className, ...rest } = props;
+    return <div {...rest} className={cx(styles.root, className)} />;
+  }
+  return <LabelledField {...props} />;
+}
+
+function LabelledField({
   label,
   description,
   error,
@@ -76,4 +93,22 @@ export function Field({
       ) : null}
     </div>
   );
+}
+
+/** @deprecated Use the Field `label` prop. Removed in 2.0.0 (see COMPAT.md). */
+export function FieldLabel(props: ComponentPropsWithRef<'label'>) {
+  warnShim('FieldLabel');
+  return <Label {...props} />;
+}
+
+/** @deprecated Use the Field `description` prop. Removed in 2.0.0 (see COMPAT.md). */
+export function FieldDescription({ className, ...rest }: ComponentPropsWithRef<'p'>) {
+  warnShim('FieldDescription');
+  return <p {...rest} className={cx(styles.description, className)} />;
+}
+
+/** @deprecated Use the Field `error` prop. Removed in 2.0.0 (see COMPAT.md). */
+export function FieldMessage({ className, ...rest }: ComponentPropsWithRef<'p'>) {
+  warnShim('FieldMessage');
+  return <p role="alert" {...rest} className={cx(styles.error, className)} />;
 }

@@ -1,19 +1,25 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONTRACTS } from '@konfiqo/foundations';
+import { COMPAT_SHIMS } from '../src/compat/shims.js';
 import { describe, expect, it } from 'vitest';
 import * as api from '../src/index.js';
 import { srcDir, tokenVariables } from './css-lint.js';
 
 /** Exports that are not components of the closed vocabulary. */
 const INFRASTRUCTURE = new Set(['DesignSystemProvider']);
+/** Deprecated @konfiqo/ui names, recorded in COMPAT_SHIMS rather than in contracts. */
+const DEPRECATED = new Set(COMPAT_SHIMS.flatMap((s) => (s.export ? [s.export] : [])));
 export const kebab = (name: string): string =>
   name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
 const componentExports = Object.entries(api)
   .filter(
     ([name, value]) =>
-      /^[A-Z]/.test(name) && typeof value === 'function' && !INFRASTRUCTURE.has(name),
+      /^[A-Z]/.test(name) &&
+      typeof value === 'function' &&
+      !INFRASTRUCTURE.has(name) &&
+      !DEPRECATED.has(name),
   )
   .map(([name]) => name)
   .sort();
@@ -29,6 +35,13 @@ describe('contracts, exports, stories and manifest agree', () => {
   it('every component export has a contract (name or part) and vice versa', () => {
     const contracted = CONTRACTS.flatMap((c) => [c.name, ...(c.parts ?? [])]).sort();
     expect(componentExports).toEqual(contracted);
+  });
+
+  it('deprecated exports are exactly the COMPAT_SHIMS exports and never a contract name', () => {
+    const exported = Object.keys(api).filter((name) => DEPRECATED.has(name));
+    expect(exported.sort()).toEqual([...DEPRECATED].sort());
+    const contracted = new Set(CONTRACTS.flatMap((c) => [c.name, ...(c.parts ?? [])]));
+    expect([...DEPRECATED].filter((name) => contracted.has(name))).toEqual([]);
   });
 
   it('every contract has a stories file', () => {

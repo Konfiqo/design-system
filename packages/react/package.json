@@ -17,7 +17,8 @@
     "./manifest.json": "./dist/manifest.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "COMPAT.md"
   ],
   "scripts": {
     "generate": "node --disable-warning=ExperimentalWarning scripts/build-css.ts",
@@ -25,7 +26,8 @@
     "typecheck": "node --disable-warning=ExperimentalWarning scripts/build-css.ts && tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "clean": "rm -rf dist coverage .turbo src/generated"
+    "clean": "rm -rf dist coverage .turbo src/generated",
+    "compat:doc": "node --disable-warning=ExperimentalWarning scripts/build-compat-doc.ts"
   },
   "dependencies": {
     "@konfiqo/foundations": "workspace:^",

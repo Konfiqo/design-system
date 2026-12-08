@@ -158,3 +158,30 @@
     opacity: 0;
   }
 }
+
+/* Legacy (@konfiqo/ui) content: header, body and footer are the caller's children. */
+.legacy {
+  gap: var(--ds-space-4);
+  overflow: auto;
+  padding: var(--ds-space-5);
+}
+
+.legacyHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  padding-inline-end: var(--ds-space-8);
+}
+
+.legacyFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+}
+
+.legacyClose {
+  position: absolute;
+  inset-block-start: var(--ds-space-3);
+  inset-inline-end: var(--ds-space-3);
+}
