@@ -166,11 +166,13 @@ export { AppShell } from './components/app-shell/app-shell.js';
 export type { AppShellProps } from './components/app-shell/app-shell.js';
 export {
   Sidebar,
+  SidebarGroup,
   SidebarItem,
   SidebarSection,
   SidebarTrigger,
 } from './components/sidebar/sidebar.js';
 export type {
+  SidebarGroupProps,
   SidebarItemProps,
   SidebarProps,
   SidebarSectionProps,

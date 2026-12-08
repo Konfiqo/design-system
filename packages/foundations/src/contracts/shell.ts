@@ -6,7 +6,10 @@ export const appShellContract = defineContract({
     'Page frame: sidebar, top bar and the one <main>. The document scrolls the page; the sidebar scrolls on its own. Give html and body min-height: 100%.',
   props: {
     sidebar: { type: 'node', required: true, description: 'A Sidebar.' },
-    topBar: { type: 'node', required: true, description: 'A TopBar.' },
+    topBar: {
+      type: 'node',
+      description: 'A TopBar. Leave it out for no top bar (its height variable is then 0).',
+    },
     children: { type: 'node', description: 'The page (usually a Page).' },
   },
   example:
@@ -17,7 +20,7 @@ export const sidebarContract = defineContract({
   name: 'Sidebar',
   description:
     'Main navigation; collapses to icons on desktop and becomes a sheet below the md breakpoint.',
-  parts: ['SidebarSection', 'SidebarItem', 'SidebarTrigger'],
+  parts: ['SidebarSection', 'SidebarGroup', 'SidebarItem', 'SidebarTrigger'],
   props: {
     label: { type: 'string', required: true, description: 'Navigation landmark name.' },
     header: { type: 'node', description: 'Top area (logo, workspace switcher).' },
@@ -31,7 +34,14 @@ export const sidebarContract = defineContract({
       description: 'SidebarItem: the current page (aria-current).',
     },
     icon: { type: 'icon', description: 'SidebarItem icon (shown alone when collapsed).' },
-    badge: { type: 'node', description: 'SidebarItem count or status.' },
+    badge: { type: 'node', description: 'SidebarItem or SidebarGroup count or status.' },
+    open: { type: 'boolean', description: 'SidebarGroup: controlled open state.' },
+    defaultOpen: {
+      type: 'boolean',
+      default: false,
+      description: 'SidebarGroup: initially open.',
+    },
+    onOpenChange: { type: 'function', description: 'SidebarGroup: called with the new open state.' },
   },
   example:
     '<Sidebar label="Ana menü"><SidebarSection title="Satış"><SidebarItem icon={Package} label="Siparişler" href="/orders" /></SidebarSection></Sidebar>',
