@@ -1,0 +1,31 @@
+{
+  "prefix": "ds",
+  "selectors": {
+    "light": ":root",
+    "dark": ".dark",
+    "compat": ":root, [data-ds-theme]"
+  },
+  "base": {
+    "shared": ["../theme/shared.tokens.json"],
+    "light": ["../theme/light.tokens.json"],
+    "dark": ["../theme/dark-missing.tokens.json"]
+  },
+  "presets": [
+    {
+      "id": "default",
+      "name": "Default",
+      "shared": [],
+      "light": [],
+      "dark": []
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "shared": [],
+      "light": ["../theme/preset-ink.tokens.json"],
+      "dark": []
+    }
+  ],
+  "defaultPreset": "default",
+  "compat": "compat.json"
+}

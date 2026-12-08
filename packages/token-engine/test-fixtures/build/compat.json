@@ -1,0 +1,5 @@
+{
+  "--radius": "radius.base",
+  "--foreground": "color.text.default",
+  "--background": "color.surface.canvas"
+}
