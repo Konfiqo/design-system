@@ -12,21 +12,24 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "generate": "node --disable-warning=ExperimentalWarning scripts/build-css.ts",
+    "build": "node --disable-warning=ExperimentalWarning scripts/build-css.ts && tsc -p tsconfig.build.json",
+    "typecheck": "node --disable-warning=ExperimentalWarning scripts/build-css.ts && tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "test": "vitest run --passWithNoTests",
-    "clean": "rm -rf dist coverage .turbo"
+    "test": "vitest run",
+    "clean": "rm -rf dist coverage .turbo src/generated"
   },
   "dependencies": {
     "@konfiqo/foundations": "workspace:^",
-    "@konfiqo/tokens": "workspace:^"
+    "@konfiqo/tokens": "workspace:^",
+    "radix-ui": "^1.8.4"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -35,9 +38,16 @@
   "devDependencies": {
     "@konfiqo/eslint-config": "workspace:^",
     "@konfiqo/typescript-config": "workspace:^",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
+    "jsdom": "^31.0.1",
+    "lightningcss": "^1.33.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "~6.0.3",

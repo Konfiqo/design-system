@@ -1,0 +1,16 @@
+.root {
+  flex-shrink: 0;
+  border: 0;
+  margin: 0;
+  background-color: var(--ds-color-border-default);
+
+  &[data-orientation='horizontal'] {
+    block-size: var(--ds-border-width-thin);
+    inline-size: 100%;
+  }
+
+  &[data-orientation='vertical'] {
+    inline-size: var(--ds-border-width-thin);
+    align-self: stretch;
+  }
+}

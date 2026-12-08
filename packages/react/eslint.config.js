@@ -1,3 +1,6 @@
 import { reactConfig } from '@konfiqo/eslint-config/react';
 
-export default reactConfig({ tsconfigRootDir: import.meta.dirname });
+export default [
+  { ignores: ['src/generated/**'] },
+  ...reactConfig({ tsconfigRootDir: import.meta.dirname }),
+];

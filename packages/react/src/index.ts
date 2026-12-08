@@ -1,10 +1,13 @@
 /**
  * @konfiqo/react
  *
- * Accessible React components styled with design-token CSS variables. Works with Next.js App Router.
- *
- * Not implemented yet: delivered in Phase 5 (see IMPLEMENTATION_PLAN.md).
- * The package exists now so its boundary, build and dependency rules are
- * enforced by CI from the first commit. It deliberately exports nothing.
+ * Accessible React components styled with design-token CSS variables (`--ds-*`).
+ * Import `@konfiqo/react/styles.css` once, plus the tokens or a resolved theme.
  */
-export {};
+export { DesignSystemProvider } from './provider/design-system-provider.js';
+export type { DesignSystemProviderProps } from './provider/design-system-provider.js';
+export { useLocale, useMessages, usePortalContainer } from './internal/context.js';
+export type { Locale, Messages } from './internal/messages.js';
+
+export { Separator } from './components/separator/separator.js';
+export type { SeparatorOrientation, SeparatorProps } from './components/separator/separator.js';

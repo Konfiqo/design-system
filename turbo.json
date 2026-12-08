@@ -46,6 +46,18 @@
     "@konfiqo/theme#lint": {
       "dependsOn": ["build"],
       "outputs": []
+    },
+    "@konfiqo/react#test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "@konfiqo/react#typecheck": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "@konfiqo/react#lint": {
+      "dependsOn": ["build"],
+      "outputs": []
     }
   }
 }

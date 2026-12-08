@@ -8,4 +8,4 @@ export { defineContract } from './contract.js';
 export type { ComponentContract, PropSpec, PropValues } from './contract.js';
 export { CONTROL_SIZES, SPACE_STEPS, TONES } from './scales.js';
 export type { ControlSize, SpaceStep, Tone } from './scales.js';
-export { CONTRACTS } from './contracts/index.js';
+export * from './contracts/index.js';

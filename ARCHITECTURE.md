@@ -253,8 +253,11 @@ runtime dependencies (preset data is embedded at build time) and ships ESM and C
 
 - Libraries compile with `tsc` to ESM (`dist/*.js` + `.d.ts` + maps), `module: NodeNext`, so
   output runs in Node, bundlers, Next.js and Metro without a bundler step.
-- `@konfiqo/react` will need CSS Module processing, which `tsc` cannot do. The bundler choice
-  for that package is made in Phase 5 and recorded in §11.
+- `@konfiqo/react` (D10): `scripts/build-css.ts` compiles every `*.module.css` with Lightning CSS
+  into `src/generated/styles/<stem>.ts` (class map, compiled by `tsc` with the components) and
+  one `dist/styles.css` inside `@layer ds`. Class names are `ds-<stem>-<local>`: readable,
+  hash-free, deterministic and white-label. Consumers import `@konfiqo/react/styles.css` once
+  (Next.js) or inline it (sandbox); no consumer needs a CSS Modules loader.
 - Turborepo: `build`, `typecheck`, `lint` and `test` depend on dependencies' `build`
   (`^build`), so any package can be verified alone (`pnpm turbo run test --filter=@konfiqo/foundations`).
 - Every package builds on its own and through the root workspace.
@@ -286,21 +289,21 @@ visual regression (7–8).
 
 ## 11. Decision log
 
-| #   | Decision                                                                                                                                        | Status             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| D1  | pnpm + Turborepo + Changesets monorepo, its own git repository at `konfiqo/design-system`.                                                      | Accepted (Phase 1) |
-| D2  | npm scope `@konfiqo`.                                                                                                                           | Accepted (Phase 1) |
-| D3  | TypeScript pinned to 6.0.x and ESLint to 9.x for typescript-eslint / eslint-plugin-react compatibility (§3).                                    | Accepted (Phase 1) |
-| D4  | ESM-only packages compiled by `tsc` with NodeNext resolution (§8).                                                                              | Accepted (Phase 1) |
-| D5  | Package boundaries enforced by `tooling/scripts` from the first commit (§4).                                                                    | Accepted (Phase 1) |
-| D6  | ~~Brands are data directories~~ — superseded by D12.                                                                                            | Superseded (M1)    |
-| D7  | Theme selection lives outside token files (tokens.config.json presets; tenant theme documents in `@konfiqo/theme`); token files stay pure DTCG. | Accepted (M1)      |
-| D8  | CSS variable prefix `--ds-` (vendor-neutral, white-label safe).                                                                                 | Accepted (Phase 1) |
-| D9  | Generated token artifacts are not committed; determinism is verified in CI.                                                                     | Accepted (Phase 1) |
-| D10 | Bundler for `@konfiqo/react` CSS Modules.                                                                                                       | Open (Phase 5)     |
-| D11 | Whether to adopt the DTCG Resolver module for preset/theme sets once stable, instead of `tokens.config.json` layer lists.                       | Open               |
-| D12 | Base tokens and presets live in `packages/tokens/src`; no `brands/` directory.                                                                  | Accepted (M1)      |
-| D13 | Packages are published publicly on npmjs (`access: public`, MIT).                                                                               | Accepted (M1)      |
+| #   | Decision                                                                                                                                                                              | Status             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| D1  | pnpm + Turborepo + Changesets monorepo, its own git repository at `konfiqo/design-system`.                                                                                            | Accepted (Phase 1) |
+| D2  | npm scope `@konfiqo`.                                                                                                                                                                 | Accepted (Phase 1) |
+| D3  | TypeScript pinned to 6.0.x and ESLint to 9.x for typescript-eslint / eslint-plugin-react compatibility (§3).                                                                          | Accepted (Phase 1) |
+| D4  | ESM-only packages compiled by `tsc` with NodeNext resolution (§8).                                                                                                                    | Accepted (Phase 1) |
+| D5  | Package boundaries enforced by `tooling/scripts` from the first commit (§4).                                                                                                          | Accepted (Phase 1) |
+| D6  | ~~Brands are data directories~~ — superseded by D12.                                                                                                                                  | Superseded (M1)    |
+| D7  | Theme selection lives outside token files (tokens.config.json presets; tenant theme documents in `@konfiqo/theme`); token files stay pure DTCG.                                       | Accepted (M1)      |
+| D8  | CSS variable prefix `--ds-` (vendor-neutral, white-label safe).                                                                                                                       | Accepted (Phase 1) |
+| D9  | Generated token artifacts are not committed; determinism is verified in CI.                                                                                                           | Accepted (Phase 1) |
+| D10 | `@konfiqo/react` CSS Modules compile with Lightning CSS at build time into one `styles.css` (`@layer ds`, `ds-<stem>-<local>` classes) plus class maps compiled by `tsc`; no bundler. | Accepted (M3)      |
+| D11 | Whether to adopt the DTCG Resolver module for preset/theme sets once stable, instead of `tokens.config.json` layer lists.                                                             | Open               |
+| D12 | Base tokens and presets live in `packages/tokens/src`; no `brands/` directory.                                                                                                        | Accepted (M1)      |
+| D13 | Packages are published publicly on npmjs (`access: public`, MIT).                                                                                                                     | Accepted (M1)      |
 
 ---
 
