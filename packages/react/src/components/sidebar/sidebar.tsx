@@ -297,6 +297,7 @@ export function SidebarGroup({
       <button
         type="button"
         id={triggerId}
+        title={depth > 0 ? label : undefined}
         className={styles.item}
         style={depthStyle(depth, undefined)}
         aria-expanded={isOpen}

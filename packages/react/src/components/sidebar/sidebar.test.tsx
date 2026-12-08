@@ -134,6 +134,8 @@ describe('SidebarGroup', () => {
     );
     expect(screen.getByRole('link', { name: 'Personel' }).getAttribute('title')).toBe('Personel');
     expect(screen.getByRole('link', { name: 'Panel' }).hasAttribute('title')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Bordro' }).getAttribute('title')).toBe('Bordro');
+    expect(screen.getByRole('button', { name: 'İK' }).hasAttribute('title')).toBe(false);
   });
 
   describe('collapsed', () => {
