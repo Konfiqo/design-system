@@ -1,0 +1,69 @@
+.root {
+  --_fg: var(--ds-color-status-neutral-text);
+  --_bg: var(--ds-color-status-neutral-bg);
+  --_base: var(--ds-color-status-neutral-base);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  max-inline-size: 100%;
+  padding: var(--ds-space-0-5) var(--ds-space-2);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-full);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-height-tight);
+  white-space: nowrap;
+
+  &[data-tone='info'] {
+    --_fg: var(--ds-color-status-info-text);
+    --_bg: var(--ds-color-status-info-bg);
+    --_base: var(--ds-color-status-info-base);
+  }
+  &[data-tone='success'] {
+    --_fg: var(--ds-color-status-success-text);
+    --_bg: var(--ds-color-status-success-bg);
+    --_base: var(--ds-color-status-success-base);
+  }
+  &[data-tone='warning'] {
+    --_fg: var(--ds-color-status-warning-text);
+    --_bg: var(--ds-color-status-warning-bg);
+    --_base: var(--ds-color-status-warning-base);
+  }
+  &[data-tone='danger'] {
+    --_fg: var(--ds-color-status-error-text);
+    --_bg: var(--ds-color-status-error-bg);
+    --_base: var(--ds-color-status-error-base);
+  }
+  &[data-tone='brand'] {
+    --_fg: var(--ds-color-action-on-primary);
+    --_bg: var(--ds-color-action-primary);
+    --_base: var(--ds-color-action-primary);
+  }
+
+  &[data-variant='soft'] {
+    background-color: var(--_bg);
+    color: var(--_fg);
+  }
+  /* Solid swaps the soft pair (same contrast, stronger emphasis). */
+  &[data-variant='solid'] {
+    background-color: var(--_fg);
+    color: var(--_bg);
+  }
+  &[data-tone='brand'][data-variant='solid'],
+  &[data-tone='brand'][data-variant='soft'] {
+    background-color: var(--ds-color-action-primary);
+    color: var(--ds-color-action-on-primary);
+  }
+  &[data-tone='danger'][data-variant='solid'] {
+    background-color: var(--ds-color-action-destructive);
+    color: var(--ds-color-action-on-destructive);
+  }
+  /* Outline text stays the default color: readable on any surface. */
+  &[data-variant='outline'] {
+    border-color: var(--_base);
+    background-color: transparent;
+    color: var(--ds-color-text-default);
+  }
+}

@@ -10,6 +10,16 @@ import {
   nativeSelectContract,
   textareaContract,
 } from './forms.js';
+import {
+  alertContract,
+  avatarContract,
+  badgeContract,
+  cardContract,
+  emptyStateContract,
+  progressContract,
+  skeletonContract,
+  tableContract,
+} from './display.js';
 import { buttonContract, iconButtonContract, spinnerContract } from './actions.js';
 import {
   gridContract,
@@ -20,6 +30,7 @@ import {
 import { headingContract, linkContract, textContract } from './typography.js';
 
 export * from './actions.js';
+export * from './display.js';
 export * from './forms.js';
 export * from './layout.js';
 export * from './typography.js';
@@ -45,4 +56,12 @@ export const CONTRACTS: readonly ComponentContract[] = Object.freeze([
   switchContract,
   radioGroupContract,
   selectContract,
+  cardContract,
+  badgeContract,
+  alertContract,
+  avatarContract,
+  skeletonContract,
+  progressContract,
+  emptyStateContract,
+  tableContract,
 ]);
