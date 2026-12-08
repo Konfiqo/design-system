@@ -1,0 +1,12 @@
+.content {
+  z-index: var(--ds-z-index-tooltip);
+  max-inline-size: 20rem;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-color-text-default);
+  color: var(--ds-color-surface-canvas);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-font-line-height-normal);
+  overflow-wrap: anywhere;
+}

@@ -111,3 +111,40 @@ export type {
   TableRowProps,
   TableSort,
 } from './components/table/table.js';
+
+export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs/tabs.js';
+export type { TabsListProps, TabsListVariant, TabsProps } from './components/tabs/tabs.js';
+export { ScrollArea } from './components/scroll-area/scroll-area.js';
+export type {
+  ScrollAreaOrientation,
+  ScrollAreaProps,
+} from './components/scroll-area/scroll-area.js';
+export { Tooltip } from './components/tooltip/tooltip.js';
+export type { TooltipProps, TooltipSide } from './components/tooltip/tooltip.js';
+export { Popover, PopoverContent, PopoverTrigger } from './components/popover/popover.js';
+export type {
+  PopoverAlign,
+  PopoverContentProps,
+  PopoverProps,
+  PopoverSide,
+  PopoverWidth,
+} from './components/popover/popover.js';
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './components/dropdown-menu/dropdown-menu.js';
+export type {
+  DropdownMenuItemProps,
+  DropdownMenuItemTone,
+  DropdownMenuProps,
+} from './components/dropdown-menu/dropdown-menu.js';
+export { Dialog } from './components/dialog/dialog.js';
+export type { DialogProps, DialogSize } from './components/dialog/dialog.js';
+export type { ModalProps } from './components/dialog/modal.js';
+export { Sheet } from './components/sheet/sheet.js';
+export type { SheetProps, SheetSide, SheetSize } from './components/sheet/sheet.js';

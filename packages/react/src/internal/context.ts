@@ -6,11 +6,14 @@ import { MESSAGES, type Locale, type Messages } from './messages.js';
 export interface DesignSystemContextValue {
   readonly locale: Locale;
   readonly portalContainer: HTMLElement | undefined;
+  /** True below a DesignSystemProvider (which supplies the shared tooltip delay). */
+  readonly withinProvider: boolean;
 }
 
 export const DesignSystemContext = createContext<DesignSystemContextValue>({
   locale: 'tr',
   portalContainer: undefined,
+  withinProvider: false,
 });
 
 export function useLocale(): Locale {
@@ -25,4 +28,8 @@ export function useMessages(): Messages {
 /** Where overlays portal to: the provider's container, else the document body. */
 export function usePortalContainer(): HTMLElement | undefined {
   return useContext(DesignSystemContext).portalContainer;
+}
+
+export function useWithinProvider(): boolean {
+  return useContext(DesignSystemContext).withinProvider;
 }

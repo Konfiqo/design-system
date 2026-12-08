@@ -20,6 +20,15 @@ import {
   skeletonContract,
   tableContract,
 } from './display.js';
+import {
+  dialogContract,
+  dropdownMenuContract,
+  popoverContract,
+  scrollAreaContract,
+  sheetContract,
+  tabsContract,
+  tooltipContract,
+} from './overlays.js';
 import { buttonContract, iconButtonContract, spinnerContract } from './actions.js';
 import {
   gridContract,
@@ -31,6 +40,7 @@ import { headingContract, linkContract, textContract } from './typography.js';
 
 export * from './actions.js';
 export * from './display.js';
+export * from './overlays.js';
 export * from './forms.js';
 export * from './layout.js';
 export * from './typography.js';
@@ -64,4 +74,11 @@ export const CONTRACTS: readonly ComponentContract[] = Object.freeze([
   progressContract,
   emptyStateContract,
   tableContract,
+  tabsContract,
+  scrollAreaContract,
+  tooltipContract,
+  popoverContract,
+  dropdownMenuContract,
+  dialogContract,
+  sheetContract,
 ]);

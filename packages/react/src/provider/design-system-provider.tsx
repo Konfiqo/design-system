@@ -20,7 +20,7 @@ export function DesignSystemProvider({
   children,
 }: DesignSystemProviderProps) {
   const value = useMemo(
-    () => ({ locale, portalContainer: portalContainer ?? undefined }),
+    () => ({ locale, portalContainer: portalContainer ?? undefined, withinProvider: true }),
     [locale, portalContainer],
   );
   return (
