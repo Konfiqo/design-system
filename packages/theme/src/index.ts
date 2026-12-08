@@ -42,3 +42,14 @@ export { toCss, toCssVariables, type CssOptions } from './output/css.js';
 export { nativeColor, REM_PX, toNativeTheme } from './output/native.js';
 export type { NativeTheme } from './generated/data.js';
 export type { NativeShadow } from './types.js';
+export type { LegacyMotionKey, LegacyPalette, LegacyTheme } from './legacy/types.js';
+export { legacyThemeVariables } from './legacy/variables.js';
+export {
+  applyLegacyEditToDocument,
+  compareLegacyConversion,
+  expectedLegacyVariables,
+  fromLegacyTheme,
+  type ConversionNote,
+  type LegacyConversion,
+  type LegacyDiff,
+} from './legacy/convert.js';

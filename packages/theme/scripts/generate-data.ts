@@ -53,6 +53,26 @@ const compatPaths = Object.fromEntries(
   }),
 );
 
+// What backoffice's globals.css shows before any tenant theme (`:root` plus each mode): the
+// starting point of legacy theme conversion (src/legacy). A test fixture of @konfiqo/tokens.
+const legacyDefault = JSON.parse(
+  await readFile(
+    join(import.meta.dirname, '../../tokens/test/fixtures/legacy-default.json'),
+    'utf8',
+  ),
+) as { root: Record<string, string>; light: Record<string, string>; dark: Record<string, string> };
+
+// Values M2 changed for contrast in each preset; conversion applies them to rows that still hold
+// the old preset value (user decision 2026-12-08).
+const contrastCorrections = (
+  JSON.parse(
+    await readFile(
+      join(import.meta.dirname, '../../tokens/test/fixtures/contrast-corrections.json'),
+      'utf8',
+    ),
+  ) as { corrections: unknown[] }
+).corrections;
+
 // Precise type of toNativeTheme()'s result, nested by token path.
 const NATIVE_LEAF: Record<string, string> = {
   color: 'string',
@@ -105,6 +125,12 @@ await writeFile(
     '',
     '/** Legacy CSS variable → token path. */',
     `export const COMPAT: Readonly<Record<string, string>> = ${json(compatPaths)};`,
+    '',
+    "/** backoffice globals.css before any tenant theme: `root` (both modes) and each mode's variables. */",
+    `export const LEGACY_DEFAULT: Readonly<{ root: Readonly<Record<string, string>>; light: Readonly<Record<string, string>>; dark: Readonly<Record<string, string>> }> = ${json(legacyDefault)};`,
+    '',
+    '/** Preset values changed for WCAG AA: applied to legacy rows that still hold the old value. */',
+    `export const CONTRAST_CORRECTIONS: readonly { readonly preset: string; readonly mode: 'light' | 'dark'; readonly variable: string; readonly legacy: string; readonly corrected: string }[] = ${json(contrastCorrections)};`,
     '',
     '/** The theme for React Native, nested by token path. */',
     `export type NativeTheme = ${printType(typeTree, '')};`,
