@@ -1,6 +1,10 @@
 {
   "prefix": "ds",
-  "selectors": { "light": ":root", "dark": ".dark", "compat": ":root, [data-ds-theme]" },
+  "selectors": {
+    "light": ":root",
+    "dark": ".dark",
+    "compat": ":root, [data-ds-theme]"
+  },
   "base": {
     "shared": [
       "src/primitives/color.tokens.json",
@@ -16,7 +20,78 @@
     "light": ["src/semantic/light.tokens.json", "src/components/light.tokens.json"],
     "dark": ["src/semantic/dark.tokens.json", "src/components/dark.tokens.json"]
   },
-  "presets": [{ "id": "default", "name": "Default", "shared": [], "light": [], "dark": [] }],
+  "presets": [
+    {
+      "id": "default",
+      "name": "Default",
+      "shared": [],
+      "light": [],
+      "dark": []
+    },
+    {
+      "id": "classic",
+      "name": "Classic",
+      "shared": [],
+      "light": ["src/presets/classic/light.tokens.json"],
+      "dark": ["src/presets/classic/dark.tokens.json"]
+    },
+    {
+      "id": "midnight-ocean",
+      "name": "Midnight Ocean",
+      "shared": ["src/presets/midnight-ocean/shared.tokens.json"],
+      "light": ["src/presets/midnight-ocean/light.tokens.json"],
+      "dark": ["src/presets/midnight-ocean/dark.tokens.json"]
+    },
+    {
+      "id": "corporate-blue",
+      "name": "Corporate Blue",
+      "shared": ["src/presets/corporate-blue/shared.tokens.json"],
+      "light": ["src/presets/corporate-blue/light.tokens.json"],
+      "dark": ["src/presets/corporate-blue/dark.tokens.json"]
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "shared": ["src/presets/forest/shared.tokens.json"],
+      "light": ["src/presets/forest/light.tokens.json"],
+      "dark": ["src/presets/forest/dark.tokens.json"]
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset",
+      "shared": ["src/presets/sunset/shared.tokens.json"],
+      "light": ["src/presets/sunset/light.tokens.json"],
+      "dark": ["src/presets/sunset/dark.tokens.json"]
+    },
+    {
+      "id": "bloom",
+      "name": "Bloom",
+      "shared": ["src/presets/bloom/shared.tokens.json"],
+      "light": ["src/presets/bloom/light.tokens.json"],
+      "dark": ["src/presets/bloom/dark.tokens.json"]
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "shared": ["src/presets/paper/shared.tokens.json"],
+      "light": ["src/presets/paper/light.tokens.json"],
+      "dark": ["src/presets/paper/dark.tokens.json"]
+    },
+    {
+      "id": "mono",
+      "name": "Mono",
+      "shared": ["src/presets/mono/shared.tokens.json"],
+      "light": ["src/presets/mono/light.tokens.json"],
+      "dark": ["src/presets/mono/dark.tokens.json"]
+    },
+    {
+      "id": "neon-pulse",
+      "name": "Neon Pulse",
+      "shared": ["src/presets/neon-pulse/shared.tokens.json"],
+      "light": ["src/presets/neon-pulse/light.tokens.json"],
+      "dark": ["src/presets/neon-pulse/dark.tokens.json"]
+    }
+  ],
   "defaultPreset": "default",
   "compat": "src/compat.json"
 }

@@ -29,7 +29,9 @@ describe('legacy compatibility (default preset)', () => {
       ]),
     ].sort();
     expect(expected).toHaveLength(57);
-    expect(Object.keys(compat).sort()).toEqual(expected);
+    // Legacy themes may store up to 10 chart colors; 6–10 had no default before.
+    const extended = ['--chart-6', '--chart-7', '--chart-8', '--chart-9', '--chart-10'];
+    expect(Object.keys(compat).sort()).toEqual([...expected, ...extended].sort());
   });
 
   it('reproduces the legacy default in light', () => {

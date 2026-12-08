@@ -113,6 +113,36 @@
           "colorSpace": "oklch",
           "components": [0.769, 0.188, 70.08]
         }
+      },
+      "6": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.627, 0.265, 303.9]
+        }
+      },
+      "7": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.656, 0.241, 354.3]
+        }
+      },
+      "8": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.715, 0.143, 215.2]
+        }
+      },
+      "9": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.648, 0.2, 131.684]
+        }
+      },
+      "10": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.553, 0.013, 58.071]
+        }
       }
     },
     "status": {

@@ -19,8 +19,17 @@ describe('@konfiqo/tokens artifacts', () => {
     expect(json).toEqual(tokens);
   });
 
-  it('ships the default preset', () => {
-    expect(presets).toEqual([{ id: 'default', name: 'Default' }]);
+  it('ships the default preset first', () => {
+    expect(presets[0]).toEqual({ id: 'default', name: 'Default' });
+  });
+
+  it('writes json and data for every preset', async () => {
+    for (const { id } of presets) {
+      for (const dir of ['json', 'data']) {
+        const content = await readFile(join(dist, `${dir}/${id}.json`), 'utf8');
+        expect(content).not.toMatch(/konfiqo/i);
+      }
+    }
   });
 
   it('defines every semantic color in both modes', () => {

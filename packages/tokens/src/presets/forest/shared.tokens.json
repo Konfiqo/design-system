@@ -1,0 +1,19 @@
+{
+  "radius": {
+    "base": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": ["Nunito", "ui-sans-serif", "system-ui", "sans-serif"]
+      }
+    }
+  }
+}

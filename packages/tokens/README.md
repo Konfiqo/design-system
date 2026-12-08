@@ -26,10 +26,15 @@ import '@konfiqo/tokens/css/compat.css'; // legacy variables (--primary, --statu
 - `semantic/shared.tokens.json` — mode-independent semantics (`radius.base`, `motion.hover-lift`).
 - `semantic/{light,dark}.tokens.json` — surface, text, action, border, focus, chart, status, shadow.
 - `components/{light,dark}.tokens.json` — sidebar.
-- `compat.json` — the 57 legacy variables and the token each maps to.
+- `presets/<id>/{shared,light,dark}.tokens.json` — override-only layers for the presets ported
+  from the backoffice gallery (`classic`, `midnight-ocean`, `corporate-blue`, `forest`, `sunset`,
+  `bloom`, `paper`, `mono`, `neon-pulse`).
+- `compat.json` — the 57 legacy variables plus `--chart-6` … `--chart-10`, and the token each maps to.
 
 The `default` preset reproduces the platform's pre-1.5 default theme exactly; `test/compat.test.ts`
-enforces it against `test/fixtures/legacy-default.json`.
+enforces it against `test/fixtures/legacy-default.json`; `test/presets.test.ts` does the same for
+every ported preset against `test/fixtures/legacy-presets.json` (captured from the backoffice's
+`buildThemeCss()`).
 
 ## Commands
 
