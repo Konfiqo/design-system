@@ -1,10 +1,11 @@
 /**
  * @konfiqo/foundations
  *
- * Platform-independent foundations: typography, spacing, radius, elevation, motion, breakpoints, accessibility constants and shared design types.
- *
- * Not implemented yet: delivered in Phase 4 (see IMPLEMENTATION_PLAN.md).
- * The package exists now so its boundary, build and dependency rules are
- * enforced by CI from the first commit. It deliberately exports nothing.
+ * Platform-independent foundations: scales, semantic tones and the component contracts every
+ * Konfiqo component implementation follows.
  */
-export {};
+export { defineContract } from './contract.js';
+export type { ComponentContract, PropSpec, PropValues } from './contract.js';
+export { CONTROL_SIZES, SPACE_STEPS, TONES } from './scales.js';
+export type { ControlSize, SpaceStep, Tone } from './scales.js';
+export * from './contracts/index.js';

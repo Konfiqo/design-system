@@ -103,21 +103,21 @@ and tree-shakable).
 Allowed internal dependencies (runtime = `dependencies` / `peerDependencies`). The config
 packages are always allowed as `devDependencies`.
 
-| Package                              | May depend on (runtime)                                 | Notes                                                                       |
-| ------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `typescript-config`, `eslint-config` | —                                                       | private leaves                                                              |
-| `token-engine`                       | —                                                       | build tooling, never shipped in a UI bundle                                 |
-| `tokens`                             | —                                                       | `token-engine` as **devDependency only** (it builds the artifacts)          |
-| `assets`                             | —                                                       |                                                                             |
-| `foundations`                        | `tokens`                                                |                                                                             |
-| `theme`                              | —                                                       | `tokens` as **devDependency only** (data embedded at build time); ESM + CJS |
-| `icons-react`                        | `tokens`, `foundations`                                 | web only                                                                    |
-| `icons-react-native`                 | `tokens`, `foundations`                                 | native only                                                                 |
-| `react`                              | `tokens`, `foundations`, `assets`, `icons-react`        | web only                                                                    |
-| `react-native`                       | `tokens`, `foundations`, `assets`, `icons-react-native` | native only                                                                 |
-| `docs`, `playground` (apps)          | web packages + shared                                   | leaves                                                                      |
-| `mobile-playground` (app)            | native packages + shared                                | leaves                                                                      |
-| `workspace-scripts`                  | —                                                       | private tooling                                                             |
+| Package                              | May depend on (runtime)                                             | Notes                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `typescript-config`, `eslint-config` | —                                                                   | private leaves                                                              |
+| `token-engine`                       | —                                                                   | build tooling, never shipped in a UI bundle                                 |
+| `tokens`                             | —                                                                   | `token-engine` as **devDependency only** (it builds the artifacts)          |
+| `assets`                             | —                                                                   |                                                                             |
+| `foundations`                        | `tokens`                                                            |                                                                             |
+| `theme`                              | —                                                                   | `tokens` as **devDependency only** (data embedded at build time); ESM + CJS |
+| `icons-react`                        | `tokens`, `foundations`                                             | web only                                                                    |
+| `icons-react-native`                 | `tokens`, `foundations`                                             | native only                                                                 |
+| `react`                              | `tokens`, `foundations`, `assets`, `icons-react`                    | web only                                                                    |
+| `react-native`                       | `tokens`, `foundations`, `assets`, `icons-react-native`             | native only                                                                 |
+| `docs`, `playground` (apps)          | web packages + shared (`docs` also `theme`, for the preset toolbar) | leaves                                                                      |
+| `mobile-playground` (app)            | native packages + shared                                            | leaves                                                                      |
+| `workspace-scripts`                  | —                                                                   | private tooling                                                             |
 
 ```
 token-engine ··(dev)··> tokens ··(dev)··> theme
@@ -223,18 +223,34 @@ pnpm tokens:build [--preset <id>] [--platform web|json|data]
 ## 7. Styling and theming
 
 **Web.** Components style themselves with CSS custom properties from `@konfiqo/tokens`,
-encapsulated per component (CSS Modules). `DesignSystemProvider` sets `data-ds-theme` and
-`data-mode` on its root element; switching theme changes attributes, not React state consumed
-by every component, so components do not re-render on theme change. System color scheme is
-supported via `mode="system"`. Works under Next.js App Router (provider is a client
-component; theme CSS is static and server-renderable, avoiding a flash of the wrong theme).
+encapsulated per component (CSS Modules compiled into `@konfiqo/react/styles.css`, D10). Theme and
+color mode are CSS, not React state: the host loads the tokens CSS (or a tenant theme from
+`toCss`) and toggles dark mode with the `.dark` class on an ancestor, exactly as the backoffice
+does today. Components never re-render on a theme or mode change. `DesignSystemProvider` carries
+only what CSS cannot: the `locale` for built-in strings and date formats (`tr` default, `en`) and
+the `portalContainer` that overlays render into (the sandbox iframe's own body). Everything works
+without a provider (Turkish strings, `document.body`). Under Next.js App Router the components
+that need hooks or Radix are client components (`'use client'` per file); the rest render on the
+server.
+
+Variants are data attributes (`data-variant`, `data-size`, `data-tone`) whose values come from the
+contracts in `@konfiqo/foundations`, so styles, types, stories and the manifest share one closed
+vocabulary. `dist/manifest.json` lists every component with the theme tokens its CSS reads and
+the CSS variables it declares (for example AppShell's `--ds-shell-*`).
+
+**Compatibility.** The names and prop values pages use from the vendored `@konfiqo/ui` (Dialog
+parts, `variant="destructive"`, `size="icon-sm"`, …) are deprecated shims over the final
+components: they render through the final components (legacy Alert, DialogContent and
+SheetContent keep the caller's own layout) and warn once in development; never in production or
+where there is no `process` (browser bundles, the sandbox). `packages/react/COMPAT.md`
+lists each with its replacement; they are removed in `@konfiqo/react@2.0.0` (D14).
 
 **Native.** `DesignSystemProvider` exposes the generated theme object through React Context.
 Components read it with `useTheme()` and build styles with `StyleSheet`; style objects are
 memoised per theme so a theme change re-renders consumers once.
 
-**Hooks (both platforms):** `useTheme()`, `useBrand()`, `useColorMode()`, `setTheme()`,
-`setBrand()`.
+**Hooks.** Web: none for theming (CSS only); `useShell()` inside an `AppShell`. Native:
+`useTheme()`, `useColorMode()`. Brands are gone with D12, and with them `useBrand` / `setBrand`.
 
 **Runtime themes (`@konfiqo/theme`).** A tenant theme is a small _theme document_: a preset,
 optional brand inputs (primary, neutral, accent), typography from font allowlists, radius,
@@ -253,8 +269,19 @@ runtime dependencies (preset data is embedded at build time) and ships ESM and C
 
 - Libraries compile with `tsc` to ESM (`dist/*.js` + `.d.ts` + maps), `module: NodeNext`, so
   output runs in Node, bundlers, Next.js and Metro without a bundler step.
-- `@konfiqo/react` will need CSS Module processing, which `tsc` cannot do. The bundler choice
-  for that package is made in Phase 5 and recorded in §11.
+- `@konfiqo/react` (D10): `scripts/build-css.ts` compiles every `*.module.css` with Lightning CSS
+  into `src/generated/styles/<stem>.ts` (class map, compiled by `tsc` with the components) and
+  one `dist/styles.css` inside `@layer ds`. Class names are `ds-<stem>-<local>`: readable,
+  hash-free, deterministic and white-label. Consumers import `@konfiqo/react/styles.css` once
+  (Next.js) or inline it (sandbox); no consumer needs a CSS Modules loader. Keyframes are
+  scoped the same way (`ds-spinner-spin`). The stylesheet has no `@import` and no `url()`, so it
+  can be inlined anywhere; a test bundles the package with esbuild and renders it the way the
+  sandbox does.
+- `@konfiqo/react` also writes `dist/manifest.json` and generates `COMPAT.md` from
+  `src/compat/shims.ts` (`compat:doc`; a test fails when it is stale).
+- `apps/playground` (private) is a Next.js App Router app whose production build prerenders an
+  AppShell page with server and client components; its build fails if the prerendered HTML lacks
+  the expected markup.
 - Turborepo: `build`, `typecheck`, `lint` and `test` depend on dependencies' `build`
   (`^build`), so any package can be verified alone (`pnpm turbo run test --filter=@konfiqo/foundations`).
 - Every package builds on its own and through the root workspace.
@@ -278,29 +305,36 @@ request: frozen-lockfile install, Prettier check, package boundary check, `typec
 `test`, `build` for every package, build-determinism diff, and `changeset status` on pull
 requests. Actions are pinned to commit SHAs.
 
-Added by later phases: token schema/reference/cycle/completeness tests (2–3), React Testing
-Library (5), React Native Testing Library (6), Playwright E2E, axe accessibility checks and
-visual regression (7–8).
+Active since M3 in `@konfiqo/react`: React Testing Library behavior tests for every component
+(keyboard, focus return, labelling, portals, time zones for dates), axe on every component test
+and on every Storybook story, a test that fails on any unexpected `console.error` or
+`console.warn`, a CSS lint (design-system tokens only, no color literals; viewport heights only in the shell),
+white-label checks on `dist`, contract ↔ export ↔ story ↔ manifest parity, and the sandbox
+bundle test.
+
+Added by later milestones: React Native Testing Library (M4), Playwright E2E and layout checks
+(M6), visual regression (M8).
 
 ---
 
 ## 11. Decision log
 
-| #   | Decision                                                                                                                                        | Status             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| D1  | pnpm + Turborepo + Changesets monorepo, its own git repository at `konfiqo/design-system`.                                                      | Accepted (Phase 1) |
-| D2  | npm scope `@konfiqo`.                                                                                                                           | Accepted (Phase 1) |
-| D3  | TypeScript pinned to 6.0.x and ESLint to 9.x for typescript-eslint / eslint-plugin-react compatibility (§3).                                    | Accepted (Phase 1) |
-| D4  | ESM-only packages compiled by `tsc` with NodeNext resolution (§8).                                                                              | Accepted (Phase 1) |
-| D5  | Package boundaries enforced by `tooling/scripts` from the first commit (§4).                                                                    | Accepted (Phase 1) |
-| D6  | ~~Brands are data directories~~ — superseded by D12.                                                                                            | Superseded (M1)    |
-| D7  | Theme selection lives outside token files (tokens.config.json presets; tenant theme documents in `@konfiqo/theme`); token files stay pure DTCG. | Accepted (M1)      |
-| D8  | CSS variable prefix `--ds-` (vendor-neutral, white-label safe).                                                                                 | Accepted (Phase 1) |
-| D9  | Generated token artifacts are not committed; determinism is verified in CI.                                                                     | Accepted (Phase 1) |
-| D10 | Bundler for `@konfiqo/react` CSS Modules.                                                                                                       | Open (Phase 5)     |
-| D11 | Whether to adopt the DTCG Resolver module for preset/theme sets once stable, instead of `tokens.config.json` layer lists.                       | Open               |
-| D12 | Base tokens and presets live in `packages/tokens/src`; no `brands/` directory.                                                                  | Accepted (M1)      |
-| D13 | Packages are published publicly on npmjs (`access: public`, MIT).                                                                               | Accepted (M1)      |
+| #   | Decision                                                                                                                                                                                                                                   | Status             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| D1  | pnpm + Turborepo + Changesets monorepo, its own git repository at `konfiqo/design-system`.                                                                                                                                                 | Accepted (Phase 1) |
+| D2  | npm scope `@konfiqo`.                                                                                                                                                                                                                      | Accepted (Phase 1) |
+| D3  | TypeScript pinned to 6.0.x and ESLint to 9.x for typescript-eslint / eslint-plugin-react compatibility (§3).                                                                                                                               | Accepted (Phase 1) |
+| D4  | ESM-only packages compiled by `tsc` with NodeNext resolution (§8).                                                                                                                                                                         | Accepted (Phase 1) |
+| D5  | Package boundaries enforced by `tooling/scripts` from the first commit (§4).                                                                                                                                                               | Accepted (Phase 1) |
+| D6  | ~~Brands are data directories~~ — superseded by D12.                                                                                                                                                                                       | Superseded (M1)    |
+| D7  | Theme selection lives outside token files (tokens.config.json presets; tenant theme documents in `@konfiqo/theme`); token files stay pure DTCG.                                                                                            | Accepted (M1)      |
+| D8  | CSS variable prefix `--ds-` (vendor-neutral, white-label safe).                                                                                                                                                                            | Accepted (Phase 1) |
+| D9  | Generated token artifacts are not committed; determinism is verified in CI.                                                                                                                                                                | Accepted (Phase 1) |
+| D10 | `@konfiqo/react` CSS Modules compile with Lightning CSS at build time into one `styles.css` (`@layer ds`, `ds-<stem>-<local>` classes and keyframes) plus class maps compiled by `tsc`; no bundler; no `@import` or `url()` in the output. | Accepted (M3)      |
+| D11 | Whether to adopt the DTCG Resolver module for preset/theme sets once stable, instead of `tokens.config.json` layer lists.                                                                                                                  | Open               |
+| D12 | Base tokens and presets live in `packages/tokens/src`; no `brands/` directory.                                                                                                                                                             | Accepted (M1)      |
+| D13 | Packages are published publicly on npmjs (`access: public`, MIT).                                                                                                                                                                          | Accepted (M1)      |
+| D14 | The `@konfiqo/ui` compatibility shims in `@konfiqo/react` (COMPAT.md) are removed in `@konfiqo/react@2.0.0`; 1.x is the Platform UI 1.5 line.                                                                                              | Accepted (M3)      |
 
 ---
 
@@ -312,6 +346,6 @@ visual regression (7–8).
 | Style Dictionary's own DTCG handling may diverge from our validator. | Engine resolves and validates before handing tokens to Style Dictionary; tests compare both.                                |
 | Pinned TypeScript 6 / ESLint 9 age.                                  | Pins documented with their blockers (§3); upgrade is config-only.                                                           |
 | React Native peer ranges (RN, Expo SDK, react-native-svg) move fast. | Peer ranges set in Phase 6 against the Expo SDK chosen then; mobile playground is the compatibility test.                   |
-| Overlap with the existing `@konfiqo/ui` (vendored in backoffice).    | Separate packages and names; adoption or migration of backoffice is out of scope until this system reaches Phase 5.         |
+| Overlap with the existing `@konfiqo/ui` (vendored in backoffice).    | `@konfiqo/react` exports every name existing pages import, as deprecated shims (D14); backoffice adopts it in M5.           |
 | Runtime themes as an injection vector.                               | Value-only JSON, schema-validated per `$type`, no CSS/JS (§7).                                                              |
 | Visual regression flakiness across OS fonts.                         | Run in a pinned Playwright container in CI (Phase 8).                                                                       |

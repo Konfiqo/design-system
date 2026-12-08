@@ -1,0 +1,47 @@
+.root {
+  position: relative;
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-color-surface-muted);
+
+  &[data-tone='brand'] {
+    --_bar: var(--ds-color-action-primary);
+  }
+  &[data-tone='success'] {
+    --_bar: var(--ds-color-status-success-base);
+  }
+  &[data-tone='warning'] {
+    --_bar: var(--ds-color-status-warning-base);
+  }
+  &[data-tone='danger'] {
+    --_bar: var(--ds-color-status-error-base);
+  }
+}
+
+.bar {
+  block-size: 100%;
+  inline-size: 100%;
+  background-color: var(--_bar);
+  transform-origin: left;
+  transition: transform var(--ds-motion-duration-base) var(--ds-motion-easing-standard);
+
+  .root[data-state='indeterminate'] & {
+    inline-size: 40%;
+    animation: slide 1.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}

@@ -18,3 +18,5 @@ test-results/
 .superpowers/
 # Generated from @konfiqo/tokens at build time
 packages/theme/src/generated/
+packages/react/src/generated/
+next-env.d.ts

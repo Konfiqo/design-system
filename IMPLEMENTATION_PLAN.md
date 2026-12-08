@@ -13,7 +13,7 @@ Status: ✅ done and verified · 🟡 in progress · ⬜ not started
 | P1  | Repository foundation                                                                   | design-system       | —                                                       | ✅     |
 | M1  | Base tokens, token engine, compatibility layer                                          | design-system       | [#1](https://github.com/Konfiqo/design-system/issues/1) | ✅     |
 | M2  | `@konfiqo/theme`: theme document, validation, resolution, contrast, CSS + native output | design-system       | [#2](https://github.com/Konfiqo/design-system/issues/2) | ✅     |
-| M3  | `@konfiqo/react` components (final APIs, then deprecated compat shims)                  | design-system       | [#3](https://github.com/Konfiqo/design-system/issues/3) | ⬜     |
+| M3  | `@konfiqo/react` components (final APIs, then deprecated compat shims)                  | design-system       | [#3](https://github.com/Konfiqo/design-system/issues/3) | ✅     |
 | M4  | API stores themes as validated documents                                                | api                 | api#602                                                 | ⬜     |
 | M5  | Backoffice theming and rebuilt theme settings                                           | backoffice          | backoffice#462                                          | ⬜     |
 | M6  | App shell rebuild and scroll fixes                                                      | backoffice          | backoffice#463                                          | ⬜     |
@@ -57,3 +57,24 @@ radius, density, motion, overrides), WCAG contrast report, `toCss` / `toCssVaria
   preset × neutral × brand primary (tested). The legacy presets did not; 31 values were changed by
   a fixed rule and are listed in `packages/tokens/test/fixtures/contrast-corrections.json` (user
   decision 2026-12-08). Everything else reproduces the legacy themes exactly.
+
+## M3 — `@konfiqo/react` components ✅
+
+42 components with final, props-first APIs on Radix (layout, typography, actions, forms,
+display, overlays, dates, app shell), each with a contract in `@konfiqo/foundations`, stories
+and behavior tests; `@konfiqo/icons-react` (`Icon` over Lucide); one `styles.css` in layer `ds`
+(D10) and `manifest.json`; deprecated shims for every `@konfiqo/ui` name and prop value existing
+pages use (`COMPAT.md`, removed in 2.0.0, D14); a Next.js playground. Verified 2026-12-08:
+
+- `TURBO_FORCE=true pnpm validate` → 47/47 tasks; react 502 tests (49 files), foundations 12,
+  icons-react 8, theme 138, tokens 21, engine 49, workspace scripts 11.
+- axe passes on every component test and every story; no test logs an unexpected
+  `console.error` or `console.warn`.
+- Storybook builds (42 components, 119 stories); the playground's production build prerenders
+  an AppShell page with server and client components (prerender check passed).
+- The package bundles with esbuild and renders a Dialog into a given portal container, as the
+  sandbox will; `styles.css` has no `@import` or `url()`.
+- Every name the scan of existing module and backoffice pages found (49 names, 15 legacy prop
+  values) is exported and renders like its replacement, with one development warning each.
+- Two forced builds are byte-identical (431 `dist` files, `styles.css` and `manifest.json`
+  included).

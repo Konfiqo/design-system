@@ -1,0 +1,73 @@
+.list {
+  display: flex;
+  gap: var(--ds-space-1);
+  overflow-x: auto;
+
+  &[data-variant='line'] {
+    gap: var(--ds-space-4);
+    border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-default);
+  }
+  &[data-variant='pill'] {
+    display: inline-flex;
+    padding: var(--ds-space-1);
+    border-radius: var(--ds-radius-md);
+    background-color: var(--ds-color-surface-muted);
+  }
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1-5);
+  padding: var(--ds-space-2) var(--ds-space-1);
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ds-color-text-default);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    opacity: var(--ds-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .list[data-variant='line'] & {
+    margin-block-end: calc(-1 * var(--ds-border-width-thin));
+    border-block-end: 2px solid transparent;
+
+    &[data-state='active'] {
+      border-block-end-color: var(--ds-color-action-primary);
+      color: var(--ds-color-text-default);
+    }
+  }
+
+  .list[data-variant='pill'] & {
+    padding: var(--ds-space-1-5) var(--ds-space-3);
+    border-radius: var(--ds-radius-sm);
+
+    &[data-state='active'] {
+      background-color: var(--ds-color-surface-card);
+      color: var(--ds-color-text-on-card);
+      box-shadow: var(--ds-shadow-card);
+    }
+  }
+}
+
+.content {
+  padding-block-start: var(--ds-space-4);
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 2px;
+  }
+}

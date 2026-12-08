@@ -1,0 +1,37 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  inline-size: var(--_size);
+  block-size: var(--_size);
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-color-surface-muted);
+  color: var(--ds-color-text-default);
+  font-family: var(--ds-font-family-sans);
+  font-weight: var(--ds-font-weight-medium);
+  user-select: none;
+
+  &[data-size='sm'] {
+    --_size: var(--ds-size-control-sm);
+    font-size: var(--ds-font-size-xs);
+  }
+  &[data-size='md'] {
+    --_size: var(--ds-size-control-lg);
+    font-size: var(--ds-font-size-sm);
+  }
+  &[data-size='lg'] {
+    --_size: var(--ds-space-16);
+    font-size: var(--ds-font-size-lg);
+  }
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

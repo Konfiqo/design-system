@@ -1,0 +1,33 @@
+{
+  "name": "@konfiqo/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Storybook for @konfiqo/react: every component, every preset, light and dark.",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build -o dist --quiet",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "echo 'stories are tested in @konfiqo/react'",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@konfiqo/react": "workspace:^",
+    "@konfiqo/theme": "workspace:^",
+    "@konfiqo/tokens": "workspace:^",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@konfiqo/eslint-config": "workspace:^",
+    "@konfiqo/typescript-config": "workspace:^",
+    "@storybook/react-vite": "^11.0.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "storybook": "^11.0.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1"
+  }
+}

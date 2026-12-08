@@ -170,6 +170,28 @@
           "unit": "rem"
         }
       }
+    },
+    "shell": {
+      "$type": "dimension",
+      "$description": "App shell: sidebar widths and top bar height.",
+      "sidebar": {
+        "$value": {
+          "value": 16,
+          "unit": "rem"
+        }
+      },
+      "sidebar-collapsed": {
+        "$value": {
+          "value": 3,
+          "unit": "rem"
+        }
+      },
+      "topbar": {
+        "$value": {
+          "value": 3.5,
+          "unit": "rem"
+        }
+      }
     }
   }
 }

@@ -7,3 +7,7 @@ coverage
 # Intentionally malformed fixtures
 **/test-fixtures/**/broken*.json
 packages/theme/src/generated
+packages/react/src/generated
+.next
+next-env.d.ts
+packages/react/COMPAT.md
