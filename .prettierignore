@@ -4,3 +4,5 @@ coverage
 .turbo
 .changeset/*.md
 .superpowers
+# Intentionally malformed fixtures
+**/test-fixtures/**/broken*.json

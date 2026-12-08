@@ -1,0 +1,12 @@
+{
+  "prefix": "ds",
+  "selectors": { "light": ":root", "dark": ".dark", "compat": ":root, [data-ds-theme]" },
+  "base": {
+    "shared": ["src/shared.tokens.json"],
+    "light": ["src/light.tokens.json"],
+    "dark": ["src/dark.tokens.json"]
+  },
+  "presets": [{ "id": "default", "name": "Default", "shared": [], "light": [], "dark": [] }],
+  "defaultPreset": "default",
+  "compat": "src/compat.json"
+}

@@ -1,0 +1,10 @@
+{
+  "space": {
+    "$type": "dimension",
+    "1": { "$value": { "value": 0.25, "unit": "rem" } },
+    "inner": {
+      "opacity": { "$type": "number", "$value": 0.5 }
+    }
+  },
+  "$extensions": { "com.konfiqo.ds": { "note": "ignored" } }
+}
