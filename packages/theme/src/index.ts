@@ -38,3 +38,7 @@ export {
   newContrastFailures,
   type ContrastResult,
 } from './contrast.js';
+export { toCss, toCssVariables, type CssOptions } from './output/css.js';
+export { nativeColor, REM_PX, toNativeTheme } from './output/native.js';
+export type { NativeTheme } from './generated/data.js';
+export type { NativeShadow } from './types.js';

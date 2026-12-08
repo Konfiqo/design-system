@@ -5,7 +5,9 @@ import { resolveTheme } from './resolve/resolve.js';
 
 const doc = { schemaVersion: 1, name: 'Test', preset: 'default' } as const;
 const failing = (results: ReturnType<typeof checkContrast>) =>
-  results.filter((r) => !r.pass).map((r) => `${r.mode} ${r.text} on ${r.surface}: ${String(r.ratio)}`);
+  results
+    .filter((r) => !r.pass)
+    .map((r) => `${r.mode} ${r.text} on ${r.surface}: ${String(r.ratio)}`);
 
 describe('checkContrast', () => {
   it('checks every pair in both modes', () => {

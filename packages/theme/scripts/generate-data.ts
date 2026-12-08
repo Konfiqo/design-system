@@ -53,6 +53,41 @@ const compatPaths = Object.fromEntries(
   }),
 );
 
+// Precise type of toNativeTheme()'s result, nested by token path.
+const NATIVE_LEAF: Record<string, string> = {
+  color: 'string',
+  dimension: 'number',
+  duration: 'number',
+  cubicBezier: 'readonly [number, number, number, number]',
+  fontFamily: 'string',
+  fontWeight: 'number',
+  number: 'number',
+  shadow: 'readonly NativeShadow[]',
+};
+interface TypeNode {
+  [key: string]: TypeNode | string;
+}
+const typeTree: TypeNode = {};
+for (const section of ['shared', 'light'] as const) {
+  for (const [path, token] of Object.entries(base[section])) {
+    const segments = path.split('.');
+    let node = typeTree;
+    for (const segment of segments.slice(0, -1)) {
+      const next = node[segment];
+      node = typeof next === 'object' ? next : (node[segment] = {});
+    }
+    node[segments[segments.length - 1] ?? ''] =
+      NATIVE_LEAF[(token as { type: string }).type] ?? 'unknown';
+  }
+}
+const printType = (node: TypeNode, indent: string): string =>
+  `{\n${Object.entries(node)
+    .map(
+      ([key, value]) =>
+        `${indent}  readonly ${JSON.stringify(key)}: ${typeof value === 'string' ? value : printType(value, `${indent}  `)};`,
+    )
+    .join('\n')}\n${indent}}`;
+
 const json = (value: unknown): string => JSON.stringify(value);
 const out = join(import.meta.dirname, '../src/generated/data.ts');
 await mkdir(dirname(out), { recursive: true });
@@ -60,7 +95,7 @@ await writeFile(
   out,
   [
     '// Generated from @konfiqo/tokens by scripts/generate-data.ts. Do not edit.',
-    "import type { PresetDiff, PresetInfo, ThemeTokens } from '../types.js';",
+    "import type { NativeShadow, PresetDiff, PresetInfo, ThemeTokens } from '../types.js';",
     '',
     `export const PRESETS: readonly PresetInfo[] = ${json(presets)};`,
     '',
@@ -70,6 +105,9 @@ await writeFile(
     '',
     '/** Legacy CSS variable → token path. */',
     `export const COMPAT: Readonly<Record<string, string>> = ${json(compatPaths)};`,
+    '',
+    '/** The theme for React Native, nested by token path. */',
+    `export type NativeTheme = ${printType(typeTree, '')};`,
     '',
   ].join('\n'),
 );

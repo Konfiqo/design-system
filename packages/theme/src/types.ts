@@ -33,3 +33,12 @@ export interface PresetInfo {
 }
 
 export type PresetDiff = Partial<ThemeTokens>;
+
+/** A React Native shadow layer (RN ≥ 0.76 `boxShadow` object form). */
+export interface NativeShadow {
+  readonly color: string;
+  readonly offset: { readonly width: number; readonly height: number };
+  readonly radius: number;
+  readonly spread: number;
+  readonly inset?: true;
+}
