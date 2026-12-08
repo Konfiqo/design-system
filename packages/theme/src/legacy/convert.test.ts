@@ -252,6 +252,25 @@ describe('applyLegacyEditToDocument', () => {
     expect(document.motion?.level).toBe('none');
   });
 
+  it('a variable the edit no longer sends (fewer chart colors) keeps its document value', () => {
+    // What the API shows: all ten chart colors of the resolved theme.
+    const vars = toCssVariables(resolveTheme(doc), 'light');
+    const tenCharts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(
+      (n) => vars[`--chart-${String(n)}`] ?? '',
+    );
+    const before = {
+      ...shown(doc),
+      lightColors: { ...shown(doc).lightColors, chartColors: tenCharts },
+    };
+    const after = {
+      ...before,
+      lightColors: { ...before.lightColors, chartColors: tenCharts.slice(0, 5) },
+    };
+    const result = applyLegacyEditToDocument(doc, before, after);
+    expect(result.lossless).toBe(true);
+    expect(result.document).toEqual(doc);
+  });
+
   it('a value the document cannot hold is a lossy note', () => {
     const before = shown(doc);
     const after = { ...before, darkColors: { ...before.darkColors, border: 'var(--x)' } };

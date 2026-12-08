@@ -330,10 +330,13 @@ export function applyLegacyEditToDocument(
     const now = legacyThemeVariables(after, mode);
     for (const variable of new Set([...Object.keys(was), ...Object.keys(now)])) {
       const value = now[variable];
+      // A pre-1.5 client cannot remove a variable (it sends fewer chart colors than it was
+      // shown): what it no longer sends keeps its document value.
+      if (value === undefined) continue;
       const t = target(variable, mode);
-      if (canonical(t?.type, value ?? '') === canonical(t?.type, was[variable] ?? '')) continue;
+      if (canonical(t?.type, value) === canonical(t?.type, was[variable] ?? '')) continue;
       const at = `/${mode}/${variable}`;
-      if (!t || value === undefined) {
+      if (!t) {
         notes.push({ path: at, message: `no theme token holds ${variable}`, lossy: true });
         continue;
       }
