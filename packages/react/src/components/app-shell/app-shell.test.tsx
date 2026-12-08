@@ -124,6 +124,7 @@ describe('AppShell', () => {
     expect(within(dialog).getByRole('navigation', { name: 'Ana menü' })).toBeTruthy();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
     await userEvent.click(trigger);
     const link = within(screen.getByRole('dialog')).getByRole('link', { name: /Siparişler/ });
     link.addEventListener('click', (e) => {

@@ -240,7 +240,9 @@ the CSS variables it declares (for example AppShell's `--ds-shell-*`).
 
 **Compatibility.** The names and prop values pages use from the vendored `@konfiqo/ui` (Dialog
 parts, `variant="destructive"`, `size="icon-sm"`, …) are deprecated shims over the final
-components: they render the final markup and warn once in development. `packages/react/COMPAT.md`
+components: they render through the final components (legacy Alert, DialogContent and
+SheetContent keep the caller's own layout) and warn once in development; never in production or
+where there is no `process` (browser bundles, the sandbox). `packages/react/COMPAT.md`
 lists each with its replacement; they are removed in `@konfiqo/react@2.0.0` (D14).
 
 **Native.** `DesignSystemProvider` exposes the generated theme object through React Context.
@@ -306,7 +308,7 @@ requests. Actions are pinned to commit SHAs.
 Active since M3 in `@konfiqo/react`: React Testing Library behavior tests for every component
 (keyboard, focus return, labelling, portals, time zones for dates), axe on every component test
 and on every Storybook story, a test that fails on any unexpected `console.error` or
-`console.warn`, a CSS lint (design-system tokens only, no color literals),
+`console.warn`, a CSS lint (design-system tokens only, no color literals; viewport heights only in the shell),
 white-label checks on `dist`, contract ↔ export ↔ story ↔ manifest parity, and the sandbox
 bundle test.
 

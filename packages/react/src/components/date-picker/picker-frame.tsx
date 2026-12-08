@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { useCallback, useId, useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
 import type { ControlSize } from '@konfiqo/foundations';
 import { Calendar as CalendarIcon, Icon, X } from '@konfiqo/icons-react';
 import styles from '../../generated/styles/date-picker.js';
@@ -62,13 +62,24 @@ export function PickerFrame({
   className,
   style,
   'aria-describedby': describedBy,
+  ref,
   ...triggerProps
 }: PickerFrameProps) {
   const messages = useMessages();
   const valueId = useId();
   // aria-required is not allowed on a button, so required-ness goes into the description.
   const requiredId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  // The frame needs the button (to refocus it after clearing) and so may the caller (forms).
+  const setTrigger = useCallback(
+    (node: HTMLButtonElement | null) => {
+      triggerRef.current = node;
+      if (typeof ref === 'function') return ref(node);
+      if (ref) ref.current = node;
+      return undefined;
+    },
+    [ref],
+  );
   const control = useFieldControl({
     id,
     invalid,
@@ -89,7 +100,7 @@ export function PickerFrame({
           <button
             type="button"
             {...triggerProps}
-            ref={triggerRef}
+            ref={setTrigger}
             id={control.id}
             disabled={control.disabled}
             aria-invalid={control['aria-invalid']}

@@ -9,6 +9,7 @@ import { usePortalContainer, useMessages } from '../../internal/context.js';
 import { cx } from '../../internal/cx.js';
 import { warnShim } from '../../internal/warn-deprecated.js';
 import { IconButton } from '../icon-button/icon-button.js';
+import { useReturnFocus } from './modal.js';
 import type { SheetSide, SheetSize } from '../sheet/sheet.js';
 import type { DialogSize } from './dialog.js';
 
@@ -20,6 +21,8 @@ function LegacyContent({
   data,
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...rest
 }: ContentProps & {
   kind: 'dialog' | 'sheet';
@@ -28,12 +31,14 @@ function LegacyContent({
 }) {
   const container = usePortalContainer();
   const messages = useMessages();
+  const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <DialogPrimitive.Portal container={container}>
       <DialogPrimitive.Overlay className={styles.overlay} />
       <DialogPrimitive.Content
         aria-modal="true"
         {...rest}
+        {...returnFocus}
         {...data}
         className={cx(styles.content, styles[kind], styles.legacy, className)}
       >

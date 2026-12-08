@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { dialogContract } from '@konfiqo/foundations';
+import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../../../test/axe.js';
 import {
@@ -34,6 +35,31 @@ describe('Dialog', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('without a trigger prop, focus returns to the element that opened it', async () => {
+    function Confirm() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button
+            onClick={() => {
+              setOpen(true);
+            }}
+          >
+            Sil
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen} title="Emin misiniz?" />
+        </>
+      );
+    }
+    render(<Confirm />);
+    const opener = screen.getByRole('button', { name: 'Sil' });
+    await userEvent.click(opener);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
   });
 
   it('the close button is named and closes it', async () => {

@@ -51,14 +51,15 @@ export function Alert({
   ...rest
 }: AlertProps) {
   let tone = toneProp ?? 'info';
-  if (variant !== undefined) {
+  const legacyVariant = variant != null && variant in LEGACY_TONES;
+  if (legacyVariant) {
     warnShim(`Alert.variant=${variant}`);
     tone = toneProp ?? LEGACY_TONES[variant];
   }
   const urgent = tone === 'danger' || tone === 'warning';
   // Legacy markup brings its own icon and AlertTitle/AlertDescription: lay those out as given.
   const legacy =
-    variant !== undefined ||
+    legacyVariant ||
     Children.toArray(children).some(
       (c) => isValidElement(c) && (c.type === AlertTitle || c.type === AlertDescription),
     );

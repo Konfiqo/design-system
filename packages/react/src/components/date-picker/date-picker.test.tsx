@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { datePickerContract } from '@konfiqo/foundations';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../../test/axe.js';
 import { DatePicker, DesignSystemProvider, Field } from '../../index.js';
@@ -45,6 +45,12 @@ describe('DatePicker', () => {
     expect(trigger.textContent).toContain('29.03.2026');
     expect(document.activeElement).toBe(trigger);
     frame.remove();
+  });
+
+  it("forwards the caller's ref to the trigger button", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<DatePicker aria-label="Vade" value={null} ref={ref} />);
+    expect(ref.current).toBe(screen.getByRole('button', { name: 'Vade' }));
   });
 
   it('shows US format under en', () => {

@@ -49,13 +49,15 @@ beforeAll(() => {
     if (!(id in HOST_MODULES)) throw new Error(`sandbox cannot require ${id}`);
     return HOST_MODULES[id];
   };
+  // The sandbox iframe has no `process`: shadow Node's global inside the bundle.
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluating the bundle is the point
-  const evaluate = new Function('require', 'module', 'exports', code) as (
+  const evaluate = new Function('require', 'module', 'exports', 'process', code) as (
     req: typeof require,
     mod: typeof module,
     exp: Record<string, unknown>,
+    proc: undefined,
   ) => void;
-  evaluate(require, module, module.exports);
+  evaluate(require, module, module.exports, undefined);
   bundle = module.exports;
 }, 60_000);
 
@@ -91,6 +93,17 @@ describe('sandbox CommonJS bundle', () => {
     expect(container.querySelector('[role="dialog"]')).toBeNull();
     unmount();
     frame.remove();
+  });
+
+  it('a production bundle logs no deprecation warning where there is no process', () => {
+    const Button = bundle['Button'] as React.ComponentType<{
+      variant: string;
+      children?: React.ReactNode;
+    }>;
+    const { unmount } = render(React.createElement(Button, { variant: 'destructive' }, 'x'));
+    const warned = (console.warn as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    expect(warned.map((c) => String(c[0])).filter((m) => m.includes('deprecated'))).toEqual([]);
+    unmount();
   });
 
   it('styles.css needs no network and defines every class the bundle uses', () => {

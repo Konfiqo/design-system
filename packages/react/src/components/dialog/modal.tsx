@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { X } from '@konfiqo/icons-react';
 import styles from '../../generated/styles/modal.js';
@@ -36,6 +36,39 @@ const prevent = (event: Event) => {
 };
 
 /** Radix Dialog with our header/body/footer layout; used by Dialog and Sheet. */
+type AutoFocusHandler = (event: Event) => void;
+
+/**
+ * Focus return for modals opened by something other than a Radix Trigger (a controlled `open`):
+ * Radix only refocuses its own trigger, so remember what had focus when the modal opened and
+ * return there if it is still in the document.
+ */
+export function useReturnFocus(
+  onOpenAutoFocus?: AutoFocusHandler,
+  onCloseAutoFocus?: AutoFocusHandler,
+): { onOpenAutoFocus: AutoFocusHandler; onCloseAutoFocus: AutoFocusHandler } {
+  const opener = useRef<HTMLElement | null>(null);
+  return {
+    onOpenAutoFocus: (event) => {
+      const active =
+        event.target instanceof Node ? event.target.ownerDocument?.activeElement : null;
+      opener.current =
+        active instanceof HTMLElement && active !== active.ownerDocument.body ? active : null;
+      onOpenAutoFocus?.(event);
+    },
+    onCloseAutoFocus: (event) => {
+      onCloseAutoFocus?.(event);
+      if (event.defaultPrevented) return;
+      const target = opener.current;
+      opener.current = null;
+      if (target?.isConnected) {
+        event.preventDefault();
+        target.focus();
+      }
+    },
+  };
+}
+
 export function ModalFrame({
   kind,
   data,
@@ -53,6 +86,7 @@ export function ModalFrame({
 }: ModalFrameProps) {
   const container = usePortalContainer();
   const messages = useMessages();
+  const returnFocus = useReturnFocus();
   const state = Object.fromEntries(
     Object.entries({ open, defaultOpen, onOpenChange }).filter(([, v]) => v !== undefined),
   ) as DialogPrimitive.DialogProps;
@@ -66,6 +100,7 @@ export function ModalFrame({
         <DialogPrimitive.Overlay className={styles.overlay} />
         <DialogPrimitive.Content
           {...lock}
+          {...returnFocus}
           aria-modal="true"
           {...data}
           // No description: tell Radix so instead of letting it point at a missing element.

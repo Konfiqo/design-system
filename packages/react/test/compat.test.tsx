@@ -248,6 +248,11 @@ describe('compatibility with @konfiqo/ui usage', () => {
     for (const w of shimWarnings) expect(w).toMatch(/use .+\. It will be removed in 2\.0\.0\./);
   });
 
+  it('a legacy Alert with variant null (allowed by the old API) renders as the default', () => {
+    render(<Alert variant={null as unknown as 'default'}>x</Alert>);
+    expect(screen.getByRole('status').dataset['tone']).toBe('info');
+  });
+
   it('warns once per shim, however often it renders', () => {
     render(
       <div>
