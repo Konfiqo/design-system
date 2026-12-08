@@ -38,7 +38,7 @@ for (const { id } of presets.slice(1)) {
   diffs[id] = diff;
 }
 
-const json = (value: unknown): string => JSON.stringify(value, null, 2);
+const json = (value: unknown): string => JSON.stringify(value);
 const out = join(import.meta.dirname, '../src/generated/data.ts');
 await mkdir(dirname(out), { recursive: true });
 await writeFile(
