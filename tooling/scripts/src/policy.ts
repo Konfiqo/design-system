@@ -62,6 +62,7 @@ export const POLICY: Readonly<Record<string, PackagePolicy>> = {
       '@konfiqo/tokens',
       '@konfiqo/foundations',
       '@konfiqo/assets',
+      '@konfiqo/theme',
       '@konfiqo/react',
       '@konfiqo/icons-react',
     ],

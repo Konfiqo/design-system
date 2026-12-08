@@ -3,6 +3,11 @@ packages:
   - packages/*
   - tooling/*
 
+# Install scripts run only for listed packages. esbuild verifies its platform binary
+# (used by Storybook/Vite and the sandbox bundle test).
+allowBuilds:
+  esbuild: true
+
 # Exact, reproducible installs: CI runs with --frozen-lockfile.
 linkWorkspacePackages: true
 
@@ -76,3 +81,7 @@ minimumReleaseAgeExclude:
   - '@radix-ui/react-visually-hidden@1.2.16'
   - '@radix-ui/utils@0.0.5'
   - radix-ui@1.8.4
+  - '@storybook/react@11.0.3'
+  - storybook@11.0.3
+  - '@storybook/builder-vite@11.0.3'
+  - '@storybook/react-vite@11.0.3'
