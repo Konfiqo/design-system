@@ -91,6 +91,13 @@ describe('fromLegacyTheme', () => {
     losslessBothModes(theme);
   });
 
+  it('named colors inside a shadow convert losslessly', () => {
+    const theme = row();
+    theme.darkColors.shadowElevated = '0 0 0 1px white, 0 2px 4px Black';
+    theme.lightColors.shadowCard = '0 1px 2px rgba(0, 0, 0, 0.1)';
+    losslessBothModes(theme);
+  });
+
   it('an unparseable value is a lossy note, not an exception', () => {
     const theme = row();
     theme.lightColors.border = 'var(--x)';

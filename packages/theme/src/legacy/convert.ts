@@ -53,12 +53,15 @@ function target(variable: string, mode: Mode): Target | undefined {
   return undefined;
 }
 
-/** A legacy value as document text: named colors (legal in the old CSS) become hex. */
+/** A legacy value as document text: named colors (legal in the old CSS) become hex, also inside a shadow. */
 function documentText(type: TokenType, text: string): string {
-  const name = text.trim().toLowerCase();
-  return type === 'color' && Object.hasOwn(NAMED_COLORS, name)
-    ? (NAMED_COLORS[name] ?? text)
-    : text;
+  const hex = (word: string): string | undefined => {
+    const name = word.toLowerCase();
+    return Object.hasOwn(NAMED_COLORS, name) ? NAMED_COLORS[name] : undefined;
+  };
+  if (type === 'color') return hex(text.trim()) ?? text;
+  if (type === 'shadow') return text.replace(/\b[a-z]+\b/gi, (word) => hex(word) ?? word);
+  return text;
 }
 
 /** Parses a legacy value as a document value of `type`. */
