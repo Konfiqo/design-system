@@ -303,6 +303,7 @@ export function SidebarGroup({
         aria-expanded={isOpen}
         aria-controls={listId}
         data-active={active ? '' : undefined}
+        data-trail={active ? '' : undefined}
         data-open={isOpen ? '' : undefined}
         onClick={() => {
           setOpen(!isOpen);

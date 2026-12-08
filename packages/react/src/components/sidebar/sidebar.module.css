@@ -96,6 +96,16 @@
     color: var(--ds-sidebar-on-primary);
     font-weight: var(--ds-font-weight-medium);
   }
+  /* An expanded group that holds the current page: marked, but not as the page itself. */
+  &[data-trail] {
+    background-color: transparent;
+    color: inherit;
+    font-weight: var(--ds-font-weight-semibold);
+  }
+  &[data-trail]:hover {
+    background-color: var(--ds-sidebar-accent);
+    color: var(--ds-sidebar-on-accent);
+  }
   &:focus-visible {
     outline: 2px solid var(--ds-sidebar-ring);
     outline-offset: -2px;

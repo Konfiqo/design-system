@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { Home, Package, Users } from '@konfiqo/icons-react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../../test/axe.js';
@@ -124,6 +126,32 @@ describe('SidebarGroup', () => {
     );
     expect(screen.getByRole('button', { name: 'İK' }).hasAttribute('data-active')).toBe(true);
     expect(screen.getByRole('button', { name: 'Satış' }).hasAttribute('data-active')).toBe(false);
+  });
+
+  it('styles an expanded group on the trail apart from the current page', () => {
+    render(
+      <Shell>
+        <Tree hrActive />
+      </Shell>,
+    );
+    const hr = screen.getByRole('button', { name: 'İK' });
+    expect(hr.hasAttribute('data-trail')).toBe(true);
+    const page = screen.getByRole('link', { name: 'Bordro çalıştırmaları' });
+    expect(page.hasAttribute('data-trail')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Satış' }).hasAttribute('data-trail')).toBe(false);
+    const css = readFileSync(join(import.meta.dirname, 'sidebar.module.css'), 'utf8');
+    const trail = /&\[data-trail\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(trail).toContain('background-color: transparent');
+    expect(trail).not.toContain('--ds-sidebar-primary');
+  });
+
+  it('keeps the strong mark on the icon strip, where the trigger is the only trace', () => {
+    render(
+      <Shell collapsed>
+        <Tree hrActive />
+      </Shell>,
+    );
+    expect(screen.getByRole('button', { name: 'İK' }).hasAttribute('data-trail')).toBe(false);
   });
 
   it('gives nested rows their full label as a title', () => {

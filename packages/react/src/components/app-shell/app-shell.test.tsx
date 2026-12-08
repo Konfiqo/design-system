@@ -17,6 +17,7 @@ import {
   SidebarItem,
   SidebarSection,
   TopBar,
+  useIsMobile,
   useShell,
 } from '../../index.js';
 import { MOBILE_QUERY } from '../../internal/shell-context.js';
@@ -194,6 +195,26 @@ describe('AppShell', () => {
     expect(JSON.parse(probe.dataset['state'] ?? '')).toEqual({ c: false, o: false, m: false });
     await userEvent.click(probe);
     expect(JSON.parse(probe.dataset['state'] ?? '')).toEqual({ c: true, o: false, m: false });
+  });
+
+  it('useIsMobile follows the shell breakpoint outside the shell too', () => {
+    const spy = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === '(max-width: 767.98px)',
+          media: query,
+          onchange: null,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as unknown as MediaQueryList,
+    );
+    function Probe() {
+      return <p>{useIsMobile() ? 'mobile' : 'desktop'}</p>;
+    }
+    render(<Probe />);
+    expect(screen.getByText('mobile')).toBeTruthy();
+    spy.mockRestore();
   });
 
   it('declares the shell variables from the size.shell tokens', () => {
