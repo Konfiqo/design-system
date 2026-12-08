@@ -293,7 +293,7 @@ export function applyLegacyEditToDocument(
   before: LegacyTheme,
   after: LegacyTheme,
 ): LegacyConversion {
-  const doc = structuredClone(document);
+  const doc = JSON.parse(JSON.stringify(document)) as ThemeDocument; // plain JSON: a deep copy
   const notes: ConversionNote[] = [];
 
   const font = (key: 'fontFamily' | 'fontFamilyMono', offered: readonly string[]) => {
