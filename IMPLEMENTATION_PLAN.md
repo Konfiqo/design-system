@@ -11,7 +11,7 @@ Status: ✅ done and verified · 🟡 in progress · ⬜ not started
 | #   | Milestone                                                                               | Repo(s)             | Issue                                                   | Status |
 | --- | --------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------- | ------ |
 | P1  | Repository foundation                                                                   | design-system       | —                                                       | ✅     |
-| M1  | Base tokens, token engine, compatibility layer                                          | design-system       | [#1](https://github.com/Konfiqo/design-system/issues/1) | 🟡     |
+| M1  | Base tokens, token engine, compatibility layer                                          | design-system       | [#1](https://github.com/Konfiqo/design-system/issues/1) | ✅     |
 | M2  | `@konfiqo/theme`: theme document, validation, resolution, contrast, CSS + native output | design-system       | [#2](https://github.com/Konfiqo/design-system/issues/2) | ⬜     |
 | M3  | `@konfiqo/react` components (final APIs, then deprecated compat shims)                  | design-system       | [#3](https://github.com/Konfiqo/design-system/issues/3) | ⬜     |
 | M4  | API stores themes as validated documents                                                | api                 | api#602                                                 | ⬜     |
@@ -27,3 +27,15 @@ Order: M1 → M2 → (M3 ∥ M4) → M5 → M6 → M7 → M8.
 pnpm workspace, Turborepo, strict TypeScript and ESLint presets, package boundaries enforced by
 `pnpm check:workspace` (with unit tests), Changesets, CI. Verified locally (35/35 tasks, boundary
 violations rejected, deterministic builds) and on GitHub Actions (first `main` run green).
+
+## M1 — Base tokens, token engine, compatibility layer ✅
+
+Token engine (load, validate, layer, resolve, format, Style Dictionary build, CLI) and
+`@konfiqo/tokens` (primitives, semantic light/dark, sidebar components, `default` preset,
+57-variable compatibility map). Verified 2026-12-08:
+
+- `TURBO_FORCE=true pnpm validate` → 35/35 tasks; engine 46 tests, tokens 8 tests.
+- The default preset reproduces every legacy variable's value in light and dark.
+- Two forced builds are byte-identical (81 `dist` files).
+- A broken alias fails `pnpm tokens:validate` with
+  `…/semantic/dark.tokens.json: color.text.default: references missing token "color.neutral.999"`.
