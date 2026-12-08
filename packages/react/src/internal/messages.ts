@@ -11,6 +11,9 @@ export interface Messages {
   readonly breadcrumb: string;
   readonly required: string;
   readonly opensInNewTab: string;
+  readonly today: string;
+  readonly selected: string;
+  readonly calendarNavigation: string;
 }
 
 export type Locale = 'tr' | 'en';
@@ -28,6 +31,9 @@ export const MESSAGES: Readonly<Record<Locale, Messages>> = Object.freeze({
     breadcrumb: 'Konum',
     required: 'zorunlu',
     opensInNewTab: '(yeni sekmede açılır)',
+    today: 'Bugün',
+    selected: 'seçili',
+    calendarNavigation: 'Takvim gezintisi',
   }),
   en: Object.freeze({
     close: 'Close',
@@ -41,5 +47,8 @@ export const MESSAGES: Readonly<Record<Locale, Messages>> = Object.freeze({
     breadcrumb: 'Breadcrumb',
     required: 'required',
     opensInNewTab: '(opens in a new tab)',
+    today: 'Today',
+    selected: 'selected',
+    calendarNavigation: 'Calendar navigation',
   }),
 });

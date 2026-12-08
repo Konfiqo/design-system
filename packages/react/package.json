@@ -31,7 +31,9 @@
     "@konfiqo/foundations": "workspace:^",
     "@konfiqo/icons-react": "workspace:^",
     "@konfiqo/tokens": "workspace:^",
-    "radix-ui": "^1.8.4"
+    "date-fns": "^4.4.0",
+    "radix-ui": "^1.8.4",
+    "react-day-picker": "^10.0.2"
   },
   "peerDependencies": {
     "react": "^19.0.0",
