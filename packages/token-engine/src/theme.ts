@@ -1,6 +1,7 @@
 import { TokenError } from './errors.js';
 import { loadTokenFile } from './load.js';
 import type { FlatToken, Issue, TokenConfig } from './model.js';
+import { nameCollisions } from './names.js';
 import { resolveAliases, type ResolvedToken } from './resolve.js';
 import { validateValue } from './values.js';
 
@@ -160,6 +161,14 @@ export async function validateAll(config: TokenConfig): Promise<Issue[]> {
     try {
       const theme = await resolveTheme(config, preset.id);
       if (preset.id === config.defaultPreset) defaultTheme = theme;
+      for (const mode of MODES) {
+        issues.push(
+          ...(await nameCollisions(config.prefix, [
+            [...theme.shared.values()],
+            [...theme[mode].values()],
+          ])),
+        );
+      }
     } catch (error) {
       if (!(error instanceof TokenError)) throw error;
       issues.push(...error.issues);

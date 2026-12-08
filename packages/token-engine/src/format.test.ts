@@ -49,6 +49,7 @@ describe('formatCssValue', () => {
     expect(formatCssValue('dimension', { value: 0.625, unit: 'rem' })).toBe('0.625rem');
     expect(formatCssValue('dimension', px(-2))).toBe('-2px');
     expect(formatCssValue('duration', { value: 120, unit: 'ms' })).toBe('120ms');
+    expect(formatCssValue('duration', { value: 0, unit: 'ms' })).toBe('0ms');
     expect(formatCssValue('cubicBezier', [0.2, 0, 0, 1])).toBe('cubic-bezier(0.2, 0, 0, 1)');
   });
 

@@ -1,0 +1,4 @@
+{
+  "brandPrimary": { "$type": "number", "$value": 1 },
+  "brand": { "primary": { "$type": "number", "$value": 2 } }
+}

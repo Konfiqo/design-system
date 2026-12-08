@@ -1,10 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import StyleDictionary from 'style-dictionary';
-import type { DesignToken, DesignTokens } from 'style-dictionary/types';
 import { TokenError } from './errors.js';
-import { formatCssValue } from './format.js';
 import type { TokenConfig } from './model.js';
+import { toTree } from './names.js';
 import type { ResolvedToken } from './resolve.js';
 import { resolveTheme, validateAll, type ResolvedTheme } from './theme.js';
 
@@ -19,30 +18,6 @@ export interface BuildOptions {
 }
 
 const HEADER = 'Generated design tokens. Do not edit.';
-
-type Tree = DesignTokens;
-
-/** Builds a nested DTCG tree of pre-formatted values, keys inserted in sorted path order. */
-function toTree(tokens: Iterable<ResolvedToken>): Tree {
-  const root: Tree = {};
-  const sorted = [...tokens].sort((a, b) => a.path.localeCompare(b.path));
-  for (const token of sorted) {
-    const segments = token.path.split('.');
-    let node = root;
-    for (const segment of segments.slice(0, -1)) {
-      const next = node[segment];
-      const child: Tree = typeof next === 'object' ? next : {};
-      node[segment] = child;
-      node = child;
-    }
-    const leaf: DesignToken = {
-      $type: token.type,
-      $value: formatCssValue(token.type, token.value),
-    };
-    node[segments[segments.length - 1] ?? ''] = leaf;
-  }
-  return root;
-}
 
 interface Formatted {
   /** CSS block produced by Style Dictionary's `css/variables` format. */

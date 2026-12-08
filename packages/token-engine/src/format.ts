@@ -33,10 +33,11 @@ function formatColor(value: unknown): string {
     : `rgba(${num(r)}, ${num(g)}, ${num(b)}, ${num(alpha)})`;
 }
 
-function formatMeasure(value: unknown): string {
+/** `0` is unitless only for lengths: CSS `<time>` requires a unit (`0ms`). */
+function formatMeasure(value: unknown, unitlessZero: boolean): string {
   if (!isRecord(value)) return String(value);
   const amount = value['value'];
-  return amount === 0 ? '0' : `${num(amount)}${String(value['unit'])}`;
+  return amount === 0 && unitlessZero ? '0' : `${num(amount)}${String(value['unit'])}`;
 }
 
 function formatFontFamily(value: unknown): string {
@@ -51,10 +52,10 @@ function formatShadowLayer(layer: unknown): string {
   const spread = isRecord(layer['spread']) ? layer['spread']['value'] : 0;
   return [
     layer['inset'] === true ? 'inset' : undefined,
-    formatMeasure(layer['offsetX']),
-    formatMeasure(layer['offsetY']),
-    formatMeasure(layer['blur']),
-    spread === 0 ? undefined : formatMeasure(layer['spread']),
+    formatMeasure(layer['offsetX'], true),
+    formatMeasure(layer['offsetY'], true),
+    formatMeasure(layer['blur'], true),
+    spread === 0 ? undefined : formatMeasure(layer['spread'], true),
     formatColor(layer['color']),
   ]
     .filter((part): part is string => part !== undefined)
@@ -66,8 +67,9 @@ export function formatCssValue(type: TokenType, value: unknown): string {
     case 'color':
       return formatColor(value);
     case 'dimension':
+      return formatMeasure(value, true);
     case 'duration':
-      return formatMeasure(value);
+      return formatMeasure(value, false);
     case 'cubicBezier':
       return `cubic-bezier(${(Array.isArray(value) ? value : []).map(num).join(', ')})`;
     case 'fontFamily':

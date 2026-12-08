@@ -148,4 +148,34 @@ describe('validateAll', () => {
       },
     ]);
   });
+
+  it('rejects two shared tokens that map to the same CSS variable', async () => {
+    const base = {
+      shared: [f('shared.tokens.json'), f('collide.tokens.json')],
+      light: [f('light.tokens.json')],
+      dark: [f('dark.tokens.json')],
+    };
+    const issues = await validateAll(config({ base }));
+    expect(issues).toEqual([
+      {
+        file: f('collide.tokens.json'),
+        path: 'brandPrimary',
+        message: 'CSS variable --ds-brand-primary is also produced by "brand.primary"',
+      },
+    ]);
+  });
+
+  it('rejects a mode token whose CSS variable collides with a shared token', async () => {
+    const base = {
+      shared: [f('shared.tokens.json')],
+      light: [f('light-collide.tokens.json')],
+      dark: [f('dark-collide.tokens.json')],
+    };
+    const issues = await validateAll(config({ base }));
+    const message = 'CSS variable --ds-radius-base is also produced by "radius.base"';
+    expect(issues).toEqual([
+      { file: f('light-collide.tokens.json'), path: 'radius-base', message },
+      { file: f('dark-collide.tokens.json'), path: 'radius-base', message },
+    ]);
+  });
 });

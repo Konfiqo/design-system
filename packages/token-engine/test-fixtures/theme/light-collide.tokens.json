@@ -1,0 +1,8 @@
+{
+  "color": {
+    "$type": "color",
+    "text": { "default": { "$value": "{color.neutral.950}" } },
+    "surface": { "canvas": { "$value": "{color.neutral.0}" } }
+  },
+  "radius-base": { "$type": "dimension", "$value": { "value": 1, "unit": "rem" } }
+}
