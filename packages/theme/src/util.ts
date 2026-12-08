@@ -23,3 +23,12 @@ export function splitTopLevel(text: string, separator: ',' | ' '): string[] {
   parts.push(current);
   return parts.map((p) => p.trim()).filter((p) => p !== '');
 }
+
+/** Freezes an object graph in place and returns it. */
+export function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+}

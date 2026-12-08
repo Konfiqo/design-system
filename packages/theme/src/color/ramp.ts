@@ -101,13 +101,16 @@ const NEUTRAL_TINTS: Readonly<Record<NeutralName, { hue: number; chroma: number 
   stone: { hue: 56, chroma: 0.012 },
 };
 
-/** Neutral ramp keyed like `color.neutral.*` (`0`, `50` … `950`). Chroma fades toward white and black. */
-export function neutralRamp(name: NeutralName): Readonly<Record<string, ColorValue>> {
+/** A neutral of the given tint at any lightness (chroma fades toward white and black). */
+export function neutralAt(name: NeutralName, l: number): ColorValue {
   const { hue, chroma } = NEUTRAL_TINTS[name];
+  const c = chroma * Math.min(1, 4 * l * (1 - l));
+  return oklch(l, fitChroma(l, c, hue), hue);
+}
+
+/** Neutral ramp keyed like `color.neutral.*` (`0`, `50` … `950`). */
+export function neutralRamp(name: NeutralName): Readonly<Record<string, ColorValue>> {
   return Object.fromEntries(
-    Object.entries(NEUTRAL_LIGHTNESS).map(([step, l]) => {
-      const c = chroma * Math.min(1, 4 * l * (1 - l));
-      return [step, oklch(l, fitChroma(l, c, hue), hue)];
-    }),
+    Object.entries(NEUTRAL_LIGHTNESS).map(([step, l]) => [step, neutralAt(name, l)]),
   );
 }

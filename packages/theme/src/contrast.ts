@@ -1,4 +1,4 @@
-import { contrastRatio } from './color/contrast.js';
+import { composite, contrastRatio } from './color/contrast.js';
 import { MODES, type Mode, type ThemeTokens } from './types.js';
 import type { ColorValue } from './value/parse.js';
 
@@ -26,11 +26,18 @@ export const CONTRAST_PAIRS: readonly { readonly text: string; readonly surface:
   })),
 ];
 
+const WHITE: ColorValue = { colorSpace: 'srgb', components: [1, 1, 1] };
+const BLACK: ColorValue = { colorSpace: 'srgb', components: [0, 0, 0] };
+const asColor = (c: { r: number; g: number; b: number }): ColorValue => ({
+  colorSpace: 'srgb',
+  components: [c.r, c.g, c.b],
+});
+
 export interface ContrastResult {
   readonly mode: Mode;
   readonly text: string;
   readonly surface: string;
-  /** Rounded to 2 decimals. */
+  /** Rounded to 2 decimals for display; `pass` uses the exact ratio. */
   readonly ratio: number;
   readonly required: number;
   readonly pass: boolean;
@@ -40,18 +47,23 @@ export interface ContrastResult {
 export function checkContrast(theme: ThemeTokens): ContrastResult[] {
   const results: ContrastResult[] = [];
   for (const mode of MODES) {
+    // Translucent surfaces sit on the mode's canvas, which itself sits on white or black.
+    const page = mode === 'light' ? WHITE : BLACK;
+    const canvas = theme[mode]['color.surface.canvas']?.value as ColorValue | undefined;
+    const flatCanvas: ColorValue = canvas ? asColor(composite(canvas, page)) : page;
     for (const { text, surface } of CONTRAST_PAIRS) {
       const fg = theme[mode][text]?.value as ColorValue | undefined;
       const bg = theme[mode][surface]?.value as ColorValue | undefined;
       if (!fg || !bg) continue;
-      const ratio = Math.round(contrastRatio(fg, bg) * 100) / 100;
+      const raw = contrastRatio(fg, bg, surface === 'color.surface.canvas' ? page : flatCanvas);
       results.push({
         mode,
         text,
         surface,
-        ratio,
+        ratio: Math.round(raw * 100) / 100,
         required: BODY_TEXT_RATIO,
-        pass: ratio >= BODY_TEXT_RATIO,
+        // WCAG thresholds are not rounded: 4.4995 fails.
+        pass: raw >= BODY_TEXT_RATIO,
       });
     }
   }

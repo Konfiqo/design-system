@@ -8,7 +8,7 @@ import type {
 } from '../document/schema.js';
 import { validateThemeDocument } from '../document/validate.js';
 import type { DataToken, Mode, ThemeTokens } from '../types.js';
-import { round4 } from '../util.js';
+import { deepFreeze, round4 } from '../util.js';
 import { parseColor, parseValue, type ColorValue } from '../value/parse.js';
 import { applyAccent, applyNeutral, applyPrimary } from './brand.js';
 
@@ -66,7 +66,9 @@ export function resolveTheme(input: unknown): ResolvedTheme {
     set(mode, path, value);
   };
 
-  if (doc.brand?.neutral !== undefined) applyNeutral(doc.brand.neutral, setColor);
+  const getColor = (mode: Mode, path: string): ColorValue | undefined =>
+    t[mode][path]?.value as ColorValue | undefined;
+  if (doc.brand?.neutral !== undefined) applyNeutral(doc.brand.neutral, setColor, getColor);
   const primary = color(doc.brand?.primary);
   if (primary) {
     const ink = {
@@ -113,5 +115,5 @@ export function resolveTheme(input: unknown): ResolvedTheme {
     }
   }
 
-  return { ...t, motionLevel, document: doc };
+  return deepFreeze({ ...t, motionLevel, document: doc });
 }

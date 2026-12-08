@@ -28,8 +28,9 @@ const { resolveTheme, toCss } = require('@konfiqo/theme'); // CommonJS (e.g. a N
 }
 ```
 
-Every input but `preset` is optional; an absent input keeps the preset's value, so
-`{ "preset": "forest" }` reproduces the Forest preset exactly. `validateThemeDocument(input)`
+Every input but `schemaVersion`, `name` and `preset` is optional; an absent input keeps the
+preset's value, so `{ "schemaVersion": 1, "name": "Acme", "preset": "forest" }` reproduces the
+Forest preset exactly. `validateThemeDocument(input)`
 returns `{ ok: true, document }` with values normalized to canonical CSS, or
 `{ ok: false, issues: [{ path: '/brand/primary', message }] }` with every issue at once.
 
@@ -40,9 +41,16 @@ returns `{ ok: true, document }` with values normalized to canonical CSS, or
   under `shared` (radius, motion) or `light`/`dark` (colors, shadows).
 - **Fonts** come from `SANS_FONTS` / `MONO_FONTS`, set through `typography` only.
 
+A document that validates always validates again in its normalized form and always resolves:
+values are finite and in range (colors in gamut ranges, radius ≥ 0, shadow blur ≥ 0, at most 8
+shadow layers). At most 50 issues are returned.
+
 ## Resolution
 
-`resolveTheme(input)` validates (throws `ThemeError` with `issues`) and applies, in order:
+`resolveTheme(input)` validates and applies the steps below, in order. On an invalid document it
+throws `ThemeError` with `issues`. The ESM and CJS builds are separate copies, so check
+`error.name === 'ThemeError'` rather than `instanceof` when both may be loaded. Preset data and
+resolved themes are deeply frozen.
 
 | Step            | Effect                                                                                                                                                          |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,6 +66,9 @@ returns `{ ok: true, document }` with values normalized to canonical CSS, or
 
 ## Outputs
 
+Outputs format token values without re-validating them: pass themes from `resolveTheme` or
+`presetTokens`, not token maps from elsewhere.
+
 - `toCss(theme, { light?, dark?, compat? })` — `:root { shared + light }`, `.dark { dark }`, and
   the compatibility block (`:root, [data-ds-theme] { --primary: var(--ds-…); … }`).
 - `toCssVariables(theme, mode)` — every `--ds-*` and legacy variable of one mode with its
@@ -69,7 +80,8 @@ returns `{ ok: true, document }` with values normalized to canonical CSS, or
 ## Contrast
 
 `checkContrast(theme)` measures every text/surface pair in `CONTRAST_PAIRS` in both modes (WCAG
-2.x, translucent text composited first). `newContrastFailures(before, after)` returns only new
+2.x; translucent text is composited over its surface, translucent surfaces over the mode's
+canvas, the canvas over white or black). `pass` uses the exact ratio; `ratio` is rounded. `newContrastFailures(before, after)` returns only new
 failures: block saving on those. For a new theme, `before` is its preset's report.
 
 ## Data

@@ -1,7 +1,9 @@
 {
   "extends": "@konfiqo/typescript-config/library.json",
   "compilerOptions": {
-    "outDir": "${configDir}/dist/esm"
+    "outDir": "${configDir}/dist/esm",
+    "sourceMap": false,
+    "declarationMap": false
   },
   "exclude": ["${configDir}/src/**/*.test.ts"]
 }

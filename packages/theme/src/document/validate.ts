@@ -21,10 +21,18 @@ export type ValidationResult =
 const pointer = (...segments: string[]): string =>
   segments.map((s) => `/${s.replace(/~/g, '~0').replace(/\//g, '~1')}`).join('');
 
+/** Issues returned at most; bounds the work and the response for hostile input. */
+export const MAX_ISSUES = 50;
+
 class Collector {
   readonly issues: DocumentIssue[] = [];
   add(path: string, message: string): void {
-    this.issues.push({ path, message });
+    if (this.issues.length < MAX_ISSUES) this.issues.push({ path, message });
+    else if (this.issues.length === MAX_ISSUES)
+      this.issues.push({
+        path: '',
+        message: `too many issues; showing the first ${String(MAX_ISSUES)}`,
+      });
   }
   /** Reports keys outside `allowed`; returns the object, or undefined (reported) if not an object. */
   object(
@@ -108,6 +116,8 @@ function overrides(c: Collector, value: unknown): ThemeDocument['overrides'] {
       }
       const parsed = parseValue(type, raw);
       if (!parsed.ok) c.add(at, parsed.message);
+      else if (path.startsWith('radius.') && (parsed.value as { value: number }).value < 0)
+        c.add(at, 'expected a length of 0 or more');
       else values[path] = formatValue(type, parsed.value);
     }
     out[section] = values;

@@ -1,5 +1,13 @@
 import { contrastRatio } from '../color/contrast.js';
-import { generateRamp, neutralRamp, type NeutralName, type Ramp } from '../color/ramp.js';
+import {
+  generateRamp,
+  neutralAt,
+  neutralRamp,
+  type NeutralName,
+  type Ramp,
+} from '../color/ramp.js';
+import { BODY_TEXT_RATIO, CONTRAST_PAIRS } from '../contrast.js';
+import { toOklch } from '../color/convert.js';
 import type { Mode } from '../types.js';
 import type { ColorValue } from '../value/parse.js';
 
@@ -27,6 +35,7 @@ const NEUTRAL_ROLES: Readonly<Record<Mode, Readonly<Record<string, string>>>> = 
     'sidebar.background': '50',
     'sidebar.foreground': '900',
     'sidebar.border': '200',
+    'sidebar.accent': '100',
     'sidebar.on-accent': '900',
   },
   dark: {
@@ -42,19 +51,43 @@ const NEUTRAL_ROLES: Readonly<Record<Mode, Readonly<Record<string, string>>>> = 
     'color.action.on-secondary': '50',
     'sidebar.background': '950',
     'sidebar.foreground': '200',
+    'sidebar.accent': '800',
     'sidebar.on-accent': '200',
   },
 };
 
-export function applyNeutral(name: NeutralName, set: SetColor): void {
+/** Reads one mode's color token. */
+export type GetColor = (mode: Mode, path: string) => ColorValue | undefined;
+
+/**
+ * Applies the neutral roles, then moves each role text away from its surface (keeping the tint)
+ * until it reaches AA, so choosing a neutral never makes text unreadable.
+ */
+export function applyNeutral(name: NeutralName, set: SetColor, get: GetColor): void {
   const ramp = neutralRamp(name);
   for (const mode of ['light', 'dark'] as const) {
-    for (const [path, step] of Object.entries(NEUTRAL_ROLES[mode])) {
+    const roles = NEUTRAL_ROLES[mode];
+    for (const [path, step] of Object.entries(roles)) {
       const value = ramp[step];
       if (value) set(mode, path, value);
     }
+    for (const { text, surface } of CONTRAST_PAIRS) {
+      if (!(text in roles)) continue;
+      let fg = get(mode, text);
+      const bg = get(mode, surface);
+      if (!fg || !bg) continue;
+      const step = toOklchL(fg) > toOklchL(bg) ? 0.001 : -0.001;
+      let l = toOklchL(fg);
+      while (contrastRatio(fg, bg) < BODY_TEXT_RATIO && l > 0 && l < 1) {
+        l = Math.min(1, Math.max(0, l + step));
+        fg = neutralAt(name, l);
+      }
+      set(mode, text, fg);
+    }
   }
 }
+
+const toOklchL = (color: ColorValue): number => toOklch(color).components[0];
 
 /** Whichever of `light` / `dark` reads better on `surface`. */
 export function readableOn(surface: ColorValue, light: ColorValue, dark: ColorValue): ColorValue {

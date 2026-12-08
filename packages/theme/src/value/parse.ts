@@ -145,15 +145,22 @@ function parseColorObject(input: Record<string, unknown>): ColorValue | undefine
   const { colorSpace, components, alpha, hex } = input;
   if (colorSpace !== 'oklch' && colorSpace !== 'srgb') return undefined;
   if (!Array.isArray(components) || components.length !== 3) return undefined;
-  if (!components.every((c): c is number => typeof c === 'number' && Number.isFinite(c)))
-    return undefined;
+  const [a, b, c] = components as unknown[];
+  if (typeof a !== 'number' || typeof b !== 'number' || typeof c !== 'number') return undefined;
+  const valid =
+    colorSpace === 'srgb'
+      ? inRange(a, 0, 1) && inRange(b, 0, 1) && inRange(c, 0, 1)
+      : inRange(a, 0, 1) && inRange(b, 0, 0.5) && inRange(c, 0, 360);
+  if (!valid) return undefined;
   if (alpha !== undefined && !(typeof alpha === 'number' && inRange(alpha, 0, 1))) return undefined;
-  if (hex !== undefined && !(typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex)))
-    return undefined;
-  const [a = 0, b = 0, c = 0] = components;
   const color: ColorValue = { colorSpace, components: [a, b, c] };
   if (alpha !== undefined) color.alpha = alpha;
-  if (hex !== undefined) color.hex = hex.toLowerCase();
+  if (hex !== undefined) {
+    // A hex fallback must describe the same color, since CSS output prefers it.
+    const expected = colorSpace === 'srgb' ? `#${hex2(a)}${hex2(b)}${hex2(c)}` : undefined;
+    if (typeof hex !== 'string' || hex.toLowerCase() !== expected) return undefined;
+    color.hex = expected;
+  }
   return color;
 }
 
@@ -188,7 +195,8 @@ function parseMeasure(
   if (text === '0' && zeroUnit !== undefined) return { value: 0, unit: zeroUnit };
   const match = new RegExp(`^(${NUMBER})(${units.join('|')})$`, 'i').exec(text);
   if (!match) return undefined;
-  return { value: Number(match[1]), unit: (match[2] ?? '').toLowerCase() };
+  const value = Number(match[1]);
+  return Number.isFinite(value) ? { value, unit: (match[2] ?? '').toLowerCase() } : undefined;
 }
 
 const parseDimension = (input: unknown): Measure | undefined =>
@@ -231,6 +239,9 @@ function parseFontFamily(input: unknown): string[] | undefined {
   return names;
 }
 
+/** More layers than any real elevation needs; bounds hostile input. */
+export const MAX_SHADOW_LAYERS = 8;
+
 function parseShadowLayer(input: unknown): Record<string, unknown> | undefined {
   if (isRecord(input)) {
     const color = parseColor(input['color']);
@@ -239,7 +250,7 @@ function parseShadowLayer(input: unknown): Record<string, unknown> | undefined {
     );
     const spread =
       input['spread'] === undefined ? { value: 0, unit: 'px' } : parseDimension(input['spread']);
-    if (!color || !offsetX || !offsetY || !blur || !spread) return undefined;
+    if (!color || !offsetX || !offsetY || !blur || !spread || blur.value < 0) return undefined;
     if (input['inset'] !== undefined && typeof input['inset'] !== 'boolean') return undefined;
     return {
       color,
@@ -262,20 +273,23 @@ function parseShadowLayer(input: unknown): Record<string, unknown> | undefined {
   if (!color || measures.length < 2 || measures.length > 4) return undefined;
   const zero = { value: 0, unit: 'px' };
   const [offsetX, offsetY, blur = zero, spread = zero] = measures;
+  if (blur.value < 0) return undefined;
   return { color, offsetX, offsetY, blur, spread, ...(inset ? { inset: true } : {}) };
 }
 
 function parseShadow(input: unknown): Record<string, unknown>[] | undefined {
   const layers =
     typeof input === 'string' ? splitTopLevel(input, ',') : Array.isArray(input) ? input : [input];
-  if (layers.length === 0) return undefined;
+  if (layers.length === 0 || layers.length > MAX_SHADOW_LAYERS) return undefined;
   const parsed = layers.map(parseShadowLayer);
   return parsed.every((l): l is Record<string, unknown> => l !== undefined) ? parsed : undefined;
 }
 
 function parseNumber(input: unknown): number | undefined {
   if (typeof input === 'number') return Number.isFinite(input) ? input : undefined;
-  return typeof input === 'string' && isNumberText(input.trim()) ? Number(input) : undefined;
+  if (typeof input !== 'string' || !isNumberText(input.trim())) return undefined;
+  const n = Number(input);
+  return Number.isFinite(n) ? n : undefined;
 }
 
 const EXPECTED: Record<TokenType, string> = {
@@ -286,7 +300,8 @@ const EXPECTED: Record<TokenType, string> = {
   fontFamily: 'a comma-separated list of font names',
   fontWeight: 'a font weight from 1 to 1000',
   number: 'a number',
-  shadow: 'a shadow: [inset] x y [blur [spread]] color, layers separated by commas',
+  shadow:
+    'a shadow: [inset] x y [blur [spread]] color (blur ≥ 0), at most 8 layers separated by commas',
 };
 
 export function parseValue(type: TokenType, input: unknown): ParseResult {
