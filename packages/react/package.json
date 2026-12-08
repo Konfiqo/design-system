@@ -1,0 +1,49 @@
+{
+  "name": "@konfiqo/react",
+  "version": "0.0.0",
+  "description": "Accessible React components styled with design-token CSS variables. Works with Next.js App Router.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
+    "clean": "rm -rf dist coverage .turbo"
+  },
+  "dependencies": {
+    "@konfiqo/foundations": "workspace:^",
+    "@konfiqo/tokens": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@konfiqo/eslint-config": "workspace:^",
+    "@konfiqo/typescript-config": "workspace:^",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  }
+}

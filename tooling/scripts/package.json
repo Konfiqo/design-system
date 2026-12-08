@@ -1,0 +1,23 @@
+{
+  "name": "@konfiqo/workspace-scripts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Repository tooling: workspace and package-boundary validation.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "check": "node --disable-warning=ExperimentalWarning src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "clean": "rm -rf coverage .turbo"
+  },
+  "devDependencies": {
+    "@konfiqo/eslint-config": "workspace:^",
+    "@konfiqo/typescript-config": "workspace:^",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

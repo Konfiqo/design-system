@@ -1,0 +1,45 @@
+{
+  "name": "@konfiqo/icons-react-native",
+  "version": "0.0.0",
+  "description": "Tree-shakable React Native icon components (react-native-svg) with token-based sizing and accessible labels.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
+    "clean": "rm -rf dist coverage .turbo"
+  },
+  "dependencies": {
+    "@konfiqo/foundations": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-native": ">=0.79.0",
+    "react-native-svg": ">=15.0.0"
+  },
+  "devDependencies": {
+    "@konfiqo/eslint-config": "workspace:^",
+    "@konfiqo/typescript-config": "workspace:^",
+    "@types/react": "^19.3.3",
+    "eslint": "^9.39.5",
+    "react": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  }
+}

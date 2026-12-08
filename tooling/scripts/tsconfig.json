@@ -1,0 +1,11 @@
+{
+  "//": "Run directly by Node's built-in type stripping: erasable syntax only, never emitted.",
+  "extends": "@konfiqo/typescript-config/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

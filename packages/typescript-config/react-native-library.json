@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "React Native library (React Native, Expo). No DOM types.",
+  "extends": "./library.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "jsx": "react-jsx"
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "extends": "@konfiqo/typescript-config/react-native-library.json"
+}

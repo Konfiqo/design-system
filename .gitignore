@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example
+# Storybook / Next / Expo outputs (Phase 7)
+storybook-static/
+.next/
+.expo/
+playwright-report/
+test-results/

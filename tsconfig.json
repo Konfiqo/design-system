@@ -1,0 +1,8 @@
+{
+  "//": "Editor-only root config. Packages compile with their own tsconfig.json, which extends @konfiqo/typescript-config.",
+  "extends": "./packages/typescript-config/base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "files": []
+}
