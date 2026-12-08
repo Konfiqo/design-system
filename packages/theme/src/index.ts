@@ -15,3 +15,18 @@ export {
   type Ramp,
   type RampStep,
 } from './color/ramp.js';
+export { OVERRIDE_PATHS } from './document/allowlist.js';
+export { MONO_FONTS, SANS_FONTS, type MonoFont, type SansFont } from './document/fonts.js';
+export {
+  DENSITIES,
+  MOTION_LEVELS,
+  OVERRIDE_SECTIONS,
+  RADIUS_OPTIONS,
+  type Density,
+  type DocumentIssue,
+  type MotionLevel,
+  type OverrideSection,
+  type RadiusOption,
+  type ThemeDocument,
+} from './document/schema.js';
+export { validateThemeDocument, type ValidationResult } from './document/validate.js';

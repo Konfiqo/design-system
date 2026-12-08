@@ -4,7 +4,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { presets } from '@konfiqo/tokens';
+import { compat, presets } from '@konfiqo/tokens';
+import { cssVarName } from '../src/value/names.ts';
 
 type Section = Record<string, unknown>;
 interface Data {
@@ -38,6 +39,20 @@ for (const { id } of presets.slice(1)) {
   diffs[id] = diff;
 }
 
+// Legacy variable → token path (the tokens package maps legacy → --ds- variable name).
+const pathByVar = new Map(
+  ['shared', 'light', 'dark'].flatMap((section) =>
+    Object.keys(base[section as keyof Data]).map((path) => [cssVarName(path), path] as const),
+  ),
+);
+const compatPaths = Object.fromEntries(
+  Object.entries(compat).map(([legacy, variable]) => {
+    const path = pathByVar.get(variable);
+    if (path === undefined) throw new Error(`compat ${legacy} targets unknown ${variable}`);
+    return [legacy, path];
+  }),
+);
+
 const json = (value: unknown): string => JSON.stringify(value);
 const out = join(import.meta.dirname, '../src/generated/data.ts');
 await mkdir(dirname(out), { recursive: true });
@@ -52,6 +67,9 @@ await writeFile(
     `export const BASE = ${json(base)} as unknown as ThemeTokens;`,
     '',
     `export const DIFFS = ${json(diffs)} as unknown as Readonly<Record<string, PresetDiff>>;`,
+    '',
+    '/** Legacy CSS variable → token path. */',
+    `export const COMPAT: Readonly<Record<string, string>> = ${json(compatPaths)};`,
     '',
   ].join('\n'),
 );
