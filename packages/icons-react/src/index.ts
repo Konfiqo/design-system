@@ -1,10 +1,10 @@
 /**
  * @konfiqo/icons-react
  *
- * Tree-shakable React icon components: Lucide integration and custom SVG icons with token-based sizing and accessible labels.
- *
- * Not implemented yet: delivered in Phase 5 (see IMPLEMENTATION_PLAN.md).
- * The package exists now so its boundary, build and dependency rules are
- * enforced by CI from the first commit. It deliberately exports nothing.
+ * Lucide icons plus `Icon`, which sizes any of them with `--ds-icon-size-*` tokens and makes it
+ * decorative unless it has a label. The local `Icon` shadows Lucide's own `Icon` export.
  */
-export {};
+export * from 'lucide-react';
+export { Icon } from './icon.js';
+export type { IconProps, IconSize } from './icon.js';
+export type { LucideIcon, LucideProps } from 'lucide-react';
