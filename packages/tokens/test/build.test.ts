@@ -19,6 +19,15 @@ describe('@konfiqo/tokens artifacts', () => {
     expect(json).toEqual(tokens);
   });
 
+  it('defines the overlay scrim and shell sizes', () => {
+    const t = tokens as unknown as Record<'shared' | 'light' | 'dark', Record<string, string>>;
+    expect(t.light['--ds-color-overlay-scrim']).toBe('oklch(0.145 0 0 / 50%)');
+    expect(t.dark['--ds-color-overlay-scrim']).toBe('oklch(0.145 0 0 / 70%)');
+    expect(t.shared['--ds-size-shell-sidebar']).toBe('16rem');
+    expect(t.shared['--ds-size-shell-sidebar-collapsed']).toBe('3rem');
+    expect(t.shared['--ds-size-shell-topbar']).toBe('3.5rem');
+  });
+
   it('ships the default preset first', () => {
     expect(presets[0]).toEqual({ id: 'default', name: 'Default' });
   });
