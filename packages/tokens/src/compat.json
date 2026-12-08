@@ -55,5 +55,10 @@
   "--status-neutral-bg": "color.status.neutral.bg",
   "--status-neutral-text": "color.status.neutral.text",
   "--shadow-card": "shadow.card",
-  "--shadow-elevated": "shadow.elevated"
+  "--shadow-elevated": "shadow.elevated",
+  "--chart-6": "color.chart.6",
+  "--chart-7": "color.chart.7",
+  "--chart-8": "color.chart.8",
+  "--chart-9": "color.chart.9",
+  "--chart-10": "color.chart.10"
 }

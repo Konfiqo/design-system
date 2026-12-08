@@ -1,0 +1,19 @@
+{
+  "radius": {
+    "base": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"]
+      }
+    }
+  }
+}

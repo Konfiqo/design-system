@@ -376,6 +376,30 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
 
+  packages/theme:
+    devDependencies:
+      '@konfiqo/eslint-config':
+        specifier: workspace:^
+        version: link:../eslint-config
+      '@konfiqo/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      '@konfiqo/typescript-config':
+        specifier: workspace:^
+        version: link:../typescript-config
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      eslint:
+        specifier: ^9.39.5
+        version: 9.39.5(supports-color@8.1.1)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
+
   packages/token-engine:
     dependencies:
       style-dictionary:

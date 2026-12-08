@@ -147,5 +147,29 @@
         }
       }
     }
+  },
+  "size": {
+    "control": {
+      "$type": "dimension",
+      "$description": "Control heights (buttons, inputs) at comfortable density.",
+      "sm": {
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        }
+      },
+      "md": {
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        }
+      },
+      "lg": {
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        }
+      }
+    }
   }
 }

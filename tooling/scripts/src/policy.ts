@@ -28,6 +28,9 @@ export const POLICY: Readonly<Record<string, PackagePolicy>> = {
   '@konfiqo/tokens': { kind: 'library', runtime: [], devOnly: ['@konfiqo/token-engine'] },
   '@konfiqo/assets': { kind: 'library', runtime: [] },
   '@konfiqo/foundations': { kind: 'library', runtime: ['@konfiqo/tokens'] },
+  // Runtime theme resolution: embeds token data at build time, so no runtime dependencies
+  // (the CommonJS API, the sandbox and React Native all import it).
+  '@konfiqo/theme': { kind: 'library', runtime: [], devOnly: ['@konfiqo/tokens'] },
 
   // Platform layers. Web and native never depend on each other.
   '@konfiqo/icons-react': {

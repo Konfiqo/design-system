@@ -14,7 +14,7 @@ export interface Io {
 
 const USAGE = `usage:
   konfiqo-tokens validate --config <tokens.config.json>
-  konfiqo-tokens build --config <tokens.config.json> --out <dir> [--platform web|json] [--preset <id>]
+  konfiqo-tokens build --config <tokens.config.json> --out <dir> [--platform web|json|data] [--preset <id>]
 `;
 
 const defaultIo: Io = {

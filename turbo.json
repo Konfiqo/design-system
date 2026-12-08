@@ -34,6 +34,18 @@
     "@konfiqo/tokens#lint": {
       "dependsOn": ["build"],
       "outputs": []
+    },
+    "@konfiqo/theme#test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "@konfiqo/theme#typecheck": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "@konfiqo/theme#lint": {
+      "dependsOn": ["build"],
+      "outputs": []
     }
   }
 }

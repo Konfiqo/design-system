@@ -98,4 +98,28 @@ describe('buildArtifacts', () => {
     };
     expect(json.light['--ds-color-text-default']).toBe('oklch(0.3 0.05 260)');
   });
+
+  it('writes resolved structured data per preset', async () => {
+    const dir = await outDir();
+    const files = await buildArtifacts(await loadConfig(configPath), {
+      outDir: dir,
+      platforms: ['data'],
+    });
+    expect(files).toEqual(['data/default.json', 'data/ink.json']);
+    const data = JSON.parse(await readFile(join(dir, 'data/default.json'), 'utf8')) as {
+      shared: Record<string, unknown>;
+      light: Record<string, unknown>;
+      dark: Record<string, unknown>;
+    };
+    expect(data.light['color.text.default']).toEqual({
+      type: 'color',
+      value: { colorSpace: 'oklch', components: [0.145, 0, 0] },
+    });
+    expect(data.shared['radius.base']).toEqual({
+      type: 'dimension',
+      value: { value: 0.625, unit: 'rem' },
+    });
+    expect(Object.keys(data.shared)).toEqual([...Object.keys(data.shared)].sort());
+    expect(data.light['color.neutral.0']).toBeUndefined();
+  });
 });

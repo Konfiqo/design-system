@@ -16,7 +16,7 @@
     "primary": {
       "$value": {
         "colorSpace": "oklch",
-        "components": [0.6, 0.22, 265]
+        "components": [0.569, 0.22, 265]
       }
     },
     "on-primary": {

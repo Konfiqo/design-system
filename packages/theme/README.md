@@ -1,0 +1,94 @@
+# @konfiqo/theme
+
+Runtime theme documents for every Konfiqo surface: validation, resolution over presets, contrast
+checks, CSS and native output. Platform-neutral, no runtime dependencies, ESM and CJS.
+
+```js
+import { resolveTheme, toCss, validateThemeDocument } from '@konfiqo/theme'; // ESM
+const { resolveTheme, toCss } = require('@konfiqo/theme'); // CommonJS (e.g. a NestJS API)
+```
+
+## Theme document
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "name": "Acme",
+  "preset": "default", // PRESET_IDS: default, classic, midnight-ocean, corporate-blue, forest, …
+  "brand": { "primary": "oklch(0.55 0.2 260)", "neutral": "slate", "accent": "#f59e0b" },
+  "typography": { "fontFamily": "Inter", "fontFamilyMono": "JetBrains Mono" },
+  "shape": { "radius": "md" }, // none | sm | md | lg | full
+  "density": "comfortable", // compact | comfortable
+  "motion": { "level": "standard" }, // none | subtle | standard
+  "overrides": {
+    "shared": { "radius.base": "0.75rem" },
+    "light": { "sidebar.background": "#f8fafc" },
+    "dark": {},
+  },
+}
+```
+
+Every input but `schemaVersion`, `name` and `preset` is optional; an absent input keeps the
+preset's value, so `{ "schemaVersion": 1, "name": "Acme", "preset": "forest" }` reproduces the
+Forest preset exactly. `validateThemeDocument(input)`
+returns `{ ok: true, document }` with values normalized to canonical CSS, or
+`{ ok: false, issues: [{ path: '/brand/primary', message }] }` with every issue at once.
+
+- **Values** are parsed per token type: colors (`#rgb[a]`, `#rrggbb[aa]`, `rgb()`, `hsl()`,
+  `oklch()`, `transparent`), lengths (`px`, `rem`), durations (`ms`, `s`), `cubic-bezier()`,
+  shadows. Nothing else is accepted.
+- **Overrides** may target only `OVERRIDE_PATHS` — the tokens a legacy theme column maps to —
+  under `shared` (radius, motion) or `light`/`dark` (colors, shadows).
+- **Fonts** come from `SANS_FONTS` / `MONO_FONTS`, set through `typography` only.
+
+A document that validates always validates again in its normalized form and always resolves:
+values are finite and in range (colors in gamut ranges, radius ≥ 0, shadow blur ≥ 0, at most 8
+shadow layers). At most 50 issues are returned.
+
+## Resolution
+
+`resolveTheme(input)` validates and applies the steps below, in order. On an invalid document it
+throws `ThemeError` with `issues`. The ESM and CJS builds are separate copies, so check
+`error.name === 'ThemeError'` rather than `instanceof` when both may be loaded. Preset data and
+resolved themes are deeply frozen.
+
+| Step            | Effect                                                                                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| preset          | `presetTokens(preset)`                                                                                                                                          |
+| `brand.neutral` | surfaces, text, borders, secondary action and sidebar take the chosen neutral ramp (same lightness as the base neutrals)                                        |
+| `brand.primary` | action primary = the input (light) / ramp 400 (dark); readable on-primary; focus and sidebar ring = ramp 500 / 400; sidebar primary; accent pairs from the ramp |
+| `brand.accent`  | accent surfaces and their text from the accent ramp                                                                                                             |
+| `typography`    | `font.family.sans` / `font.family.mono` with system fallbacks                                                                                                   |
+| `shape.radius`  | `radius.base` = `radius.none` … `radius.lg`; `full` = `radius.2xl` (1rem)                                                                                       |
+| `density`       | `compact`: `size.control.*` × 0.875                                                                                                                             |
+| `motion.level`  | `none`: durations `0ms`, no hover lift; `subtle`: no hover lift                                                                                                 |
+| `overrides`     | applied last                                                                                                                                                    |
+
+## Outputs
+
+Outputs format token values without re-validating them: pass themes from `resolveTheme` or
+`presetTokens`, not token maps from elsewhere.
+
+- `toCss(theme, { light?, dark?, compat? })` — `:root { shared + light }`, `.dark { dark }`, and
+  the compatibility block (`:root, [data-ds-theme] { --primary: var(--ds-…); … }`).
+- `toCssVariables(theme, mode)` — every `--ds-*` and legacy variable of one mode with its
+  resolved value (never `var()`), for the sandbox's `useTheme()`.
+- `toNativeTheme(theme, mode)` — nested by token path (`theme.color.action.primary`), colors as
+  `#rrggbb` / `rgba()`, lengths in px (rem × 16), durations in ms, shadows as RN objects. Typed
+  as `NativeTheme`.
+
+## Contrast
+
+`checkContrast(theme)` measures every text/surface pair in `CONTRAST_PAIRS` in both modes (WCAG
+2.x; translucent text is composited over its surface, translucent surfaces over the mode's
+canvas, the canvas over white or black). `pass` uses the exact ratio; `ratio` is rounded. `newContrastFailures(before, after)` returns only new
+failures: block saving on those. For a new theme, `before` is its preset's report.
+
+Guarantees (tested): every preset meets AA for every pair in both modes, and so does every
+combination of preset, neutral and brand primary. Button text on a brand primary is the
+theme's light or dark ink, or pure white/black when neither reaches AA.
+
+## Data
+
+Preset data comes from `@konfiqo/tokens` (`data/<preset>.json`) and is embedded at build time
+(`scripts/generate-data.ts` → `src/generated/data.ts`, stored as diffs against `default`).

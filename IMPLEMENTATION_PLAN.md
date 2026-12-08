@@ -12,7 +12,7 @@ Status: ✅ done and verified · 🟡 in progress · ⬜ not started
 | --- | --------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------- | ------ |
 | P1  | Repository foundation                                                                   | design-system       | —                                                       | ✅     |
 | M1  | Base tokens, token engine, compatibility layer                                          | design-system       | [#1](https://github.com/Konfiqo/design-system/issues/1) | ✅     |
-| M2  | `@konfiqo/theme`: theme document, validation, resolution, contrast, CSS + native output | design-system       | [#2](https://github.com/Konfiqo/design-system/issues/2) | ⬜     |
+| M2  | `@konfiqo/theme`: theme document, validation, resolution, contrast, CSS + native output | design-system       | [#2](https://github.com/Konfiqo/design-system/issues/2) | ✅     |
 | M3  | `@konfiqo/react` components (final APIs, then deprecated compat shims)                  | design-system       | [#3](https://github.com/Konfiqo/design-system/issues/3) | ⬜     |
 | M4  | API stores themes as validated documents                                                | api                 | api#602                                                 | ⬜     |
 | M5  | Backoffice theming and rebuilt theme settings                                           | backoffice          | backoffice#462                                          | ⬜     |
@@ -39,3 +39,21 @@ Token engine (load, validate, layer, resolve, format, Style Dictionary build, CL
 - Two forced builds are byte-identical (81 `dist` files).
 - A broken alias fails `pnpm tokens:validate` with
   `…/semantic/dark.tokens.json: color.text.default: references missing token "color.neutral.999"`.
+
+## M2 — `@konfiqo/theme` ✅
+
+Theme documents (schema, validation with JSON Pointer issues, override allowlist, font
+allowlists), resolution over presets (neutral ramps, brand primary/accent ramps, typography,
+radius, density, motion, overrides), WCAG contrast report, `toCss` / `toCssVariables` /
+`toNativeTheme`, ESM + CJS. `@konfiqo/tokens` gained the nine backoffice presets, chart colors
+6–10, control sizes and the `data` artifact. Verified 2026-12-08:
+
+- `TURBO_FORCE=true pnpm validate` → 39/39 tasks; engine 49, tokens 20, theme 138 + 2 (CJS) tests.
+- Every ported preset reproduces the backoffice's current theme CSS (except the listed contrast
+  corrections), through the token build and through `resolveTheme` + `toCssVariables`.
+- `toCss` for the default preset equals the built `tokens.css` + `compat.css`.
+- Two forced builds are byte-identical (273 `dist` files).
+- Every preset meets WCAG AA for every text/surface pair, and so does every combination of
+  preset × neutral × brand primary (tested). The legacy presets did not; 31 values were changed by
+  a fixed rule and are listed in `packages/tokens/test/fixtures/contrast-corrections.json` (user
+  decision 2026-12-08). Everything else reproduces the legacy themes exactly.

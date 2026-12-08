@@ -1,0 +1,19 @@
+{
+  "radius": {
+    "base": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "rem"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": ["IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"]
+      }
+    }
+  }
+}

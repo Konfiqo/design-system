@@ -4,7 +4,7 @@ Validates W3C DTCG design-token sources and builds artifacts through Style Dicti
 
 ```sh
 konfiqo-tokens validate --config tokens.config.json
-konfiqo-tokens build --config tokens.config.json --out dist [--platform web|json] [--preset <id>]
+konfiqo-tokens build --config tokens.config.json --out dist [--platform web|json|data] [--preset <id>]
 ```
 
 Exit codes: `0` ok, `1` token issues, `2` usage error. Every issue prints as
@@ -28,7 +28,7 @@ Exit codes: `0` ok, `1` token issues, `2` usage error. Every issue prints as
 ## Outputs
 
 `css/tokens.css`, `css/compat.css`, `index.js` + `index.d.ts` (platform `web`) and
-`json/<preset>.json` (platform `json`). Values are formatted by fixed rules (see
+`json/<preset>.json` (platform `json`) and `data/<preset>.json` (platform `data`: resolved DTCG values per token path, for runtime theme resolution). Values are formatted by fixed rules (see
 `src/format.ts`); Style Dictionary names variables (`--<prefix>-<path>`) and renders the CSS
 format. Output is byte-identical across builds.
 

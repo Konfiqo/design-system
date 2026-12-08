@@ -103,23 +103,25 @@ and tree-shakable).
 Allowed internal dependencies (runtime = `dependencies` / `peerDependencies`). The config
 packages are always allowed as `devDependencies`.
 
-| Package                              | May depend on (runtime)                                 | Notes                                                              |
-| ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------ |
-| `typescript-config`, `eslint-config` | —                                                       | private leaves                                                     |
-| `token-engine`                       | —                                                       | build tooling, never shipped in a UI bundle                        |
-| `tokens`                             | —                                                       | `token-engine` as **devDependency only** (it builds the artifacts) |
-| `assets`                             | —                                                       |                                                                    |
-| `foundations`                        | `tokens`                                                |                                                                    |
-| `icons-react`                        | `tokens`, `foundations`                                 | web only                                                           |
-| `icons-react-native`                 | `tokens`, `foundations`                                 | native only                                                        |
-| `react`                              | `tokens`, `foundations`, `assets`, `icons-react`        | web only                                                           |
-| `react-native`                       | `tokens`, `foundations`, `assets`, `icons-react-native` | native only                                                        |
-| `docs`, `playground` (apps)          | web packages + shared                                   | leaves                                                             |
-| `mobile-playground` (app)            | native packages + shared                                | leaves                                                             |
-| `workspace-scripts`                  | —                                                       | private tooling                                                    |
+| Package                              | May depend on (runtime)                                 | Notes                                                                       |
+| ------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `typescript-config`, `eslint-config` | —                                                       | private leaves                                                              |
+| `token-engine`                       | —                                                       | build tooling, never shipped in a UI bundle                                 |
+| `tokens`                             | —                                                       | `token-engine` as **devDependency only** (it builds the artifacts)          |
+| `assets`                             | —                                                       |                                                                             |
+| `foundations`                        | `tokens`                                                |                                                                             |
+| `theme`                              | —                                                       | `tokens` as **devDependency only** (data embedded at build time); ESM + CJS |
+| `icons-react`                        | `tokens`, `foundations`                                 | web only                                                                    |
+| `icons-react-native`                 | `tokens`, `foundations`                                 | native only                                                                 |
+| `react`                              | `tokens`, `foundations`, `assets`, `icons-react`        | web only                                                                    |
+| `react-native`                       | `tokens`, `foundations`, `assets`, `icons-react-native` | native only                                                                 |
+| `docs`, `playground` (apps)          | web packages + shared                                   | leaves                                                                      |
+| `mobile-playground` (app)            | native packages + shared                                | leaves                                                                      |
+| `workspace-scripts`                  | —                                                       | private tooling                                                             |
 
 ```
-token-engine ··(dev)··> tokens ──> foundations ──┬──> icons-react ──────> react
+token-engine ··(dev)··> tokens ··(dev)··> theme
+                         tokens ──> foundations ──┬──> icons-react ──────> react
                                                  ├──> icons-react-native ──> react-native
                                   assets ────────┴──> react / react-native
 ```
@@ -209,9 +211,13 @@ alias resolution and value formatting. It hands fully resolved tokens to **Style
 for naming and the CSS format and writes the returned outputs itself in a fixed order. It does
 not re-implement Style Dictionary's transforms or formats.
 
+Platforms: `web` (`css/tokens.css`, `css/compat.css`, `index.js` + `index.d.ts` for the default
+preset), `json` (`json/<preset>.json`: CSS variable → CSS value) and `data` (`data/<preset>.json`:
+token path → `{ type, value }` in DTCG form, consumed by `@konfiqo/theme`).
+
 ```
 pnpm tokens:validate
-pnpm tokens:build [--preset <id>] [--platform web|json]
+pnpm tokens:build [--preset <id>] [--platform web|json|data]
 ```
 
 ## 7. Styling and theming
@@ -230,9 +236,16 @@ memoised per theme so a theme change re-renders consumers once.
 **Hooks (both platforms):** `useTheme()`, `useBrand()`, `useColorMode()`, `setTheme()`,
 `setBrand()`.
 
-**Runtime themes.** A runtime theme is JSON containing token values only, validated against
-the generated JSON Schema before use: known token paths, values legal for their `$type`. No raw
-CSS and no JavaScript are ever accepted or injected.
+**Runtime themes (`@konfiqo/theme`).** A tenant theme is a small _theme document_: a preset,
+optional brand inputs (primary, neutral, accent), typography from font allowlists, radius,
+density, motion level, and overrides limited to an allowlist (the tokens a legacy theme column
+maps to). `validateThemeDocument` parses every value by its token type and returns all issues
+as JSON Pointers; `resolveTheme` applies preset → brand inputs → typography, shape, density,
+motion → overrides. Outputs: `toCss` (light, dark and compatibility blocks), `toCssVariables`
+(one mode, resolved values) and `toNativeTheme` (one mode, React Native value forms).
+`checkContrast` / `newContrastFailures` report WCAG AA for every text/surface pair; callers block
+only new failures. No raw CSS and no JavaScript are ever accepted or injected. The package has no
+runtime dependencies (preset data is embedded at build time) and ships ESM and CJS.
 
 ---
 
