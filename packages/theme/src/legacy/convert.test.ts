@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { legacyFixture, rowOf, type LegacyVariables } from '../../test/legacy-rows.js';
 import {
+  applyLegacyEditToDocument,
   compareLegacyConversion,
   fromLegacyTheme,
   resolveTheme,
@@ -98,6 +99,26 @@ describe('fromLegacyTheme', () => {
     losslessBothModes(theme);
   });
 
+  it.each(['#4f46e5cc', 'transparent', 'rgba(79, 70, 229, 0.9)'])(
+    'a see-through light primary (%s) converts without throwing',
+    (primary) => {
+      const theme = row();
+      theme.lightColors.primary = primary;
+      losslessBothModes(theme);
+    },
+  );
+
+  it('the keyword values the old editor accepted convert losslessly', () => {
+    const theme = row();
+    theme.lightColors.shadowCard = 'none';
+    theme.darkColors.shadowElevated = 'None';
+    theme.motion = { ...theme.motion, motionEasing: 'ease-in-out' };
+    losslessBothModes(theme);
+    for (const easing of ['ease', 'ease-in', 'ease-out', 'linear']) {
+      losslessBothModes({ ...row(), motion: { ...row().motion, motionEasing: easing } });
+    }
+  });
+
   it('an unparseable value is a lossy note, not an exception', () => {
     const theme = row();
     theme.lightColors.border = 'var(--x)';
@@ -165,3 +186,91 @@ describe('fromLegacyTheme', () => {
     expect(fromLegacyTheme(theme, 'Acme')).toEqual(fromLegacyTheme(theme, 'Acme'));
   });
 });
+
+describe('fromLegacyTheme never throws for row content', () => {
+  const odd = [
+    'transparent',
+    '#ffffff00',
+    'rgba(1, 2, 3, 0.5)',
+    'none',
+    'inherit',
+    '',
+    'garbage',
+    'var(--x)',
+  ];
+  it.each(['light', 'dark'] as const)(
+    'every %s palette key × odd values',
+    (mode) => {
+      const keys = Object.keys(row()[`${mode}Colors`]).filter((k) => k !== 'chartColors');
+      for (const key of keys) {
+        for (const value of odd) {
+          const theme = row();
+          (theme[`${mode}Colors`] as unknown as Record<string, unknown>)[key] = value;
+          expect(() => fromLegacyTheme(theme, 'Acme')).not.toThrow();
+        }
+      }
+    },
+    30_000,
+  );
+});
+
+describe('applyLegacyEditToDocument', () => {
+  const doc = {
+    schemaVersion: 1 as const,
+    name: 'Acme',
+    preset: 'midnight-ocean',
+    overrides: { light: { 'color.surface.popover': '#fefce8' } },
+  };
+  const shown = (document: typeof doc) => legacyOf(document);
+
+  it('an edit that changes nothing keeps the document as it is', () => {
+    const before = shown(doc);
+    const result = applyLegacyEditToDocument(doc, before, before);
+    expect(result.lossless).toBe(true);
+    expect(result.document).toEqual(doc);
+  });
+
+  it('a changed color becomes one override; choices the legacy fields cannot express survive', () => {
+    const before = shown(doc);
+    const after = { ...before, lightColors: { ...before.lightColors, primary: '#4f46e5' } };
+    const { document, lossless } = applyLegacyEditToDocument(doc, before, after);
+    expect(lossless).toBe(true);
+    expect(document.preset).toBe('midnight-ocean');
+    expect(document.overrides?.light?.['color.surface.popover']).toBe('#fefce8');
+    expect(toCssVariables(resolveTheme(document), 'light')['--primary']).toBe('#4f46e5');
+    expect(validateThemeDocument(document).ok).toBe(true);
+  });
+
+  it('a font and motion level edit set typography and motion', () => {
+    const before = shown(doc);
+    const { document } = applyLegacyEditToDocument(doc, before, {
+      ...before,
+      fontFamily: 'Roboto',
+      motionLevel: 'none',
+    });
+    expect(document.typography?.fontFamily).toBe('Roboto');
+    expect(document.motion?.level).toBe('none');
+  });
+
+  it('a value the document cannot hold is a lossy note', () => {
+    const before = shown(doc);
+    const after = { ...before, darkColors: { ...before.darkColors, border: 'var(--x)' } };
+    const { lossless, notes } = applyLegacyEditToDocument(doc, before, after);
+    expect(lossless).toBe(false);
+    expect(notes).toContainEqual(expect.objectContaining({ path: '/dark/--border', lossy: true }));
+  });
+});
+
+/** What a pre-1.5 client is shown for `document`: the legacy fields from its resolved variables. */
+function legacyOf(document: Parameters<typeof resolveTheme>[0]): LegacyTheme {
+  const theme = resolveTheme(document);
+  const vars = (mode: 'light' | 'dark') => toCssVariables(theme, mode);
+  const root = vars('light');
+  return rowOf({
+    root: Object.fromEntries(
+      Object.entries(root).filter(([k]) => k === '--radius' || k.startsWith('--motion-')),
+    ),
+    light: vars('light'),
+    dark: vars('dark'),
+  });
+}

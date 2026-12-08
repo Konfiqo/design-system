@@ -7,7 +7,7 @@ import { toCssVariables } from '../output/css.js';
 import { resolveTheme } from '../resolve/resolve.js';
 import { MODES, type Mode, type TokenType } from '../types.js';
 import { formatValue } from '../value/format.js';
-import { parseValue } from '../value/parse.js';
+import { parseValue, type ColorValue } from '../value/parse.js';
 import { NAMED_COLORS } from './named-colors.js';
 import type { LegacyTheme } from './types.js';
 import { legacyThemeVariables } from './variables.js';
@@ -53,14 +53,34 @@ function target(variable: string, mode: Mode): Target | undefined {
   return undefined;
 }
 
-/** A legacy value as document text: named colors (legal in the old CSS) become hex, also inside a shadow. */
+/** CSS easing keywords as the cubic-bezier() they stand for. */
+const EASING_KEYWORDS: Readonly<Record<string, string>> = {
+  ease: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+  'ease-in': 'cubic-bezier(0.42, 0, 1, 1)',
+  'ease-out': 'cubic-bezier(0, 0, 0.58, 1)',
+  'ease-in-out': 'cubic-bezier(0.42, 0, 0.58, 1)',
+  linear: 'cubic-bezier(0, 0, 1, 1)',
+};
+
+/**
+ * A legacy value as document text. The old CSS accepted keywords the document does not:
+ * named colors (also inside a shadow) become hex, `none` as a shadow becomes a transparent
+ * zero shadow, and easing keywords become their cubic-bezier().
+ */
 function documentText(type: TokenType, text: string): string {
-  const hex = (word: string): string | undefined => {
-    const name = word.toLowerCase();
-    return Object.hasOwn(NAMED_COLORS, name) ? NAMED_COLORS[name] : undefined;
+  const word = text.trim().toLowerCase();
+  const hex = (name: string): string | undefined => {
+    const key = name.toLowerCase();
+    return Object.hasOwn(NAMED_COLORS, key) ? NAMED_COLORS[key] : undefined;
   };
-  if (type === 'color') return hex(text.trim()) ?? text;
-  if (type === 'shadow') return text.replace(/\b[a-z]+\b/gi, (word) => hex(word) ?? word);
+  if (type === 'color') return hex(word) ?? text;
+  if (type === 'shadow') {
+    if (word === 'none') return '0 0 0 0 transparent';
+    return text.replace(/\b[a-z]+\b/gi, (name) => hex(name) ?? name);
+  }
+  if (type === 'cubicBezier' && Object.hasOwn(EASING_KEYWORDS, word)) {
+    return EASING_KEYWORDS[word] ?? text;
+  }
   return text;
 }
 
@@ -134,7 +154,10 @@ function candidate(
   if (primary.ok) {
     const presetPrimary = toCssVariables(resolveTheme(doc), 'light')['--primary'] ?? '';
     const text = formatValue('color', primary.value);
-    if (text !== canonical('color', presetPrimary)) doc.brand = { primary: text };
+    // A brand primary must be opaque; a see-through primary is left to the override pass.
+    const { alpha } = primary.value as ColorValue;
+    const opaque = alpha === undefined || alpha === 1;
+    if (opaque && text !== canonical('color', presetPrimary)) doc.brand = { primary: text };
   }
 
   const resolved = resolveTheme(doc);
@@ -257,4 +280,96 @@ export function fromLegacyTheme(theme: LegacyTheme, name: string): LegacyConvers
     notes: all,
     lossless: diffs.length === 0 && !all.some((n) => n.lossy),
   };
+}
+
+/**
+ * A pre-1.5 client's edit applied to an existing document: `before` is the legacy theme the
+ * client was shown for `document`, `after` what it sent back. Only what changed is written —
+ * a font, the motion level, or an override per changed variable — so choices the legacy
+ * fields cannot express (popover, input, ring, brand ramps) survive.
+ */
+export function applyLegacyEditToDocument(
+  document: ThemeDocument,
+  before: LegacyTheme,
+  after: LegacyTheme,
+): LegacyConversion {
+  const doc = structuredClone(document);
+  const notes: ConversionNote[] = [];
+
+  const font = (key: 'fontFamily' | 'fontFamilyMono', offered: readonly string[]) => {
+    const value = after[key];
+    if (value == null || value === before[key]) return;
+    if (offered.includes(value)) {
+      doc.typography = { ...doc.typography, [key]: value };
+    } else {
+      notes.push({
+        path: `/${key}`,
+        message: `"${value}" is not an offered font; the theme keeps its font`,
+        lossy: false,
+      });
+    }
+  };
+  font('fontFamily', SANS_FONTS);
+  font('fontFamilyMono', MONO_FONTS);
+
+  if (after.motionLevel != null && after.motionLevel !== before.motionLevel) {
+    if ((MOTION_LEVELS as readonly string[]).includes(after.motionLevel)) {
+      doc.motion = { ...doc.motion, level: after.motionLevel as (typeof MOTION_LEVELS)[number] };
+    } else {
+      notes.push({
+        path: '/motionLevel',
+        message: `"${after.motionLevel}" is not a motion level`,
+        lossy: false,
+      });
+    }
+  }
+
+  const changed: { mode: Mode; variable: string; type: TokenType; text: string }[] = [];
+  for (const mode of MODES) {
+    const was = legacyThemeVariables(before, mode);
+    const now = legacyThemeVariables(after, mode);
+    for (const variable of new Set([...Object.keys(was), ...Object.keys(now)])) {
+      const value = now[variable];
+      const t = target(variable, mode);
+      if (canonical(t?.type, value ?? '') === canonical(t?.type, was[variable] ?? '')) continue;
+      const at = `/${mode}/${variable}`;
+      if (!t || value === undefined) {
+        notes.push({ path: at, message: `no theme token holds ${variable}`, lossy: true });
+        continue;
+      }
+      const parsed = parseLegacy(t.type, value);
+      if (!parsed.ok) {
+        notes.push({
+          path: at,
+          message: `"${value}" is not a ${t.type}: ${parsed.message}`,
+          lossy: true,
+        });
+        continue;
+      }
+      if (!OVERRIDE_PATHS[t.section].includes(t.path)) {
+        notes.push({ path: at, message: `${t.path} cannot be overridden`, lossy: true });
+        continue;
+      }
+      const text = formatValue(t.type, parsed.value);
+      doc.overrides = {
+        ...doc.overrides,
+        [t.section]: { ...doc.overrides?.[t.section], [t.path]: text },
+      };
+      changed.push({ mode, variable, type: t.type, text });
+    }
+  }
+
+  // Every change must show: the motion level, for one, can mask a duration override.
+  const resolved = resolveTheme(doc);
+  for (const { mode, variable, type, text } of changed) {
+    const shown = toCssVariables(resolved, mode)[variable] ?? '';
+    if (canonical(type, shown) !== text) {
+      notes.push({
+        path: `/${mode}/${variable}`,
+        message: `resolves to ${shown}, not ${text}`,
+        lossy: true,
+      });
+    }
+  }
+  return { document: doc, notes, lossless: !notes.some((n) => n.lossy) };
 }

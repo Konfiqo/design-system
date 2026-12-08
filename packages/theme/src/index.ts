@@ -45,6 +45,7 @@ export type { NativeShadow } from './types.js';
 export type { LegacyMotionKey, LegacyPalette, LegacyTheme } from './legacy/types.js';
 export { legacyThemeVariables } from './legacy/variables.js';
 export {
+  applyLegacyEditToDocument,
   compareLegacyConversion,
   expectedLegacyVariables,
   fromLegacyTheme,
