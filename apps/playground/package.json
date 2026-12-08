@@ -1,0 +1,32 @@
+{
+  "name": "@konfiqo/playground",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js App Router consumer of @konfiqo/react: server components, a client island, static prerender.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node --disable-warning=ExperimentalWarning scripts/check-prerender.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "echo 'proved by build (prerender check)'",
+    "clean": "rm -rf .next .turbo"
+  },
+  "dependencies": {
+    "@konfiqo/icons-react": "workspace:^",
+    "@konfiqo/react": "workspace:^",
+    "@konfiqo/tokens": "workspace:^",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@konfiqo/eslint-config": "workspace:^",
+    "@konfiqo/typescript-config": "workspace:^",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "typescript": "~6.0.3"
+  }
+}

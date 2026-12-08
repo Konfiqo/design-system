@@ -8,3 +8,5 @@ coverage
 **/test-fixtures/**/broken*.json
 packages/theme/src/generated
 packages/react/src/generated
+.next
+next-env.d.ts
