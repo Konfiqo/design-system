@@ -3,20 +3,29 @@ import { checkWorkspace } from './check.ts';
 import type { PackagePolicy } from './policy.ts';
 import type { PackageJson, WorkspacePackage } from './workspace.ts';
 
-const library = (name: string, extra: Partial<PackageJson> = {}): WorkspacePackage => ({
+type Overrides = { -readonly [K in keyof PackageJson]?: PackageJson[K] | undefined };
+
+const library = (name: string, extra: Overrides = {}): WorkspacePackage => ({
   manifestPath: `packages/${name}/package.json`,
   manifest: {
     name: `@konfiqo/${name}`,
     type: 'module',
     description: 'd',
-    license: 'UNLICENSED',
+    license: 'MIT',
     sideEffects: false,
     files: ['dist'],
     exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
-    publishConfig: { access: 'public' },
+    repository: {
+      type: 'git',
+      url: 'git+https://github.com/Konfiqo/design-system.git',
+      directory: `packages/${name}`,
+    },
+    homepage: `https://github.com/Konfiqo/design-system/tree/main/packages/${name}#readme`,
+    bugs: { url: 'https://github.com/Konfiqo/design-system/issues' },
+    publishConfig: { access: 'public', provenance: true },
     scripts: { build: 'x', typecheck: 'x', lint: 'x', test: 'x', clean: 'x' },
     ...extra,
-  },
+  } as PackageJson,
 });
 
 const policy: Record<string, PackagePolicy> = {
@@ -88,5 +97,79 @@ describe('checkWorkspace', () => {
       '"exports" must define "." with a "types" condition (explicit public API)',
     );
     expect(messages).toContain('missing required script "test"');
+  });
+
+  it('requires repository, homepage, bugs and provenance on publishable packages', () => {
+    const messages = checkWorkspace(
+      [
+        library('tokens', {
+          repository: undefined,
+          homepage: undefined,
+          bugs: undefined,
+          publishConfig: { access: 'public' },
+        }),
+      ],
+      policy,
+    ).map((p) => p.message);
+    expect(messages).toContain('publishable packages must declare "repository"');
+    expect(messages).toContain('publishable packages must declare "homepage"');
+    expect(messages).toContain('publishable packages must declare "bugs"');
+    expect(messages).toContain('"publishConfig.provenance" must be true');
+  });
+
+  it('requires repository.directory to equal the package folder', () => {
+    const messages = checkWorkspace(
+      [
+        library('tokens', {
+          repository: { type: 'git', url: 'git+https://x.git', directory: 'packages/other' },
+        }),
+      ],
+      policy,
+    ).map((p) => p.message);
+    expect(messages).toContain(
+      '"repository.directory" must be "packages/tokens" (got "packages/other")',
+    );
+  });
+
+  it('requires the MIT license on publishable packages', () => {
+    expect(
+      checkWorkspace([library('tokens', { license: 'GPL-3.0' })], policy).map((p) => p.message),
+    ).toContain('publishable packages must be "license": "MIT"');
+  });
+
+  it('exempts private libraries from the publish metadata rules', () => {
+    const pkgs = [
+      library('tokens', {
+        private: true,
+        license: undefined,
+        repository: undefined,
+        homepage: undefined,
+        bugs: undefined,
+        publishConfig: undefined,
+      }),
+    ];
+    expect(checkWorkspace(pkgs, policy)).toEqual([]);
+  });
+
+  it('rejects a public package that depends on a private one at runtime', () => {
+    const pkgs = [
+      library('tokens', { private: true }),
+      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:^' } }),
+    ];
+    expect(checkWorkspace(pkgs, policy).map((p) => p.message)).toContain(
+      'dependencies: public package may not depend on private package @konfiqo/tokens',
+    );
+  });
+
+  it('allows a public package to devDepend on a private one', () => {
+    const pkgs = [
+      library('tokens', { private: true }),
+      library('foundations', { devDependencies: { '@konfiqo/tokens': 'workspace:^' } }),
+    ];
+    const loose: Record<string, PackagePolicy> = {
+      ...policy,
+      '@konfiqo/foundations': { kind: 'library', runtime: [], devOnly: ['@konfiqo/tokens'] },
+    };
+    expect(checkWorkspace(pkgs, loose)).toEqual([]);
   });
 });

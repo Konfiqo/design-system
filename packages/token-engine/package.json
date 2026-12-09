@@ -1,6 +1,7 @@
 {
   "name": "@konfiqo/token-engine",
   "version": "0.0.0",
+  "private": true,
   "description": "Token engine: reads DTCG brand sources, validates, resolves references and themes, and drives Style Dictionary to emit platform artifacts.",
   "license": "MIT",
   "type": "module",
@@ -32,9 +33,6 @@
     "eslint": "^9.39.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
-  },
-  "publishConfig": {
-    "access": "public"
   },
   "dependencies": {
     "style-dictionary": "^5.8.0"

@@ -1,7 +1,6 @@
 ---
 '@konfiqo/theme': minor
 '@konfiqo/tokens': minor
-'@konfiqo/token-engine': minor
 ---
 
 M2: `@konfiqo/theme` — theme documents (validation, override allowlist, font allowlists), resolution over presets (neutral and brand ramps, typography, radius, density, motion, overrides), WCAG contrast report, and `toCss` / `toCssVariables` / `toNativeTheme`; ESM and CJS, no runtime dependencies.

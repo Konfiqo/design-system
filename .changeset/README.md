@@ -1,7 +1,7 @@
 # Changesets
 
-Every change to a publishable package (`@konfiqo/tokens`, `token-engine`, `foundations`,
-`assets`, `react`, `react-native`, `icons-react`, `icons-react-native`) needs a changeset:
+Every change to a publishable package (`@konfiqo/tokens`, `theme`, `foundations`,
+`icons-react`, `react`) needs a changeset:
 
 ```sh
 pnpm changeset

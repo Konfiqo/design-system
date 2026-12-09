@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "description": "Generated, deterministic design-token artifacts per brand and theme: CSS custom properties, TypeScript token objects and declarations.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Konfiqo/design-system.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/Konfiqo/design-system/tree/main/packages/tokens#readme",
+  "bugs": {
+    "url": "https://github.com/Konfiqo/design-system/issues"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -39,6 +48,7 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

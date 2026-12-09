@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "description": "Accessible React components styled with design-token CSS variables. Works with Next.js App Router.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Konfiqo/design-system.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/Konfiqo/design-system/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/Konfiqo/design-system/issues"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -63,6 +72,7 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

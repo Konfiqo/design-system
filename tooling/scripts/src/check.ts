@@ -1,3 +1,4 @@
+import { dirname } from 'node:path';
 import { findCycles } from './cycles.ts';
 import { CONFIG_PACKAGES, POLICY, REQUIRED_LIBRARY_SCRIPTS, type PackagePolicy } from './policy.ts';
 import type { PackageJson, WorkspacePackage } from './workspace.ts';
@@ -16,6 +17,9 @@ export function checkWorkspace(
   const problems: Problem[] = [];
   const names = new Set<string>();
   const graph = new Map<string, string[]>();
+  const privateNames = new Set(
+    packages.filter((pkg) => pkg.manifest.private === true).map((pkg) => pkg.manifest.name ?? ''),
+  );
 
   for (const { manifestPath: file, manifest } of packages) {
     const report = (message: string): void => {
@@ -37,8 +41,8 @@ export function checkWorkspace(
       continue;
     }
 
-    checkManifestShape(manifest, rules, report);
-    graph.set(name, checkDependencies(name, manifest, rules, report));
+    checkManifestShape(manifest, rules, file, report);
+    graph.set(name, checkDependencies(name, manifest, rules, privateNames, report));
   }
 
   for (const cycle of findCycles(graph)) {
@@ -53,29 +57,53 @@ export function checkWorkspace(
 function checkManifestShape(
   manifest: PackageJson,
   rules: PackagePolicy,
+  file: string,
   report: (message: string) => void,
 ): void {
   if (rules.kind !== 'library') {
     if (manifest.private !== true) report(`${rules.kind} packages must be "private": true`);
     return;
   }
-  if (manifest.private === true) report('publishable libraries must not be private');
   if (manifest.type !== 'module') report('libraries must declare "type": "module"');
   if (!manifest.description) report('libraries must have a description');
-  if (!manifest.license) report('libraries must declare a license');
   if (manifest.sideEffects === undefined) {
     report('libraries must declare "sideEffects" so bundlers can tree-shake them');
   }
   if (!manifest.files?.includes('dist')) report('"files" must include "dist"');
-  if (manifest.publishConfig?.['access'] !== 'public') {
-    report('"publishConfig.access" must be "public" (public npmjs; see ARCHITECTURE.md §9)');
-  }
   const root = (manifest.exports as Record<string, unknown> | undefined)?.['.'];
   if (typeof root !== 'object' || root === null || !('types' in root)) {
     report('"exports" must define "." with a "types" condition (explicit public API)');
   }
   for (const script of REQUIRED_LIBRARY_SCRIPTS) {
     if (!manifest.scripts?.[script]) report(`missing required script "${script}"`);
+  }
+  if (manifest.private !== true) checkPublishMetadata(manifest, file, report);
+}
+
+/** Metadata npmjs needs (and provenance verifies) on every package that is published. */
+function checkPublishMetadata(
+  manifest: PackageJson,
+  file: string,
+  report: (message: string) => void,
+): void {
+  if (manifest.license !== 'MIT') report('publishable packages must be "license": "MIT"');
+  if (manifest.publishConfig?.['access'] !== 'public') {
+    report('"publishConfig.access" must be "public" (public npmjs; see ARCHITECTURE.md §9)');
+  }
+  if (manifest.publishConfig?.['provenance'] !== true) {
+    report('"publishConfig.provenance" must be true');
+  }
+  if (!manifest.homepage) report('publishable packages must declare "homepage"');
+  if (!manifest.bugs?.url) report('publishable packages must declare "bugs"');
+  if (manifest.repository === undefined) {
+    report('publishable packages must declare "repository"');
+    return;
+  }
+  const folder = dirname(file).split('\\').join('/');
+  if (manifest.repository.directory !== folder) {
+    report(
+      `"repository.directory" must be ${JSON.stringify(folder)} (got ${JSON.stringify(manifest.repository.directory)})`,
+    );
   }
 }
 
@@ -84,6 +112,7 @@ function checkDependencies(
   name: string,
   manifest: PackageJson,
   rules: PackagePolicy,
+  privateNames: ReadonlySet<string>,
   report: (message: string) => void,
 ): string[] {
   const edges = new Set<string>();
@@ -112,6 +141,9 @@ function checkDependencies(
         report(
           `${section}: internal dependency ${dep} must use the workspace: protocol (got "${range}")`,
         );
+      }
+      if (manifest.private !== true && section !== 'devDependencies' && privateNames.has(dep)) {
+        report(`${section}: public package may not depend on private package ${dep}`);
       }
       if (!allowed.has(dep)) {
         report(

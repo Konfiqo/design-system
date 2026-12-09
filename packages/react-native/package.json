@@ -1,6 +1,7 @@
 {
   "name": "@konfiqo/react-native",
   "version": "0.0.0",
+  "private": true,
   "description": "Accessible React Native / Expo components using StyleSheet and generated token objects.",
   "license": "MIT",
   "type": "module",
@@ -38,8 +39,5 @@
     "react": "^19.3.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "description": "Runtime theme documents: validation, resolution over presets, contrast checks, CSS and native output. Platform-neutral, ESM and CJS.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Konfiqo/design-system.git",
+    "directory": "packages/theme"
+  },
+  "homepage": "https://github.com/Konfiqo/design-system/tree/main/packages/theme#readme",
+  "bugs": {
+    "url": "https://github.com/Konfiqo/design-system/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -42,6 +51,7 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

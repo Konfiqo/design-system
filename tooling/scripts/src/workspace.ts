@@ -8,6 +8,13 @@ export interface PackageJson {
   readonly description?: string;
   readonly license?: string;
   readonly type?: string;
+  readonly repository?: {
+    readonly type?: string;
+    readonly url?: string;
+    readonly directory?: string;
+  };
+  readonly homepage?: string;
+  readonly bugs?: { readonly url?: string };
   readonly sideEffects?: boolean | readonly string[];
   readonly exports?: unknown;
   readonly files?: readonly string[];

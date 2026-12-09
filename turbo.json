@@ -64,6 +64,16 @@
       "inputs": ["$TURBO_DEFAULT$", "!README.md"],
       "outputs": [".next/**", "!.next/cache/**"],
       "env": ["NEXT_TELEMETRY_DISABLED"]
+    },
+    "@konfiqo/workspace-scripts#test": {
+      "dependsOn": [
+        "@konfiqo/tokens#build",
+        "@konfiqo/theme#build",
+        "@konfiqo/foundations#build",
+        "@konfiqo/icons-react#build",
+        "@konfiqo/react#build"
+      ],
+      "outputs": []
     }
   }
 }
