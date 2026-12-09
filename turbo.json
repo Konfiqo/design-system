@@ -66,6 +66,13 @@
       "env": ["NEXT_TELEMETRY_DISABLED"]
     },
     "@konfiqo/workspace-scripts#test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.changeset/config.json",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/pnpm-workspace.yaml",
+        "$TURBO_ROOT$/packages/*/package.json"
+      ],
       "dependsOn": [
         "@konfiqo/tokens#build",
         "@konfiqo/theme#build",

@@ -9,6 +9,7 @@ export interface Problem {
 }
 
 const SCOPE = '@konfiqo/';
+const REPOSITORY_URL = 'git+https://github.com/Konfiqo/design-system.git';
 
 export function checkWorkspace(
   packages: readonly WorkspacePackage[],
@@ -99,6 +100,12 @@ function checkPublishMetadata(
     report('publishable packages must declare "repository"');
     return;
   }
+  const url = manifest.repository.url;
+  if (url !== REPOSITORY_URL) {
+    report(
+      `"repository.url" must be ${JSON.stringify(REPOSITORY_URL)} (got ${JSON.stringify(url)})`,
+    );
+  }
   const folder = dirname(file).split('\\').join('/');
   if (manifest.repository.directory !== folder) {
     report(
@@ -140,6 +147,11 @@ function checkDependencies(
       if (!range.startsWith('workspace:')) {
         report(
           `${section}: internal dependency ${dep} must use the workspace: protocol (got "${range}")`,
+        );
+      }
+      if (manifest.private !== true && section !== 'devDependencies' && range !== 'workspace:*') {
+        report(
+          `${section}: published package must depend on ${dep} as "workspace:*" (got "${range}")`,
         );
       }
       if (manifest.private !== true && section !== 'devDependencies' && privateNames.has(dep)) {

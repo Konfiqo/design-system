@@ -39,13 +39,13 @@ describe('checkWorkspace', () => {
   it('accepts a workspace that follows the policy', () => {
     const pkgs = [
       library('tokens'),
-      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:^' } }),
+      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:*' } }),
     ];
     expect(checkWorkspace(pkgs, policy)).toEqual([]);
   });
 
   it('rejects a dependency that crosses a platform boundary, naming the file', () => {
-    const pkgs = [library('react', { dependencies: { '@konfiqo/react-native': 'workspace:^' } })];
+    const pkgs = [library('react', { dependencies: { '@konfiqo/react-native': 'workspace:*' } })];
     expect(checkWorkspace(pkgs, policy)).toContainEqual({
       file: 'packages/react/package.json',
       message:
@@ -66,8 +66,8 @@ describe('checkWorkspace', () => {
       '@konfiqo/foundations': { kind: 'library', runtime: ['@konfiqo/tokens'] },
     };
     const pkgs = [
-      library('tokens', { dependencies: { '@konfiqo/foundations': 'workspace:^' } }),
-      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:^' } }),
+      library('tokens', { dependencies: { '@konfiqo/foundations': 'workspace:*' } }),
+      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:*' } }),
     ];
     expect(checkWorkspace(pkgs, loose).map((p) => p.message)).toEqual([
       'circular package dependency: @konfiqo/foundations -> @konfiqo/tokens -> @konfiqo/foundations',
@@ -131,6 +131,38 @@ describe('checkWorkspace', () => {
     );
   });
 
+  it('requires the canonical repository url on publishable packages', () => {
+    const problems = checkWorkspace(
+      [
+        library('tokens', {
+          repository: {
+            type: 'git',
+            url: 'git+https://github.com/Other/repo.git',
+            directory: 'packages/tokens',
+          },
+        }),
+      ],
+      policy,
+    );
+    expect(problems.map((p) => p.message)).toContain(
+      '"repository.url" must be "git+https://github.com/Konfiqo/design-system.git" (got "git+https://github.com/Other/repo.git")',
+    );
+  });
+
+  it('requires workspace:* for runtime @konfiqo dependencies of publishable packages', () => {
+    const pkgs = [
+      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:^' } }),
+      library('react', { peerDependencies: { '@konfiqo/foundations': 'workspace:~' } }),
+    ];
+    const messages = checkWorkspace(pkgs, policy).map((p) => p.message);
+    expect(messages).toContain(
+      'dependencies: published package must depend on @konfiqo/tokens as "workspace:*" (got "workspace:^")',
+    );
+    expect(messages).toContain(
+      'peerDependencies: published package must depend on @konfiqo/foundations as "workspace:*" (got "workspace:~")',
+    );
+  });
+
   it('requires the MIT license on publishable packages', () => {
     expect(
       checkWorkspace([library('tokens', { license: 'GPL-3.0' })], policy).map((p) => p.message),
@@ -154,7 +186,7 @@ describe('checkWorkspace', () => {
   it('rejects a public package that depends on a private one at runtime', () => {
     const pkgs = [
       library('tokens', { private: true }),
-      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:^' } }),
+      library('foundations', { dependencies: { '@konfiqo/tokens': 'workspace:*' } }),
     ];
     expect(checkWorkspace(pkgs, policy).map((p) => p.message)).toContain(
       'dependencies: public package may not depend on private package @konfiqo/tokens',
