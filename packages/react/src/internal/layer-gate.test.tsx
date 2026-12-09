@@ -7,6 +7,8 @@ import {
   DatePicker,
   DesignSystemProvider,
   Dialog,
+  DialogContent,
+  DialogTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -18,6 +20,7 @@ import {
   Tooltip,
   type LayerHost,
 } from '../index.js';
+import { allowConsole } from '../../test/setup.js';
 import { ScreenHold } from './layer-gate.js';
 
 /** A layer host whose `acquire` answers only when the test says so. */
@@ -277,4 +280,79 @@ describe('layer host', () => {
       expect(host.release).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('a forceMount popover or menu gives its hold back when it closes', async () => {
+    const { host, answer } = fakeHost();
+    render(
+      <Framed host={host}>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button>Filtre</Button>
+          </PopoverTrigger>
+          <PopoverContent forceMount aria-label="Filtreler">
+            x
+          </PopoverContent>
+        </Popover>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button>İşlemler</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent forceMount>
+            <DropdownMenuItem>Düzenle</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </Framed>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Filtre' }));
+    await answer(true);
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: 'Filtreler' })).toBeTruthy();
+    });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(host.release).toHaveBeenCalledTimes(1);
+    });
+
+    const menuTrigger = screen.getByRole('button', { name: 'İşlemler' });
+    menuTrigger.focus();
+    await userEvent.keyboard('{Enter}');
+    await answer(true);
+    await waitFor(() => {
+      expect(screen.getByRole('menu')).toBeTruthy();
+    });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(host.release).toHaveBeenCalledTimes(2);
+    });
+    expect(host.acquire).toHaveBeenCalledTimes(2);
+  });
+
+  /* eslint-disable @typescript-eslint/no-deprecated -- the legacy DialogContent takes forceMount */
+  it('a forceMount legacy dialog gives its hold back when it closes', async () => {
+    allowConsole(/is deprecated/);
+    const { host, answer } = fakeHost();
+    render(
+      <Framed host={host}>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button>Aç</Button>
+          </DialogTrigger>
+          <DialogContent forceMount aria-label="Eski">
+            x
+          </DialogContent>
+        </Dialog>
+      </Framed>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Aç' }));
+    await answer(true);
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: 'Eski' })).toBeTruthy();
+    });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(host.release).toHaveBeenCalledTimes(1);
+    });
+  });
+  /* eslint-enable @typescript-eslint/no-deprecated */
 });
