@@ -108,11 +108,19 @@ Themes stored before theme documents (one column per CSS variable) convert with
   preset does not already reproduce;
 - values are compared parsed (`#FFF` equals `rgb(255, 255, 255)`); CSS named colors, legal in the
   old CSS, become hex;
-- where the row still holds a preset value that was corrected for WCAG AA, the corrected value is
-  used; any value the tenant chose stays as it was;
+- where the row still holds a preset value that changed since (a WCAG AA correction, or the
+  identity E restyle: canvas, surfaces, statuses, shape, elevation, chart colours), the new value
+  is used, so an untouched row gets the current look; any value the tenant chose stays as it was;
+- on a row with its own primary, brand-derived variables it did not change (focus ring, accent and
+  sidebar colours, dark primary) are left to `brand.primary` instead of taking the default's blue
+  identity-E accents;
+- the old default font `Inter` (stored by every untouched row) takes the preset font (Manrope in
+  `default`); any other allowlisted font is kept;
 - `notes` lists what could not be carried over (`lossy: true` changes what tenants see; a font
-  outside the allowlist is `lossy: false`). `lossless` is true when
-  `compareLegacyConversion(theme, document)` is empty.
+  outside the allowlist is `lossy: false`), and every contrast pair that fails AA in the result but
+  passes in the preset (`/contrast/<mode>/<text>/<surface>`, `lossy: true`): a kept tenant text
+  colour can fall below AA over the new canvas or ambient fields. `lossless` is true when
+  `compareLegacyConversion(theme, document)` is empty and there is no lossy note.
 
 `legacyThemeVariables(theme, mode)` is what the backoffice shows for a legacy row (its
 `globals.css` defaults plus the injected tenant theme), the reference those comparisons use.

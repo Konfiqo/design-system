@@ -131,7 +131,7 @@ await writeFile(
     `export const LEGACY_DEFAULT: Readonly<{ root: Readonly<Record<string, string>>; light: Readonly<Record<string, string>>; dark: Readonly<Record<string, string>> }> = ${json(legacyDefault)};`,
     '',
     '/** Preset values changed since the legacy themes (WCAG AA corrections, identity E): applied to legacy rows that still hold the old value. */',
-    `export const CONTRAST_CORRECTIONS: readonly { readonly preset: string; readonly mode: 'light' | 'dark'; readonly variable: string; readonly legacy: string; readonly corrected: string; readonly reason: 'contrast' | 'identity-e' }[] = ${json(contrastCorrections)};`,
+    `export const LEGACY_VALUE_CHANGES: readonly { readonly preset: string; readonly mode: 'light' | 'dark'; readonly variable: string; readonly legacy: string; readonly corrected: string; readonly reason: 'contrast' | 'identity-e' }[] = ${json(contrastCorrections)};`,
     '',
     '/** The theme for React Native, nested by token path. */',
     `export type NativeTheme = ${printType(typeTree, '')};`,

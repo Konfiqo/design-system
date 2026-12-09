@@ -1,8 +1,9 @@
-import { PRESET_IDS } from '../data.js';
+import { checkContrast, newContrastFailures } from '../contrast.js';
+import { PRESET_IDS, presetTokens } from '../data.js';
 import { OVERRIDE_PATHS } from '../document/allowlist.js';
 import { MONO_FONTS, SANS_FONTS } from '../document/fonts.js';
 import { MOTION_LEVELS, type OverrideSection, type ThemeDocument } from '../document/schema.js';
-import { BASE, COMPAT, CONTRAST_CORRECTIONS } from '../generated/data.js';
+import { BASE, COMPAT, LEGACY_VALUE_CHANGES } from '../generated/data.js';
 import { toCssVariables } from '../output/css.js';
 import { resolveTheme } from '../resolve/resolve.js';
 import { MODES, type Mode, type TokenType } from '../types.js';
@@ -23,7 +24,10 @@ export interface ConversionNote {
 export interface LegacyConversion {
   document: ThemeDocument;
   notes: ConversionNote[];
-  /** Every legacy variable resolves to the same value (or its listed contrast correction). */
+  /**
+   * Every legacy variable resolves to the same value (or its listed change: contrast correction or
+   * identity E) and the result has no new contrast failure.
+   */
   lossless: boolean;
 }
 
@@ -35,6 +39,9 @@ export interface LegacyDiff {
 }
 
 const NAME_MAX = 80;
+
+// source: tenant/api/src/tenant-theme/tenant-theme-defaults.ts (DEFAULT_FONT_FAMILY)
+const LEGACY_DEFAULT_FONT = 'Inter';
 
 interface Target {
   path: string;
@@ -95,24 +102,52 @@ function canonical(type: TokenType | undefined, text: string): string {
 }
 
 /**
+ * Variables `brand.primary` derives (action, ring, accent and sidebar colours). On a row with its
+ * own primary, an untouched one is left to that derivation instead of taking the preset's
+ * identity-E value (the default's blue accents would clash with the brand).
+ */
+const BRAND_DERIVED = new Set([
+  '--primary',
+  '--primary-foreground',
+  '--ring',
+  '--accent',
+  '--accent-foreground',
+  '--sidebar-primary',
+  '--sidebar-primary-foreground',
+  '--sidebar-accent',
+  '--sidebar-accent-foreground',
+  '--sidebar-ring',
+]);
+
+export interface ExpectedOptions {
+  /** The converted document sets `brand.primary`: brand-derived variables the row did not change are left out. */
+  readonly branded?: boolean;
+}
+
+/**
  * The variables a converted theme must reproduce: what the backoffice shows for `theme`, with the
- * preset's contrast corrections applied where the row still holds the old preset value.
+ * preset's listed value changes (WCAG AA corrections, identity E) applied where the row still
+ * holds the old preset value. With `branded`, untouched brand-derived variables are omitted.
  */
 export function expectedLegacyVariables(
   theme: LegacyTheme,
   preset: string,
   mode: Mode,
+  options: ExpectedOptions = {},
 ): Record<string, string> {
   const vars = legacyThemeVariables(theme, mode);
-  for (const c of CONTRAST_CORRECTIONS) {
+  const derived = new Set<string>();
+  for (const c of LEGACY_VALUE_CHANGES) {
     if (c.preset !== preset || c.mode !== mode) continue;
     const value = vars[c.variable];
     const type = target(c.variable, mode)?.type;
     if (value !== undefined && canonical(type, value) === canonical(type, c.legacy)) {
-      vars[c.variable] = c.corrected;
+      if (options.branded === true && c.reason === 'identity-e' && BRAND_DERIVED.has(c.variable))
+        derived.add(c.variable);
+      else vars[c.variable] = c.corrected;
     }
   }
-  return vars;
+  return Object.fromEntries(Object.entries(vars).filter(([name]) => !derived.has(name)));
 }
 
 /** Variables whose resolved value differs from what the legacy row shows. Empty: no visual diff. */
@@ -122,7 +157,9 @@ export function compareLegacyConversion(theme: LegacyTheme, document: ThemeDocum
   for (const mode of MODES) {
     const actual = toCssVariables(resolved, mode);
     for (const [variable, expected] of Object.entries(
-      expectedLegacyVariables(theme, document.preset, mode),
+      expectedLegacyVariables(theme, document.preset, mode, {
+        branded: document.brand?.primary !== undefined,
+      }),
     )) {
       const type = target(variable, mode)?.type;
       const value = actual[variable] ?? '';
@@ -165,7 +202,10 @@ function candidate(
   let count = 0;
   for (const mode of MODES) {
     const actual = toCssVariables(resolved, mode);
-    for (const [variable, value] of Object.entries(expectedLegacyVariables(theme, preset, mode))) {
+    const branded = doc.brand?.primary !== undefined;
+    for (const [variable, value] of Object.entries(
+      expectedLegacyVariables(theme, preset, mode, { branded }),
+    )) {
       const at = `/${mode}/${variable}`;
       const t = target(variable, mode);
       if (!t) {
@@ -217,7 +257,8 @@ export function fromLegacyTheme(theme: LegacyTheme, name: string): LegacyConvers
   };
 
   const typography: NonNullable<ThemeDocument['typography']> = {};
-  if (theme.fontFamily != null) {
+  // The old default font is what every untouched row stores: it takes the preset's font.
+  if (theme.fontFamily != null && theme.fontFamily !== LEGACY_DEFAULT_FONT) {
     if ((SANS_FONTS as readonly string[]).includes(theme.fontFamily)) {
       typography.fontFamily = theme.fontFamily as (typeof SANS_FONTS)[number];
     } else {
@@ -274,6 +315,19 @@ export function fromLegacyTheme(theme: LegacyTheme, name: string): LegacyConvers
         lossy: true,
       });
     }
+  }
+  // Kept tenant values over changed preset surfaces (identity E canvas, ambient fields) can drop
+  // below AA: every pair the preset itself passes is reported.
+  const failures = newContrastFailures(
+    checkContrast(presetTokens(best.document.preset)),
+    checkContrast(resolveTheme(best.document)),
+  );
+  for (const f of failures) {
+    all.push({
+      path: `/contrast/${f.mode}/${f.text}/${f.surface}`,
+      message: `${f.text} on ${f.surface} is ${String(f.ratio)}:1, below ${String(f.required)}:1`,
+      lossy: true,
+    });
   }
   return {
     document: best.document,
