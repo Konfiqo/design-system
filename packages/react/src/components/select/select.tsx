@@ -8,6 +8,7 @@ import styles from '../../generated/styles/select.js';
 import { usePortalContainer } from '../../internal/context.js';
 import { cx } from '../../internal/cx.js';
 import { useFieldControl } from '../../internal/field-context.js';
+import { useGatedOpen } from '../../internal/layer-gate.js';
 import type { SelectOption } from '../native-select/native-select.js';
 
 export type SelectSize = PropValues<typeof selectContract, 'size'>;
@@ -87,13 +88,17 @@ export function Select({
     disabled,
     'aria-describedby': describedBy,
   });
-  const root = { value, defaultValue, onValueChange, open, defaultOpen, onOpenChange, name };
+  const openState = useGatedOpen({ open, defaultOpen, onOpenChange });
+  const root = { value, defaultValue, onValueChange, name };
   const defined = Object.fromEntries(
     Object.entries(root).filter(([, v]) => v !== undefined),
   ) as RootProps;
+  // Radix Select has no exit animation: its content leaves as soon as it closes, so the open
+  // request alone keeps the hold (no LayerPresence; closed content still renders off-screen).
   return (
     <SelectPrimitive.Root
       {...defined}
+      {...openState}
       required={control.required ?? false}
       disabled={control.disabled ?? false}
     >

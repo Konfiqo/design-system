@@ -7,6 +7,7 @@ import { X } from '@konfiqo/icons-react';
 import styles from '../../generated/styles/modal.js';
 import { usePortalContainer, useMessages } from '../../internal/context.js';
 import { cx } from '../../internal/cx.js';
+import { LayerPresence } from '../../internal/layer-gate.js';
 import { warnShim } from '../../internal/warn-deprecated.js';
 import { IconButton } from '../icon-button/icon-button.js';
 import { useReturnFocus } from './modal.js';
@@ -54,6 +55,7 @@ function LegacyContent({
             />
           </DialogPrimitive.Close>
         ) : null}
+        <LayerPresence />
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

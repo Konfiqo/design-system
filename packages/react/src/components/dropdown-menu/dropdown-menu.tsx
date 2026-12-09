@@ -8,6 +8,7 @@ import { Check, Icon, type LucideIcon } from '@konfiqo/icons-react';
 import styles from '../../generated/styles/dropdown-menu.js';
 import { usePortalContainer } from '../../internal/context.js';
 import { cx } from '../../internal/cx.js';
+import { LayerPresence, useGatedOpen } from '../../internal/layer-gate.js';
 import { warnShim } from '../../internal/warn-deprecated.js';
 
 export type DropdownMenuItemTone = PropValues<typeof dropdownMenuContract, 'tone'>;
@@ -15,8 +16,9 @@ export type DropdownMenuItemTone = PropValues<typeof dropdownMenuContract, 'tone
 export type DropdownMenuProps = MenuPrimitive.DropdownMenuProps;
 
 /** A menu of actions opened from a trigger. */
-export function DropdownMenu(props: DropdownMenuProps) {
-  return <MenuPrimitive.Root {...props} />;
+export function DropdownMenu({ open, defaultOpen, onOpenChange, ...rest }: DropdownMenuProps) {
+  const state = useGatedOpen({ open, defaultOpen, onOpenChange });
+  return <MenuPrimitive.Root {...rest} {...state} />;
 }
 
 export function DropdownMenuTrigger(props: ComponentPropsWithRef<typeof MenuPrimitive.Trigger>) {
@@ -25,6 +27,7 @@ export function DropdownMenuTrigger(props: ComponentPropsWithRef<typeof MenuPrim
 
 export function DropdownMenuContent({
   className,
+  children,
   ...rest
 }: ComponentPropsWithRef<typeof MenuPrimitive.Content>) {
   const container = usePortalContainer();
@@ -36,7 +39,10 @@ export function DropdownMenuContent({
         collisionPadding={8}
         {...rest}
         className={cx(styles.content, className)}
-      />
+      >
+        {children}
+        <LayerPresence />
+      </MenuPrimitive.Content>
     </MenuPrimitive.Portal>
   );
 }

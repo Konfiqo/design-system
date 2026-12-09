@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { dialogContract, PropValues } from '@konfiqo/foundations';
+import { useGatedOpen } from '../../internal/layer-gate.js';
 import { warnShim } from '../../internal/warn-deprecated.js';
 import { ModalFrame, type ModalProps } from './modal.js';
 
@@ -28,7 +29,7 @@ export interface LegacyDialogProps {
   children?: ReactNode;
 }
 
-/** Radix Dialog root with only the props the caller set (exactOptionalPropertyTypes). */
+/** Radix Dialog root with only the props the caller set (exactOptionalPropertyTypes), gated. */
 export function LegacyModalRoot({
   open,
   defaultOpen,
@@ -36,10 +37,12 @@ export function LegacyModalRoot({
   modal,
   children,
 }: Omit<LegacyDialogProps, 'title'>) {
-  const state = Object.fromEntries(
-    Object.entries({ open, defaultOpen, onOpenChange, modal }).filter(([, v]) => v !== undefined),
-  ) as DialogPrimitive.DialogProps;
-  return <DialogPrimitive.Root {...state}>{children}</DialogPrimitive.Root>;
+  const state = useGatedOpen({ open, defaultOpen, onOpenChange });
+  return (
+    <DialogPrimitive.Root {...state} {...(modal === undefined ? {} : { modal })}>
+      {children}
+    </DialogPrimitive.Root>
+  );
 }
 
 /** A modal window for a focused task or confirmation. */
