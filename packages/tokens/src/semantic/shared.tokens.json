@@ -140,9 +140,10 @@
     "$type": "dimension",
     "ring-width": {
       "$value": {
-        "value": 3,
+        "value": 2,
         "unit": "px"
-      }
+      },
+      "$description": "Solid focus ring in color.action.accent (3:1 on every surface); components add the soft color.focus.ring halo outside it."
     },
     "ring-offset": {
       "$value": {

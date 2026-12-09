@@ -226,19 +226,21 @@ function LineChart() {
             style={{ stroke: SERIES[s] }}
           />
         ))}
-        {earn.map(([x, y], i) => (
-          <circle
-            key={i}
-            className="chart-dot"
-            cx={x}
-            cy={y}
-            r={4}
-            strokeWidth={2}
-            style={{ fill: SERIES[0], stroke: SURFACE }}
-          >
-            <title>{`${String(12 - i)} hafta önce · Kazanılan: ${fmt.format(weekly[i] ?? 0)}, Harcanan: ${fmt.format(spent[i] ?? 0)}`}</title>
-          </circle>
-        ))}
+        {[weekly, spent].map((data, s) =>
+          pts(data).map(([x, y], i) => (
+            <circle
+              key={`${String(s)}-${String(i)}`}
+              className="chart-dot"
+              cx={x}
+              cy={y}
+              r={4}
+              strokeWidth={2}
+              style={{ fill: SERIES[s], stroke: SURFACE }}
+            >
+              <title>{`${String(12 - i)} hafta önce · ${s === 0 ? 'Kazanılan' : 'Harcanan'}: ${fmt.format(data[i] ?? 0)}`}</title>
+            </circle>
+          )),
+        )}
         <text
           x={last[0] + 10}
           y={last[1] + 4}

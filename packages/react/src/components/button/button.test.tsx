@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { buttonContract } from '@konfiqo/foundations';
 import { Plus } from '@konfiqo/icons-react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../../test/axe.js';
+import { srcDir } from '../../../test/css-lint.js';
 import { Button } from '../../index.js';
 
 describe('Button', () => {
@@ -17,6 +20,16 @@ describe('Button', () => {
   it.each(buttonContract.props.variant.values)('variant %s', (variant) => {
     render(<Button variant={variant}>B</Button>);
     expect(screen.getByRole('button').dataset['variant']).toBe(variant);
+  });
+
+  it('has an accent variant for a highlighted creation action', () => {
+    expect(buttonContract.props.variant.values).toContain('accent');
+    render(<Button variant="accent">Yeni seviye</Button>);
+    expect(screen.getByRole('button', { name: 'Yeni seviye' }).dataset['variant']).toBe('accent');
+    const css = readFileSync(join(srcDir, 'components/button/button.module.css'), 'utf8');
+    expect(css).toMatch(
+      /\[data-variant='accent'\] \{\s*--_bg: var\(--ds-color-action-accent\);\s*--_fg: var\(--ds-color-action-on-accent\);\s*--_shadow: var\(--ds-shadow-action-accent\);/,
+    );
   });
 
   it.each(buttonContract.props.size.values)('size %s', (size) => {

@@ -60,9 +60,10 @@ export const Board: Story = {
         <Button variant="secondary">Dışa aktar</Button>
         <Button variant="ghost">Vazgeç</Button>
         <Button variant="danger">Sil</Button>
-        <Button variant="outline" startIcon={Plus}>
+        <Button variant="accent" startIcon={Plus}>
           Yeni seviye
         </Button>
+        <Button variant="outline">Ayrıntılar</Button>
       </div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <Button size="sm">Küçük</Button>

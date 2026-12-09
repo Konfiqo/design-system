@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkContrast } from './contrast.js';
+import { checkContrast, pairContrast } from './contrast.js';
 import { toOklch, toSrgb } from './color/convert.js';
 import { DEFAULT_PRESET, PRESET_IDS, presetTokens } from './data.js';
 import { SANS_FONTS } from './document/fonts.js';
@@ -158,5 +158,41 @@ describe('identity E contrast', () => {
         .map((r) => `${r.mode} ${r.text} on ${r.surface}: ${String(r.ratio)}`);
       expect(failing, id).toEqual([]);
     }
+  });
+
+  /*
+   * Components draw focus as a solid ring in `color.action.accent` (2px at a 2px offset) with
+   * the soft `color.focus.ring` halo outside it. The solid ring is a non-text indicator: it needs
+   * 3:1 against every surface it sits on (WCAG 1.4.11).
+   */
+  const RING_SURFACES = [
+    'color.surface.canvas',
+    'color.surface.card',
+    'color.surface.subtle',
+    'color.surface.glass',
+    'color.surface.glass-strong',
+  ];
+
+  it('the solid focus ring has 3:1 on canvas, card and glass in every preset and mode', () => {
+    const failing: string[] = [];
+    for (const id of PRESET_IDS) {
+      const theme = presetTokens(id);
+      for (const mode of MODES) {
+        const tokens = { ...theme.shared, ...theme[mode] };
+        for (const surface of RING_SURFACES) {
+          const ratio = pairContrast(tokens, mode, 'color.action.accent', surface);
+          if (ratio === undefined || ratio < 3)
+            failing.push(`${id} ${mode} ${surface}: ${String(ratio)}`);
+        }
+      }
+    }
+    expect(failing).toEqual([]);
+  });
+
+  it('the focus ring width is 2px at a 2px offset', () => {
+    const theme = resolveTheme(doc());
+    const css = toCssVariables(theme, 'light');
+    expect(css['--ds-focus-ring-width']).toBe('2px');
+    expect(css['--ds-focus-ring-offset']).toBe('2px');
   });
 });

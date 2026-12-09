@@ -16,10 +16,13 @@
 
   /* No see-through layer when the user asks for less transparency or a forced palette. */
   @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--ds-color-surface-popover);
+    background-color: var(--ds-color-surface-card);
     backdrop-filter: none;
   }
   @media (forced-colors: active) {
+    border-color: ButtonBorder;
+    background-color: Canvas;
+    color: CanvasText;
     backdrop-filter: none;
   }
 }

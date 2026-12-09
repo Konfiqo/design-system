@@ -2,7 +2,7 @@
   --_bg: transparent;
   --_fg: var(--ds-color-text-default);
   --_border: transparent;
-  --_shadow: none;
+  --_shadow: 0 0 transparent;
   --_hover: color-mix(in oklab, var(--_bg) 88%, var(--_fg));
 
   position: relative;
@@ -50,6 +50,12 @@
     --_bg: var(--ds-color-action-primary);
     --_fg: var(--ds-color-action-on-primary);
     --_shadow: var(--ds-shadow-action-primary);
+  }
+  /* Accent: the brand colour with its tinted shadow, for a highlighted creation action. */
+  &[data-variant='accent'] {
+    --_bg: var(--ds-color-action-accent);
+    --_fg: var(--ds-color-action-on-accent);
+    --_shadow: var(--ds-shadow-action-accent);
   }
   /* Secondary is the raised card-coloured pill. */
   &[data-variant='secondary'] {
@@ -99,8 +105,12 @@
   }
 
   &:focus-visible {
-    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-action-accent);
     outline-offset: var(--ds-focus-ring-offset);
+    box-shadow:
+      var(--_shadow),
+      0 0 0 calc(var(--ds-focus-ring-offset) + var(--ds-focus-ring-width) + 3px)
+        var(--ds-color-focus-ring);
   }
 
   &:disabled,

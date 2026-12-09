@@ -28,8 +28,10 @@
     text-decoration: underline;
   }
   &:focus-visible {
-    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-action-accent);
     outline-offset: var(--ds-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--ds-focus-ring-offset) + var(--ds-focus-ring-width) + 3px)
+      var(--ds-color-focus-ring);
     border-radius: var(--ds-radius-sm);
   }
 }

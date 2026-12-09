@@ -55,6 +55,9 @@
   }
   @media (forced-colors: active) {
     .root > & {
+      border-color: ButtonBorder;
+      background-color: Canvas;
+      color: CanvasText;
       backdrop-filter: none;
     }
   }
@@ -174,7 +177,7 @@
     color: var(--ds-color-text-default);
   }
   &:focus-visible {
-    outline: var(--ds-focus-ring-width) solid var(--ds-sidebar-ring);
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-action-accent);
     outline-offset: calc(-1 * var(--ds-focus-ring-width));
   }
 

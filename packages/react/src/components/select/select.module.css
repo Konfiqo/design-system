@@ -36,8 +36,10 @@
     color: var(--ds-color-text-muted);
   }
   &:focus-visible {
-    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-action-accent);
     outline-offset: var(--ds-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--ds-focus-ring-offset) + var(--ds-focus-ring-width) + 3px)
+      var(--ds-color-focus-ring);
   }
   &[aria-invalid='true'] {
     border-color: var(--ds-color-status-error-base);
@@ -77,10 +79,13 @@
 
   /* No see-through layer when the user asks for less transparency or a forced palette. */
   @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--ds-color-surface-popover);
+    background-color: var(--ds-color-surface-card);
     backdrop-filter: none;
   }
   @media (forced-colors: active) {
+    border-color: ButtonBorder;
+    background-color: Canvas;
+    color: CanvasText;
     backdrop-filter: none;
   }
 }

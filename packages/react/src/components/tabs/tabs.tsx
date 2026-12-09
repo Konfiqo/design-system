@@ -16,11 +16,11 @@ export function Tabs(props: TabsProps) {
 }
 
 export interface TabsListProps extends ComponentPropsWithRef<typeof TabsPrimitive.List> {
-  /** Default `line`. */
+  /** Default `pill` (segmented track); `line` underlines the active tab. */
   variant?: TabsListVariant;
 }
 
-export function TabsList({ variant = 'line', className, ...rest }: TabsListProps) {
+export function TabsList({ variant = 'pill', className, ...rest }: TabsListProps) {
   return (
     <TabsPrimitive.List {...rest} className={cx(styles.list, className)} data-variant={variant} />
   );

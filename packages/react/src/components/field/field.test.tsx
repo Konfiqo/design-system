@@ -31,6 +31,19 @@ describe('Field', () => {
     expect(screen.getByRole('alert').textContent).toBe('Geçersiz adres');
   });
 
+  it('renders the help text under the control, then the error', () => {
+    render(
+      <Field label="E-posta" description="İş adresiniz" error="Geçersiz adres">
+        <Input />
+      </Field>,
+    );
+    const input = screen.getByRole('textbox', { name: 'E-posta' });
+    const help = screen.getByText('İş adresiniz');
+    const error = screen.getByText('Geçersiz adres');
+    expect(input.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(help.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('keeps an id the control already has', () => {
     render(
       <Field label="Ad">

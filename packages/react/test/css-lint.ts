@@ -60,3 +60,23 @@ export function lintCss(css: string, tokens: Set<string>, declared: Set<string>)
 export function declaredVariables(css: string): string[] {
   return [...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1] ?? '');
 }
+
+/** The bodies of every `@media <query> { … }` block whose query contains `feature`. */
+export function mediaBlocks(css: string, feature: string): string[] {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const blocks: string[] = [];
+  let at = body.indexOf('@media');
+  while (at !== -1) {
+    const open = body.indexOf('{', at);
+    if (open === -1) break;
+    let depth = 1;
+    let i = open + 1;
+    for (; i < body.length && depth > 0; i++) {
+      if (body[i] === '{') depth++;
+      else if (body[i] === '}') depth--;
+    }
+    if (body.slice(at, open).includes(feature)) blocks.push(body.slice(open + 1, i - 1));
+    at = body.indexOf('@media', i);
+  }
+  return blocks;
+}

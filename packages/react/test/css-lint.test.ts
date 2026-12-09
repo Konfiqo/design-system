@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cssModules, declaredVariables, lintCss, rel, tokenVariables } from './css-lint.js';
+import {
+  cssModules,
+  declaredVariables,
+  lintCss,
+  mediaBlocks,
+  rel,
+  tokenVariables,
+} from './css-lint.js';
 
 const tokens = tokenVariables();
 
@@ -43,9 +50,51 @@ describe('CSS lint', () => {
     ]);
     for (const f of glass) {
       const css = readFileSync(f, 'utf8');
-      expect(css, rel(f)).toContain('prefers-reduced-transparency: reduce');
-      expect(css, rel(f)).toContain('forced-colors: active');
+      // Reduced transparency: an opaque surface token, never a glass one, and no blur.
+      const reduced = mediaBlocks(css, 'prefers-reduced-transparency: reduce');
+      expect(
+        reduced.some(
+          (b) =>
+            /background-color: var\(--ds-color-surface-(card|popover|canvas)\)/.test(b) &&
+            b.includes('backdrop-filter: none'),
+        ),
+        `${rel(f)}: reduced transparency sets an opaque surface`,
+      ).toBe(true);
+      for (const b of reduced) expect(b, rel(f)).not.toMatch(/surface-glass|sidebar-background/);
+      // Forced colors: system colours, fully opaque, no blur.
+      const forced = mediaBlocks(css, 'forced-colors: active');
+      expect(
+        forced.some(
+          (b) =>
+            b.includes('background-color: Canvas') &&
+            b.includes('color: CanvasText') &&
+            b.includes('border-color: ButtonBorder') &&
+            b.includes('backdrop-filter: none'),
+        ),
+        `${rel(f)}: forced colors sets Canvas, CanvasText and ButtonBorder`,
+      ).toBe(true);
     }
+  });
+
+  it('finds media blocks with nested rules', () => {
+    const css = `.a { @media (forced-colors: active) { .b & { color: CanvasText; } } } @media (x) { .c {} }`;
+    expect(mediaBlocks(css, 'forced-colors')).toEqual([' .b & { color: CanvasText; } ']);
+  });
+
+  it('focus is a solid accent ring with the soft halo outside it', () => {
+    const offenders: string[] = [];
+    for (const f of cssModules()) {
+      const css = readFileSync(f, 'utf8');
+      for (const m of css.matchAll(/outline:\s*([^;]+);/g)) {
+        const value = m[1] ?? '';
+        if (/^(none|0)$/.test(value) || /Highlight|Canvas/.test(value)) continue;
+        if (value !== 'var(--ds-focus-ring-width) solid var(--ds-color-action-accent)')
+          offenders.push(`${rel(f)}: outline: ${value}`);
+      }
+      if (/solid var\(--ds-color-focus-ring\)|solid var\(--ds-sidebar-ring\)/.test(css))
+        offenders.push(`${rel(f)}: the translucent ring is drawn as the outline`);
+    }
+    expect(offenders).toEqual([]);
   });
 
   it('every component module uses only design-system tokens', () => {
