@@ -21,7 +21,7 @@ the Platform UI 1.5 spec (private vault: `ui/specs/2026-12-08-platform-ui-1-5-de
 - Light and dark for every theme; legacy public CSS variables keep working through a generated
   compatibility layer.
 - Accessible components on web and native with shared design contracts, not shared code.
-- Deterministic, independently buildable and versioned packages, published publicly on npmjs.
+- Deterministic, independently buildable packages; the five public ones share one version and are published publicly on npmjs.
 - A closed, documented component and token vocabulary that a generator can target later.
 
 **Non-goals**
@@ -77,13 +77,13 @@ design-system/
 | Tool       | Version                     | Notes                                                                                                                    |
 | ---------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Node.js    | 24 (`.nvmrc`, `engines`)    | Tooling scripts run as `.ts` through Node's built-in type stripping.                                                     |
-| pnpm       | 12.6 (`packageManager`)     | Workspaces; internal deps use `workspace:^`.                                                                             |
+| pnpm       | 12.6 (`packageManager`)     | Workspaces; public runtime deps `workspace:*`, others `workspace:^`.                                                     |
 | Turborepo  | 2.11                        | Task graph and local cache (`turbo.json`).                                                                               |
 | TypeScript | **6.0.x** (pinned `~6.0.3`) | TypeScript 7 exists, but `typescript-eslint` supports `<6.1`.                                                            |
 | ESLint     | **9.39.x**                  | ESLint 10 exists, but `eslint-plugin-react` does not support it yet. pnpm prints a deprecation notice for 9.x; expected. |
 | Prettier   | 3.10                        | Repository-wide formatting, checked in CI.                                                                               |
 | Vitest     | 5.1                         | Unit tests for every package.                                                                                            |
-| Changesets | 3.1                         | Independent versioning.                                                                                                  |
+| Changesets | 3.1                         | One fixed version for the five public packages.                                                                          |
 
 Re-evaluate the two pins (TypeScript, ESLint) when their blockers ship support; the upgrade is
 a config-only change in `packages/eslint-config` and the root/package manifests.
@@ -292,8 +292,9 @@ runtime dependencies (preset data is embedded at build time) and ships ESM and C
 
 - Changesets, one fixed version for the five public packages (`tokens`, `theme`, `foundations`,
   `icons-react`, `react`; first release 1.0.0), `access: public`, license MIT.
-- Publishable: `tokens`, `token-engine`, `foundations`, `assets`, `react`, `react-native`,
-  `icons-react`, `icons-react-native` (and `theme` from M2). Private: configs, tooling, apps.
+- Publishable: `tokens`, `theme`, `foundations`, `icons-react`, `react`. Private: `token-engine`,
+  `assets`, `react-native`, `icons-react-native` (until a consumer needs them), configs, tooling,
+  apps.
 - Registry: public npmjs under `@konfiqo`, via OIDC trusted publishing (same flow as
   `Konfiqo/client-sdk`); no token is stored in the repository.
 - **There is no publish workflow yet.** It is added in M8, and publishing happens only on an
