@@ -22,6 +22,8 @@ export function Page({ layout = 'flow', width = 'default', className, ...rest }:
 export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
   /** The page's h1. */
   title: ReactNode;
+  /** Short section name shown above the title (for example the module the page belongs to). */
+  eyebrow?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   /** Breadcrumbs above the title. */
@@ -30,6 +32,7 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'div'>, 'tit
 
 export function PageHeader({
   title,
+  eyebrow,
   description,
   actions,
   breadcrumbs,
@@ -41,6 +44,7 @@ export function PageHeader({
       {breadcrumbs}
       <div className={styles.headerRow}>
         <div className={styles.headerText}>
+          {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
           <h1 className={styles.title}>{title}</h1>
           {description ? <p className={styles.description}>{description}</p> : null}
         </div>

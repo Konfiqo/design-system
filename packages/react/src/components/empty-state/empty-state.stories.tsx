@@ -10,7 +10,11 @@ const meta = {
     icon: Inbox,
     title: 'Henüz sipariş yok',
     description: 'İlk siparişiniz geldiğinde burada görünür.',
-    action: <Button>Yeni sipariş</Button>,
+    action: (
+      <Button variant="secondary" size="sm">
+        Yeni sipariş
+      </Button>
+    ),
   },
 } satisfies Meta<typeof EmptyState>;
 export default meta;

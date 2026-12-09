@@ -4,13 +4,14 @@
   max-block-size: var(--radix-popover-content-available-height);
   overflow: auto;
   padding: var(--ds-space-4);
-  border: var(--ds-border-width-thin) solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-md);
-  background-color: var(--ds-color-surface-popover);
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-glass);
+  border-radius: var(--ds-radius-popover);
+  background-color: var(--ds-color-surface-glass-strong);
   color: var(--ds-color-text-on-popover);
+  backdrop-filter: blur(var(--ds-glass-blur-strong));
+  box-shadow: var(--ds-shadow-raised);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-sm);
-  box-shadow: var(--ds-shadow-elevated);
 
   &[data-width='sm'] {
     inline-size: 14rem;
@@ -26,7 +27,16 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
+  }
+
+  /* No see-through layer when the user asks for less transparency or a forced palette. */
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--ds-color-surface-popover);
+    backdrop-filter: none;
+  }
+  @media (forced-colors: active) {
+    backdrop-filter: none;
   }
 }

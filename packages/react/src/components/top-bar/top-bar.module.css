@@ -7,10 +7,24 @@
   align-items: center;
   gap: var(--ds-space-3);
   block-size: var(--ds-shell-topbar-height, var(--ds-size-shell-topbar));
-  padding-inline: var(--ds-space-3);
-  border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-default);
-  background-color: var(--ds-color-surface-canvas);
+  padding-inline: var(--ds-space-6);
+  /* Shell glass: the page scrolls under it, the ambient fields show through. */
+  border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-glass);
+  background-color: var(--ds-color-surface-glass);
+  backdrop-filter: blur(var(--ds-glass-blur));
   color: var(--ds-color-text-default);
+  font-family: var(--ds-font-family-sans);
+
+  @media (max-width: 767.98px) {
+    padding-inline: var(--ds-space-4);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--ds-color-surface-canvas);
+    backdrop-filter: none;
+  }
+  @media (forced-colors: active) {
+    backdrop-filter: none;
+  }
 }
 
 .start {

@@ -30,6 +30,27 @@ describe('Sheet', () => {
     expect(screen.getByRole('dialog').dataset['size']).toBe(size);
   });
 
+  it('has a round close button named "Kapat" in the header, after the title, and a footer', async () => {
+    render(
+      <Sheet title="Gümüş" footer={<Button>Kaydet</Button>} defaultOpen>
+        detay
+      </Sheet>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Gümüş' });
+    const close = within(dialog).getByRole('button', { name: 'Kapat' });
+    expect(close.dataset['iconOnly']).toBe('');
+    expect(close.dataset['size']).toBe('md');
+    const title = within(dialog).getByRole('heading', { name: 'Gümüş' });
+    expect(title.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The footer follows the scrolling body, so its actions stay visible.
+    const save = within(dialog).getByRole('button', { name: 'Kaydet' });
+    expect(screen.getByText('detay').compareDocumentPosition(save)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    await userEvent.click(close);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('dismissible={false} ignores Escape', async () => {
     render(<Sheet title="T" dismissible={false} defaultOpen />);
     await userEvent.keyboard('{Escape}');

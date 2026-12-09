@@ -9,7 +9,7 @@
 .error {
   margin: 0;
   font-family: var(--ds-font-family-sans);
-  font-size: var(--ds-font-size-sm);
+  font-size: calc(var(--ds-font-size-sm) - 1px);
   line-height: var(--ds-font-line-height-normal);
 }
 
@@ -18,4 +18,5 @@
 }
 .error {
   color: var(--ds-color-status-error-text);
+  font-weight: var(--ds-font-weight-semibold);
 }

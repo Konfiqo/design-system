@@ -1,25 +1,37 @@
+/* The type scale: 2xl = display (page title), xl = title, md = section. */
 .root {
   margin: 0;
   color: var(--ds-color-text-default);
   font-family: var(--ds-font-family-sans);
-  font-weight: var(--ds-font-weight-semibold);
+  font-weight: var(--ds-font-weight-extrabold);
   line-height: var(--ds-font-line-height-tight);
   overflow-wrap: anywhere;
 
   &[data-size='sm'] {
     font-size: var(--ds-font-size-base);
+    font-weight: var(--ds-font-weight-bold);
   }
   &[data-size='md'] {
-    font-size: var(--ds-font-size-lg);
+    font-size: var(--ds-type-section-size);
+    font-weight: var(--ds-type-section-weight);
+    line-height: var(--ds-type-section-line-height);
+    letter-spacing: calc(var(--ds-type-section-letter-spacing) * 1em);
   }
   &[data-size='lg'] {
     font-size: var(--ds-font-size-xl);
+    letter-spacing: calc(var(--ds-type-title-letter-spacing) * 1em);
   }
   &[data-size='xl'] {
-    font-size: var(--ds-font-size-2xl);
+    font-size: var(--ds-type-title-size);
+    font-weight: var(--ds-type-title-weight);
+    line-height: var(--ds-type-title-line-height);
+    letter-spacing: calc(var(--ds-type-title-letter-spacing) * 1em);
   }
   &[data-size='2xl'] {
-    font-size: var(--ds-font-size-3xl);
+    font-size: var(--ds-type-display-size);
+    font-weight: var(--ds-type-display-weight);
+    line-height: var(--ds-type-display-line-height);
+    letter-spacing: calc(var(--ds-type-display-letter-spacing) * 1em);
   }
 
   &[data-truncate] {

@@ -150,7 +150,7 @@ describe('resolveTheme', () => {
 
   it('compact density shrinks control heights', () => {
     const theme = resolveTheme(doc({ density: 'compact' }));
-    expect(css(theme, 'shared', 'size.control.md')).toBe('1.9688rem');
+    expect(css(theme, 'shared', 'size.control.md')).toBe('2.1875rem');
     expect(css(theme, 'shared', 'space.4')).toBe('1rem');
   });
 

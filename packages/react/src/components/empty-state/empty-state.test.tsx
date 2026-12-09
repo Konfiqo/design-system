@@ -21,6 +21,17 @@ describe('EmptyState', () => {
     expect(container.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
   });
 
+  it('sets the icon on a tile, sized by the empty state size', () => {
+    const { container, rerender } = render(<EmptyState icon={Inbox} title="x" />);
+    const svg = container.querySelector('svg');
+    const tile = svg?.parentElement;
+    expect(tile?.tagName).toBe('SPAN');
+    expect(tile?.className).toContain('ds-empty-state-icon');
+    expect(svg?.style.width).toBe('var(--ds-icon-size-lg)');
+    rerender(<EmptyState icon={Inbox} title="x" size="sm" />);
+    expect(container.querySelector('svg')?.style.width).toBe('var(--ds-icon-size-md)');
+  });
+
   it.each(emptyStateContract.props.size.values)('size %s', (size) => {
     const { container } = render(<EmptyState title="x" size={size} />);
     expect((container.firstElementChild as HTMLElement).dataset['size']).toBe(size);

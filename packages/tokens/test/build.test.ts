@@ -24,7 +24,7 @@ describe('@konfiqo/tokens artifacts', () => {
     expect(t.light['--ds-color-overlay-scrim']).toBe('rgba(15, 23, 38, 0.18)');
     expect(t.dark['--ds-color-overlay-scrim']).toBe('rgba(5, 8, 14, 0.55)');
     expect(t.shared['--ds-size-shell-sidebar']).toBe('16rem');
-    expect(t.shared['--ds-size-shell-sidebar-collapsed']).toBe('3rem');
+    expect(t.shared['--ds-size-shell-sidebar-collapsed']).toBe('5.25rem');
     expect(t.shared['--ds-size-shell-topbar']).toBe('3.5rem');
   });
 

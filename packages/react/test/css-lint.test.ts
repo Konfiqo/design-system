@@ -26,6 +26,28 @@ describe('CSS lint', () => {
     expect(tokens.has('--ds-size-control-md')).toBe(true);
   });
 
+  it('every glass surface falls back to opaque for reduced transparency and forced colors', () => {
+    const glass = cssModules().filter((f) =>
+      /backdrop-filter: blur|--ds-color-surface-glass|--ds-sidebar-background/.test(
+        readFileSync(f, 'utf8'),
+      ),
+    );
+    expect(glass.map(rel).sort()).toEqual([
+      'components/dialog/modal.module.css',
+      'components/dropdown-menu/dropdown-menu.module.css',
+      'components/popover/popover.module.css',
+      'components/select/select.module.css',
+      'components/sidebar/sidebar.module.css',
+      'components/tooltip/tooltip.module.css',
+      'components/top-bar/top-bar.module.css',
+    ]);
+    for (const f of glass) {
+      const css = readFileSync(f, 'utf8');
+      expect(css, rel(f)).toContain('prefers-reduced-transparency: reduce');
+      expect(css, rel(f)).toContain('forced-colors: active');
+    }
+  });
+
   it('every component module uses only design-system tokens', () => {
     const files = cssModules();
     expect(files.length).toBeGreaterThan(0);

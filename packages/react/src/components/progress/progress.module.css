@@ -7,7 +7,7 @@
   background-color: var(--ds-color-surface-muted);
 
   &[data-tone='brand'] {
-    --_bar: var(--ds-color-action-primary);
+    --_bar: var(--ds-color-action-accent);
   }
   &[data-tone='success'] {
     --_bar: var(--ds-color-status-success-base);
@@ -23,6 +23,7 @@
 .bar {
   block-size: 100%;
   inline-size: 100%;
+  border-radius: inherit;
   background-color: var(--_bar);
   transform-origin: left;
   transition: transform var(--ds-motion-duration-base) var(--ds-motion-easing-standard);

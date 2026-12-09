@@ -48,6 +48,7 @@ export const Flow: Story = {
     children: (
       <Page>
         <PageHeader
+          eyebrow="Satış"
           title="Panel"
           description="Bugünün özeti"
           actions={<Button>Yeni sipariş</Button>}

@@ -3,32 +3,42 @@
   align-items: center;
   gap: var(--ds-space-2);
   block-size: var(--_height);
-  padding-inline: var(--ds-space-3);
+  padding-inline: calc(var(--ds-space-3) + var(--ds-space-0-5));
   border: var(--ds-border-width-thin) solid var(--ds-color-border-input);
-  border-radius: var(--ds-radius-md);
-  background-color: transparent;
+  border-radius: var(--ds-radius-control);
+  background-color: var(--_field-bg, var(--ds-color-surface-subtle));
   color: var(--ds-color-text-default);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-sm);
   min-inline-size: 0;
-  transition: border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+  transition:
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 
   &[data-size='sm'] {
-    --_height: var(--ds-size-control-sm);
+    --_height: calc(var(--ds-size-control-sm) + var(--ds-space-1));
   }
   &[data-size='md'] {
-    --_height: var(--ds-size-control-md);
+    --_height: calc(var(--ds-size-control-md) + var(--ds-space-1));
   }
   &[data-size='lg'] {
-    --_height: var(--ds-size-control-lg);
+    --_height: calc(var(--ds-size-control-lg) + var(--ds-space-1));
   }
 
+  &:hover:not([data-disabled], [data-invalid]) {
+    border-color: var(--ds-color-border-strong);
+  }
   &:focus-within {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 1px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
   }
   &[data-invalid] {
     border-color: var(--ds-color-status-error-base);
+    background-color: color-mix(
+      in oklab,
+      var(--ds-color-status-error-bg) 40%,
+      var(--ds-color-surface-card)
+    );
   }
   &[data-disabled] {
     opacity: var(--ds-opacity-disabled);
@@ -46,6 +56,12 @@
   background: transparent;
   color: inherit;
   font: inherit;
+
+  &[type='number'],
+  &[inputmode='numeric'],
+  &[inputmode='decimal'] {
+    font-variant-numeric: tabular-nums;
+  }
 
   &::placeholder {
     color: var(--ds-color-text-muted);

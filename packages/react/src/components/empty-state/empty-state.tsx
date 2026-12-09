@@ -27,7 +27,11 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div {...rest} className={cx(styles.root, className)} data-size={size}>
-      {icon ? <Icon icon={icon} className={styles.icon} /> : null}
+      {icon ? (
+        <span className={styles.icon}>
+          <Icon icon={icon} size={size === 'sm' ? 'md' : 'lg'} />
+        </span>
+      ) : null}
       <p className={styles.title}>{title}</p>
       {description ? <p className={styles.description}>{description}</p> : null}
       {action ? <div className={styles.action}>{action}</div> : null}

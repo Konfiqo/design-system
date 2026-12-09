@@ -1,6 +1,7 @@
-/* Square: the button's height in both directions, no inline padding. */
+/* Round: the button's height in both directions, no inline padding. */
 .root {
   padding-inline: 0;
   inline-size: var(--_height);
   flex-shrink: 0;
+  border-radius: var(--ds-radius-full);
 }

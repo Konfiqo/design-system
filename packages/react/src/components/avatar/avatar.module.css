@@ -8,10 +8,10 @@
   inline-size: var(--_size);
   block-size: var(--_size);
   border-radius: var(--ds-radius-full);
-  background-color: var(--ds-color-surface-muted);
+  background-image: linear-gradient(140deg, var(--ds-color-ambient-1), var(--ds-color-ambient-2));
   color: var(--ds-color-text-default);
   font-family: var(--ds-font-family-sans);
-  font-weight: var(--ds-font-weight-medium);
+  font-weight: var(--ds-font-weight-bold);
   user-select: none;
 
   &[data-size='sm'] {

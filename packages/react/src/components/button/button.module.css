@@ -2,9 +2,11 @@
   --_bg: transparent;
   --_fg: var(--ds-color-text-default);
   --_border: transparent;
+  --_shadow: none;
   --_hover: color-mix(in oklab, var(--_bg) 88%, var(--_fg));
 
   position: relative;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12,12 +14,13 @@
   block-size: var(--_height);
   padding-inline: var(--_pad);
   border: var(--ds-border-width-thin) solid var(--_border);
-  border-radius: var(--ds-radius-md);
+  border-radius: var(--ds-radius-pill);
   background-color: var(--_bg);
+  box-shadow: var(--_shadow);
   color: var(--_fg);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-sm);
-  font-weight: var(--ds-font-weight-medium);
+  font-weight: var(--ds-font-weight-bold);
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -25,46 +28,62 @@
   user-select: none;
   transition:
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
-    border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 
   &[data-size='sm'] {
     --_height: var(--ds-size-control-sm);
-    --_pad: var(--ds-space-3);
+    --_pad: calc(var(--ds-space-3) + var(--ds-space-0-5));
+    font-size: calc(var(--ds-font-size-sm) - 1px);
   }
   &[data-size='md'] {
     --_height: var(--ds-size-control-md);
-    --_pad: var(--ds-space-4);
+    --_pad: calc(var(--ds-space-4) + var(--ds-space-0-5));
   }
   &[data-size='lg'] {
     --_height: var(--ds-size-control-lg);
-    --_pad: var(--ds-space-6);
+    --_pad: var(--ds-space-5);
   }
 
+  /* Primary is the ink (light) or near-white (dark) action with a tinted shadow. */
   &[data-variant='primary'] {
     --_bg: var(--ds-color-action-primary);
     --_fg: var(--ds-color-action-on-primary);
+    --_shadow: var(--ds-shadow-action-primary);
   }
+  /* Secondary is the raised card-coloured pill. */
   &[data-variant='secondary'] {
-    --_bg: var(--ds-color-action-secondary);
-    --_fg: var(--ds-color-action-on-secondary);
+    --_bg: var(--ds-color-surface-card);
+    --_fg: var(--ds-color-text-on-card);
+    --_shadow: var(--ds-shadow-control);
+    --_hover: color-mix(in oklab, var(--ds-color-surface-card) 94%, var(--ds-color-text-on-card));
   }
+  /* Danger is tinted; a confirmation dialog's footer makes it solid (modal.module.css). */
   &[data-variant='danger'] {
-    --_bg: var(--ds-color-action-destructive);
-    --_fg: var(--ds-color-action-on-destructive);
+    --_bg: var(--ds-color-status-error-bg);
+    --_fg: var(--ds-color-status-error-text);
+    --_hover: color-mix(
+      in oklab,
+      var(--ds-color-status-error-bg) 86%,
+      var(--ds-color-status-error-base)
+    );
   }
   &[data-variant='outline'] {
     --_border: var(--ds-color-border-input);
-    --_hover: var(--ds-color-surface-accent);
+    --_hover: color-mix(in oklab, var(--ds-color-text-default) 5%, transparent);
   }
   &[data-variant='ghost'] {
-    --_hover: var(--ds-color-surface-accent);
+    --_fg: var(--ds-color-text-secondary);
+    --_hover: color-mix(in oklab, var(--ds-color-text-default) 6%, transparent);
   }
   &[data-variant='link'] {
     --_hover: transparent;
     block-size: auto;
     padding-inline: 0;
+    border-radius: var(--ds-radius-xs);
+    font-weight: var(--ds-font-weight-semibold);
     text-decoration-line: underline;
-    text-decoration-color: var(--ds-color-action-primary);
+    text-decoration-color: var(--ds-color-action-accent);
     text-underline-offset: 0.2em;
   }
 
@@ -76,26 +95,32 @@
       :disabled,
       [aria-disabled='true']
     ) {
-    color: var(--ds-color-text-on-accent);
+    color: var(--ds-color-text-default);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
   }
 
   &:disabled,
   &[aria-disabled='true'] {
     opacity: var(--ds-opacity-disabled);
+    box-shadow: none;
     cursor: not-allowed;
   }
   &[data-loading] {
     opacity: 1;
+    box-shadow: var(--_shadow);
     cursor: progress;
   }
 
   &[data-full-width] {
     inline-size: 100%;
+  }
+
+  @media (forced-colors: active) {
+    border-color: ButtonText;
   }
 }
 

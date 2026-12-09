@@ -2,7 +2,7 @@
 .root {
   color: var(--ds-color-text-default);
   text-decoration-line: underline;
-  text-decoration-color: var(--ds-color-action-primary);
+  text-decoration-color: var(--ds-color-action-accent);
   text-decoration-thickness: 0.1em;
   text-underline-offset: 0.2em;
   border-radius: var(--ds-radius-xs);
@@ -14,7 +14,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
   }
 }

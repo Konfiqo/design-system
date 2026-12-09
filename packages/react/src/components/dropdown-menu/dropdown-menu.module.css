@@ -3,22 +3,32 @@
   min-inline-size: 12rem;
   max-block-size: var(--radix-dropdown-menu-content-available-height);
   overflow: auto;
-  padding: var(--ds-space-1);
-  border: var(--ds-border-width-thin) solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-md);
-  background-color: var(--ds-color-surface-popover);
+  padding: var(--ds-space-1-5);
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-glass);
+  border-radius: var(--ds-radius-popover);
+  background-color: var(--ds-color-surface-glass-strong);
   color: var(--ds-color-text-on-popover);
+  backdrop-filter: blur(var(--ds-glass-blur-strong));
+  box-shadow: var(--ds-shadow-raised);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-sm);
-  box-shadow: var(--ds-shadow-elevated);
+
+  /* No see-through layer when the user asks for less transparency or a forced palette. */
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--ds-color-surface-popover);
+    backdrop-filter: none;
+  }
+  @media (forced-colors: active) {
+    backdrop-filter: none;
+  }
 }
 
 .item {
   display: flex;
   align-items: center;
   gap: var(--ds-space-2);
-  padding: var(--ds-space-1-5) var(--ds-space-2);
-  border-radius: var(--ds-radius-sm);
+  padding: calc(var(--ds-space-2) + var(--ds-space-0-5)) var(--ds-space-3);
+  border-radius: var(--ds-radius-item);
   outline: none;
   cursor: pointer;
   user-select: none;
@@ -31,8 +41,13 @@
     color: var(--ds-color-status-error-text);
   }
   &[data-tone='danger'][data-highlighted] {
-    background-color: var(--ds-color-action-destructive);
-    color: var(--ds-color-action-on-destructive);
+    background-color: var(--ds-color-status-error-bg);
+    color: var(--ds-color-status-error-text);
+  }
+  @media (forced-colors: active) {
+    &[data-highlighted] {
+      outline: var(--ds-border-width-thick) solid Highlight;
+    }
   }
   &[data-disabled] {
     opacity: var(--ds-opacity-disabled);
@@ -58,14 +73,16 @@
 }
 
 .label {
-  padding: var(--ds-space-1-5) var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1);
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
-  font-weight: var(--ds-font-weight-medium);
+  font-size: var(--ds-type-label-size);
+  font-weight: var(--ds-type-label-weight);
+  letter-spacing: calc(var(--ds-type-label-letter-spacing) * 1em);
+  text-transform: uppercase;
 }
 
 .separator {
   block-size: var(--ds-border-width-thin);
-  margin: var(--ds-space-1) calc(-1 * var(--ds-space-1));
+  margin: var(--ds-space-1) var(--ds-space-2);
   background-color: var(--ds-color-border-default);
 }

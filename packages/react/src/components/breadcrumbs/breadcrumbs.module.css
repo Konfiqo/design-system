@@ -8,7 +8,8 @@
   list-style: none;
   color: var(--ds-color-text-muted);
   font-family: var(--ds-font-family-sans);
-  font-size: var(--ds-font-size-sm);
+  font-size: calc(var(--ds-font-size-sm) - 1px);
+  font-weight: var(--ds-font-weight-semibold);
 }
 
 .item {
@@ -27,8 +28,8 @@
     text-decoration: underline;
   }
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
     border-radius: var(--ds-radius-sm);
   }
 }
@@ -36,7 +37,7 @@
 .current {
   overflow: hidden;
   color: var(--ds-color-text-default);
-  font-weight: var(--ds-font-weight-medium);
+  font-weight: var(--ds-font-weight-bold);
   white-space: nowrap;
   text-overflow: ellipsis;
 }

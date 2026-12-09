@@ -92,10 +92,11 @@ export const pageContract = defineContract({
       description: 'Maximum content width.',
     },
     title: { type: 'node', required: true, description: 'PageHeader: the h1.' },
+    eyebrow: { type: 'node', description: 'PageHeader: short section name above the title.' },
     description: { type: 'node', description: 'PageHeader: text under the title.' },
     actions: { type: 'node', description: 'PageHeader: buttons at the end.' },
     breadcrumbs: { type: 'node', description: 'PageHeader: Breadcrumbs above the title.' },
   },
   example:
-    '<Page><PageHeader title="Siparişler" actions={<Button>Yeni</Button>} /><PageBody>…</PageBody></Page>',
+    '<Page><PageHeader eyebrow="Satış" title="Siparişler" actions={<Button>Yeni</Button>} /><PageBody>…</PageBody></Page>',
 });

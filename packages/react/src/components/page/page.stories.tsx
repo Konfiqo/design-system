@@ -39,3 +39,13 @@ export const Widths: Story = {
     </div>
   ),
 };
+
+/** Eyebrow (the section) above the display title, actions at the end. */
+export const WithEyebrow: Story = {
+  render: (args) => (
+    <Page {...args}>
+      <PageHeader eyebrow="Satış" title="Siparişler" actions={<Button>Yeni sipariş</Button>} />
+      <PageBody>İçerik</PageBody>
+    </Page>
+  ),
+};
