@@ -45,6 +45,10 @@ group). Everything else is private.
 No npm token is stored: the workflow's GitHub OIDC token is exchanged for a short-lived publish
 credential, which needs a trusted publisher on each package's npmjs settings.
 
+The real gates are repository settings, not the workflow: a GitHub tag ruleset that restricts who
+can create `v*` tags, and rules on the `npm-publish` environment (deployment tags limited to `v*`,
+optionally required reviewers). The on-`main` check in the workflow is not a security boundary.
+
 ### Bootstrapping a new package name
 
 npm cannot attach a trusted publisher to a name that does not exist yet. A maintainer therefore
@@ -58,8 +62,9 @@ For a new package `<pkg>` in `packages/<folder>`:
    source folder: npm does not rewrite `workspace:` dependencies).
 3. Check the build is in the tarball: `tar tzf <tarball>.tgz | grep dist/` must list files.
 4. Logged in to npm (`npm login`):
-   `npm publish <tarball>.tgz --access public --tag bootstrap`. The `bootstrap` dist-tag leaves
-   `latest` untouched.
+   `npm publish <tarball>.tgz --access public --tag bootstrap --provenance=false` (the packed
+   manifest keeps `publishConfig.provenance: true`, which fails outside CI). Until the release,
+   `latest` may point at the placeholder (npm sets it on a first publish); the release moves it.
 5. Restore the manifest: `git checkout -- package.json`, and delete the tarball.
 6. On npmjs, add a trusted publisher to the package: GitHub Actions, repository
    `Konfiqo/design-system`, workflow `publish-npm.yml`, environment `npm-publish`.

@@ -133,9 +133,11 @@ Rules:
 2. **No cycles**, including through `devDependencies`.
 3. **Apps are leaves.**
 4. Internal dependencies use the `workspace:` protocol.
-5. Every publishable library: `"type": "module"`, a description and license, `sideEffects`
-   declared, typed `exports["."]`, `files: ["dist"]`, `publishConfig.access: "public"`, and
-   the scripts `build`, `typecheck`, `lint`, `test`, `clean`.
+5. Every library (libraries may be `private`): `"type": "module"`, a description, `sideEffects`
+   declared, typed `exports["."]`, `files: ["dist"]`, and the scripts `build`, `typecheck`,
+   `lint`, `test`, `clean`. A publishable one also has the MIT license, `repository` (url and
+   directory), `homepage`, `bugs`, `publishConfig` with `access: "public"` and
+   `provenance: true`, and declares its runtime `@konfiqo/*` dependencies as `workspace:*`.
 
 **Enforcement:** `pnpm check:workspace` runs
 [`tooling/scripts/src/check.ts`](tooling/scripts/src/check.ts) against
@@ -297,8 +299,9 @@ runtime dependencies (preset data is embedded at build time) and ships ESM and C
   apps.
 - Registry: public npmjs under `@konfiqo`, via OIDC trusted publishing (same flow as
   `Konfiqo/client-sdk`); no token is stored in the repository.
-- **There is no publish workflow yet.** It is added in M8, and publishing happens only on an
-  explicit release decision, with the tag commit required to be on `main`.
+- Publishing is tag-driven by [`publish-npm.yml`](.github/workflows/publish-npm.yml); the steps
+  are in the README, "Releasing". It happens only on an explicit release decision, with the tag
+  commit required to be on `main`.
 
 ## 10. Quality gates
 
