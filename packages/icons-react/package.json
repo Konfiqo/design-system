@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "description": "Tree-shakable React icon components: Lucide integration and custom SVG icons with token-based sizing and accessible labels.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Konfiqo/design-system.git",
+    "directory": "packages/icons-react"
+  },
+  "homepage": "https://github.com/Konfiqo/design-system/tree/main/packages/icons-react#readme",
+  "bugs": {
+    "url": "https://github.com/Konfiqo/design-system/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -23,7 +32,7 @@
     "clean": "rm -rf dist coverage .turbo"
   },
   "dependencies": {
-    "@konfiqo/foundations": "workspace:^",
+    "@konfiqo/foundations": "workspace:*",
     "lucide-react": "^1.88.0"
   },
   "peerDependencies": {
@@ -44,6 +53,7 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

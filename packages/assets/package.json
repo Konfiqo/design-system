@@ -1,6 +1,7 @@
 {
   "name": "@konfiqo/assets",
   "version": "0.0.0",
+  "private": true,
   "description": "Brand assets (logos, marks, fonts metadata) referenced by brand identity configuration.",
   "license": "MIT",
   "type": "module",
@@ -28,8 +29,5 @@
     "eslint": "^9.39.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }
