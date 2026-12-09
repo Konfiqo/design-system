@@ -290,7 +290,8 @@ runtime dependencies (preset data is embedded at build time) and ships ESM and C
 
 ## 9. Versioning and release
 
-- Changesets, independent versions, `access: public`, license MIT.
+- Changesets, one fixed version for the five public packages (`tokens`, `theme`, `foundations`,
+  `icons-react`, `react`; first release 1.0.0), `access: public`, license MIT.
 - Publishable: `tokens`, `token-engine`, `foundations`, `assets`, `react`, `react-native`,
   `icons-react`, `icons-react-native` (and `theme` from M2). Private: configs, tooling, apps.
 - Registry: public npmjs under `@konfiqo`, via OIDC trusted publishing (same flow as

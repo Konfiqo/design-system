@@ -32,7 +32,7 @@
     "clean": "rm -rf dist coverage .turbo"
   },
   "dependencies": {
-    "@konfiqo/foundations": "workspace:^",
+    "@konfiqo/foundations": "workspace:*",
     "lucide-react": "^1.88.0"
   },
   "peerDependencies": {

@@ -313,7 +313,7 @@ importers:
   packages/foundations:
     dependencies:
       '@konfiqo/tokens':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../tokens
     devDependencies:
       '@konfiqo/eslint-config':
@@ -335,7 +335,7 @@ importers:
   packages/icons-react:
     dependencies:
       '@konfiqo/foundations':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../foundations
       lucide-react:
         specifier: ^1.88.0
@@ -415,13 +415,13 @@ importers:
   packages/react:
     dependencies:
       '@konfiqo/foundations':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../foundations
       '@konfiqo/icons-react':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../icons-react
       '@konfiqo/tokens':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../tokens
       date-fns:
         specifier: ^4.4.0
