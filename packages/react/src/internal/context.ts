@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import type { ScreenHold } from './layer-gate.js';
 import { MESSAGES, type Locale, type Messages } from './messages.js';
 
 export interface DesignSystemContextValue {
@@ -8,12 +9,15 @@ export interface DesignSystemContextValue {
   readonly portalContainer: HTMLElement | undefined;
   /** True below a DesignSystemProvider (which supplies the shared tooltip delay). */
   readonly withinProvider: boolean;
+  /** The provider's hold on the screen; set only when it has a `layerHost`. */
+  readonly screenHold: ScreenHold | undefined;
 }
 
 export const DesignSystemContext = createContext<DesignSystemContextValue>({
   locale: 'tr',
   portalContainer: undefined,
   withinProvider: false,
+  screenHold: undefined,
 });
 
 export function useLocale(): Locale {

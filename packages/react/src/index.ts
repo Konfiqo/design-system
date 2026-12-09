@@ -6,6 +6,7 @@
  */
 export { DesignSystemProvider } from './provider/design-system-provider.js';
 export type { DesignSystemProviderProps } from './provider/design-system-provider.js';
+export type { LayerHost } from './internal/layer-gate.js';
 export { useLocale, useMessages, usePortalContainer } from './internal/context.js';
 export type { Locale, Messages } from './internal/messages.js';
 

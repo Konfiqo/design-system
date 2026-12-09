@@ -6,6 +6,7 @@ import { X } from '@konfiqo/icons-react';
 import styles from '../../generated/styles/modal.js';
 import { usePortalContainer, useMessages } from '../../internal/context.js';
 import { cx } from '../../internal/cx.js';
+import { LayerPresence, useGatedOpen } from '../../internal/layer-gate.js';
 import { IconButton } from '../icon-button/icon-button.js';
 
 /** Props shared by Dialog and Sheet. */
@@ -87,9 +88,7 @@ export function ModalFrame({
   const container = usePortalContainer();
   const messages = useMessages();
   const returnFocus = useReturnFocus();
-  const state = Object.fromEntries(
-    Object.entries({ open, defaultOpen, onOpenChange }).filter(([, v]) => v !== undefined),
-  ) as DialogPrimitive.DialogProps;
+  const state = useGatedOpen({ open, defaultOpen, onOpenChange });
   const lock = dismissible
     ? {}
     : { onEscapeKeyDown: prevent, onPointerDownOutside: prevent, onInteractOutside: prevent };
@@ -125,6 +124,7 @@ export function ModalFrame({
           </div>
           {children === undefined ? null : <div className={styles.body}>{children}</div>}
           {footer ? <div className={styles.footer}>{footer}</div> : null}
+          <LayerPresence />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
