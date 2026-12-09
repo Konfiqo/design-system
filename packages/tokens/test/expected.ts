@@ -7,6 +7,8 @@ export interface Correction {
   variable: string;
   legacy: string;
   corrected: string;
+  /** `contrast` (M2: WCAG AA) or `identity-e` (visual identity E became the base). */
+  reason: 'contrast' | 'identity-e';
 }
 
 const corrections = (
@@ -18,9 +20,10 @@ const corrections = (
 ).corrections;
 
 /**
- * The value a legacy variable must have now: the legacy value, unless the contrast-corrections
- * table lists it. An unlisted change fails (expected legacy), and so does a stale entry
- * (expected corrected, got legacy) or an entry whose legacy value is not the fixture's.
+ * The value a legacy variable must have now: the legacy value, unless the changes table
+ * (contrast-corrections.json: contrast corrections and identity E) lists it. An unlisted change
+ * fails (expected legacy), and so does a stale entry (expected corrected, got legacy) or an entry
+ * whose legacy value is not the fixture's.
  */
 export function expectedValue(
   preset: string,

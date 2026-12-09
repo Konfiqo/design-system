@@ -124,6 +124,24 @@
         "unit": "rem"
       }
     },
+    "3xl": {
+      "$value": {
+        "value": 1.125,
+        "unit": "rem"
+      }
+    },
+    "4xl": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    },
+    "5xl": {
+      "$value": {
+        "value": 1.75,
+        "unit": "rem"
+      }
+    },
     "full": {
       "$value": {
         "value": 9999,
@@ -191,6 +209,34 @@
           "value": 3.5,
           "unit": "rem"
         }
+      }
+    }
+  },
+  "blur": {
+    "$type": "dimension",
+    "$description": "Blur radii for backdrop-filter and filter.",
+    "sm": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "3xl": {
+      "$value": {
+        "value": 120,
+        "unit": "px"
       }
     }
   }

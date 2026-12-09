@@ -34,7 +34,7 @@ describe('ported backoffice presets', () => {
   });
 
   for (const [id, preset] of Object.entries(legacy)) {
-    it(`${id} reproduces the legacy theme CSS in light, dark and root, except listed contrast corrections`, async () => {
+    it(`${id} reproduces the legacy theme CSS in light, dark and root, except listed changes`, async () => {
       const json = await read<PresetJson>(`../dist/json/${id}.json`);
       const value = (mode: 'light' | 'dark', name: string): string | undefined => {
         const target = compat[name];
@@ -47,7 +47,9 @@ describe('ported backoffice presets', () => {
             .toBe(expectedValue(id, mode, name, expected));
         }
         for (const [name, expected] of Object.entries(preset.root)) {
-          expect.soft(normalize(value(mode, name)), `${mode} ${name}`).toBe(normalize(expected));
+          expect
+            .soft(normalize(value(mode, name)), `${mode} ${name}`)
+            .toBe(normalize(expectedValue(id, mode, name, expected)));
         }
       }
     });

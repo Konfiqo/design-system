@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../color/contrast.js';
 import { inGamut } from '../color/convert.js';
-import { neutralRamp } from '../color/ramp.js';
+import { neutralAt } from '../color/ramp.js';
 import { presetTokens } from '../data.js';
 import type { ThemeDocument } from '../document/schema.js';
 import { MODES } from '../types.js';
@@ -53,11 +53,17 @@ describe('resolveTheme', () => {
 
   it('brand.neutral recolors the neutral roles from the chosen ramp', () => {
     const theme = resolveTheme(doc({ brand: { neutral: 'slate' } }));
-    const slate = neutralRamp('slate');
-    expect(color(theme, 'light', 'color.surface.muted')).toEqual(slate['100']);
-    expect(color(theme, 'light', 'color.text.default')).toEqual(slate['950']);
-    expect(color(theme, 'dark', 'color.surface.canvas')).toEqual(slate['950']);
-    expect(color(theme, 'dark', 'color.text.muted')).toEqual(slate['400']);
+    // Identity E roles: tinted canvas, white cards, translucent glass, on the slate tint.
+    expect(color(theme, 'light', 'color.surface.canvas')).toEqual(neutralAt('slate', 0.942));
+    expect(color(theme, 'light', 'color.surface.card')).toEqual(neutralAt('slate', 1));
+    expect(color(theme, 'light', 'color.surface.muted')).toEqual(neutralAt('slate', 0.957));
+    expect(color(theme, 'light', 'color.text.default')).toEqual(neutralAt('slate', 0.205));
+    expect(color(theme, 'light', 'color.surface.glass')).toEqual({
+      ...neutralAt('slate', 1),
+      alpha: 0.62,
+    });
+    expect(color(theme, 'dark', 'color.surface.canvas')).toEqual(neutralAt('slate', 0.169));
+    expect(color(theme, 'dark', 'color.text.muted')).toEqual(neutralAt('slate', 0.723));
     expect(theme.light['color.action.destructive']).toEqual(
       presetTokens('default').light['color.action.destructive'],
     );

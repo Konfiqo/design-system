@@ -1,13 +1,4 @@
 {
-  "radius": {
-    "base": {
-      "$type": "dimension",
-      "$value": {
-        "value": 0.25,
-        "unit": "rem"
-      }
-    }
-  },
   "font": {
     "family": {
       "sans": {

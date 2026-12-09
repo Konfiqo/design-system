@@ -2,8 +2,35 @@
   "radius": {
     "$type": "dimension",
     "base": {
-      "$value": "{radius.lg}",
-      "$description": "Base corner radius; component radii derive from it."
+      "$value": "{radius.xl}",
+      "$description": "Base corner radius (14px). The component radii below are proportional to it: a theme that changes radius.base scales them all."
+    },
+    "control": {
+      "$value": "{radius.base}",
+      "$description": "Inputs, selects, fields (14px)."
+    },
+    "item": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "$description": "Menu and list items inside a floating layer (12px)."
+    },
+    "popover": {
+      "$value": "{radius.3xl}",
+      "$description": "Menus, popovers, tooltips, select content (18px)."
+    },
+    "card": {
+      "$value": "{radius.4xl}",
+      "$description": "Cards and content surfaces (24px)."
+    },
+    "layer": {
+      "$value": "{radius.5xl}",
+      "$description": "Dialogs, sheets, floating shell panels (28px)."
+    },
+    "pill": {
+      "$value": "{radius.full}",
+      "$description": "Buttons, tabs, badges, search fields. Not scaled."
     }
   },
   "motion": {
@@ -14,6 +41,139 @@
         "unit": "px"
       },
       "$description": "Vertical offset of interactive cards on hover."
+    }
+  },
+  "type": {
+    "$description": "Type scale of the E identity. Label text is uppercase (text-transform is not a token).",
+    "display": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size.4xl}"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.extrabold}"
+      },
+      "letter-spacing": {
+        "$type": "number",
+        "$value": "{font.letter-spacing.tighter}"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.tight}"
+      }
+    },
+    "title": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size.2xl}"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.extrabold}"
+      },
+      "letter-spacing": {
+        "$type": "number",
+        "$value": "{font.letter-spacing.tight}"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.tight}"
+      }
+    },
+    "section": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size.lg}"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.extrabold}"
+      },
+      "letter-spacing": {
+        "$type": "number",
+        "$value": "{font.letter-spacing.normal}"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.tight}"
+      }
+    },
+    "body": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
+      },
+      "letter-spacing": {
+        "$type": "number",
+        "$value": "{font.letter-spacing.normal}"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.normal}"
+      }
+    },
+    "label": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size.xs}"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.bold}"
+      },
+      "letter-spacing": {
+        "$type": "number",
+        "$value": "{font.letter-spacing.wide}"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.normal}"
+      }
+    }
+  },
+  "focus": {
+    "$type": "dimension",
+    "ring-width": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "ring-offset": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "glass": {
+    "$type": "dimension",
+    "blur": {
+      "$value": "{blur.lg}",
+      "$description": "Backdrop blur of shell glass (sidebar, top bar, tab tracks)."
+    },
+    "blur-strong": {
+      "$value": "{blur.xl}",
+      "$description": "Backdrop blur of floating glass layers (sheets, menus)."
+    }
+  },
+  "overlay": {
+    "$type": "dimension",
+    "blur": {
+      "$value": "{blur.sm}",
+      "$description": "Backdrop blur behind the modal scrim."
+    }
+  },
+  "ambient": {
+    "$type": "dimension",
+    "blur": {
+      "$value": "{blur.3xl}",
+      "$description": "Blur of the two ambient fields behind the app."
     }
   }
 }

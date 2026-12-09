@@ -18,7 +18,7 @@ describe('checkContrast', () => {
       mode: 'light',
       text: 'color.text.default',
       surface: 'color.surface.canvas',
-      ratio: 19.79,
+      ratio: 15.13,
       required: 4.5,
       pass: true,
     });
@@ -63,8 +63,12 @@ describe('checkContrast', () => {
   it('flags an override that makes muted text unreadable', () => {
     const theme = resolveTheme({ ...doc, overrides: { light: { 'color.text.muted': '#bbbbbb' } } });
     expect(failing(checkContrast(theme)).filter((f) => f.startsWith('light'))).toEqual([
-      'light color.text.muted on color.surface.canvas: 1.92',
-      'light color.text.muted on color.surface.muted: 1.76',
+      'light color.text.muted on color.surface.canvas: 1.62',
+      'light color.text.muted on color.surface.muted: 1.7',
+      'light color.text.muted on color.surface.card: 1.92',
+      'light color.text.muted on color.surface.glass-strong: 1.88',
+      'light color.text.muted on color.ambient.1: 1.36',
+      'light color.text.muted on color.ambient.2: 1.56',
     ]);
   });
 });
@@ -78,18 +82,20 @@ describe('newContrastFailures', () => {
     const after = checkContrast(
       resolveTheme({ ...doc, overrides: { light: { 'color.text.muted': '#bbbbbb' } } }),
     );
-    expect(failing(before).map((f) => f.replace(/: [\d.]+$/, ''))).toEqual([
+    const mutedPairs = [
       'light color.text.muted on color.surface.canvas',
       'light color.text.muted on color.surface.muted',
-    ]);
+      'light color.text.muted on color.surface.card',
+      'light color.text.muted on color.surface.glass-strong',
+      'light color.text.muted on color.ambient.1',
+      'light color.text.muted on color.ambient.2',
+    ];
+    expect(failing(before).map((f) => f.replace(/: [\d.]+$/, ''))).toEqual(mutedPairs);
     expect(newContrastFailures(before, after)).toEqual([]);
     const fresh = checkContrast(presetTokens('default'));
     expect(
       newContrastFailures(fresh, after).map((r) => `${r.mode} ${r.text} on ${r.surface}`),
-    ).toEqual([
-      'light color.text.muted on color.surface.canvas',
-      'light color.text.muted on color.surface.muted',
-    ]);
+    ).toEqual(mutedPairs);
   });
 
   it('choosing a preset never introduces failures against that preset', () => {

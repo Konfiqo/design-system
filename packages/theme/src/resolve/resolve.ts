@@ -7,9 +7,10 @@ import type {
   ThemeDocument,
 } from '../document/schema.js';
 import { validateThemeDocument } from '../document/validate.js';
-import type { DataToken, Mode, ThemeTokens } from '../types.js';
+import type { DataToken, Mode, ThemeTokens, TokenMap } from '../types.js';
 import { deepFreeze, round4 } from '../util.js';
 import { parseColor, parseValue, type ColorValue } from '../value/parse.js';
+import { applyAmbient } from './ambient.js';
 import { applyAccent, applyNeutral, applyPrimary } from './brand.js';
 
 export interface ResolvedTheme extends ThemeTokens {
@@ -37,6 +38,39 @@ const RADIUS_TOKEN = {
   full: 'radius.2xl',
 };
 const COMPACT_SCALE = 0.875;
+/** Component radii proportional to `radius.base` (identity E: 14 · 12 · 18 · 24 · 28 px). */
+const SCALED_RADII = [
+  'radius.control',
+  'radius.item',
+  'radius.popover',
+  'radius.card',
+  'radius.layer',
+];
+
+interface Dimension {
+  readonly value: number;
+  readonly unit: string;
+}
+const toPx = ({ value, unit }: Dimension): number => (unit === 'rem' ? value * 16 : value);
+
+/**
+ * When the theme's `radius.base` differs from its preset's (shape option or override), every
+ * component radius scales by the same ratio, so one radius input reshapes the whole theme.
+ */
+function scaleRadii(
+  preset: TokenMap,
+  shared: Record<string, DataToken>,
+  set: (section: OverrideSection, path: string, value: unknown) => void,
+): void {
+  const before = preset['radius.base']?.value as Dimension | undefined;
+  const after = shared['radius.base']?.value as Dimension | undefined;
+  if (!before || !after || toPx(before) === 0 || toPx(before) === toPx(after)) return;
+  const ratio = toPx(after) / toPx(before);
+  for (const path of SCALED_RADII) {
+    const current = preset[path]?.value as Dimension | undefined;
+    if (current) set('shared', path, { value: round4(current.value * ratio), unit: current.unit });
+  }
+}
 
 type Sections = Record<OverrideSection, Record<string, DataToken>>;
 
@@ -68,17 +102,31 @@ export function resolveTheme(input: unknown): ResolvedTheme {
 
   const getColor = (mode: Mode, path: string): ColorValue | undefined =>
     t[mode][path]?.value as ColorValue | undefined;
-  if (doc.brand?.neutral !== undefined) applyNeutral(doc.brand.neutral, setColor, getColor);
+  const tokensOf = (mode: Mode) => ({ ...t.shared, ...t[mode] });
+  if (doc.brand?.neutral !== undefined)
+    applyNeutral(doc.brand.neutral, setColor, getColor, tokensOf);
   const primary = color(doc.brand?.primary);
   if (primary) {
     const ink = {
       light: t.shared['color.neutral.0']?.value as ColorValue,
       dark: t.shared['color.neutral.950']?.value as ColorValue,
     };
-    applyPrimary(primary, ink, setColor);
+    applyPrimary(primary, ink, setColor, set);
   }
   const accent = color(doc.brand?.accent);
   if (accent) applyAccent(generateRamp(accent), setColor);
+  const ambientOpacity = (mode: Mode): number | undefined => {
+    const value = t[mode]['ambient.opacity']?.value;
+    return typeof value === 'number' ? value : undefined;
+  };
+  applyAmbient(
+    primary,
+    accent,
+    setColor,
+    getColor,
+    ambientOpacity,
+    doc.brand?.neutral !== undefined,
+  );
 
   if (doc.typography?.fontFamily !== undefined)
     set('shared', 'font.family.sans', [doc.typography.fontFamily, ...SANS_FALLBACK]);
@@ -114,6 +162,8 @@ export function resolveTheme(input: unknown): ResolvedTheme {
       if (parsed.ok) set(section, path, parsed.value);
     }
   }
+
+  scaleRadii(preset.shared, t.shared, set);
 
   return deepFreeze({ ...t, motionLevel, document: doc });
 }

@@ -35,7 +35,7 @@ describe('legacy compatibility (default preset)', () => {
     expect(Object.keys(compat).sort()).toEqual([...expected, ...extended].sort());
   });
 
-  it('reproduces the legacy default in light, except the listed contrast corrections', () => {
+  it('reproduces the legacy default in light, except the listed changes', () => {
     for (const [name, value] of Object.entries(legacy.light)) {
       expect
         .soft(resolve('light', name), name)
@@ -43,7 +43,7 @@ describe('legacy compatibility (default preset)', () => {
     }
   });
 
-  it('reproduces the legacy default in dark, except the listed contrast corrections', () => {
+  it('reproduces the legacy default in dark, except the listed changes', () => {
     for (const [name, value] of Object.entries(legacy.dark)) {
       expect.soft(resolve('dark', name), name).toBe(expectedValue('default', 'dark', name, value));
     }
@@ -54,10 +54,14 @@ describe('legacy compatibility (default preset)', () => {
       expect(c.corrected, `${c.preset} ${c.mode} ${c.variable}`).not.toBe(c.legacy);
   });
 
-  it('reproduces the mode-independent legacy variables', () => {
+  it('reproduces the mode-independent legacy variables, except listed changes', () => {
     for (const [name, value] of Object.entries(legacy.root)) {
       const target = compat[name];
-      expect.soft(target === undefined ? undefined : tokens.shared[target], name).toBe(value);
+      for (const mode of ['light', 'dark'] as const) {
+        expect
+          .soft(target === undefined ? undefined : tokens.shared[target], `${mode} ${name}`)
+          .toBe(expectedValue('default', mode, name, value));
+      }
     }
   });
 });

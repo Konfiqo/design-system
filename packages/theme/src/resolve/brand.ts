@@ -1,58 +1,61 @@
 import { contrastRatio } from '../color/contrast.js';
-import {
-  generateRamp,
-  neutralAt,
-  neutralRamp,
-  type NeutralName,
-  type Ramp,
-} from '../color/ramp.js';
-import { BODY_TEXT_RATIO, CONTRAST_PAIRS } from '../contrast.js';
+import { generateRamp, neutralAt, type NeutralName, type Ramp } from '../color/ramp.js';
+import { BODY_TEXT_RATIO, CONTRAST_PAIRS, pairContrast } from '../contrast.js';
 import { toOklch } from '../color/convert.js';
-import type { Mode } from '../types.js';
+import type { Mode, TokenMap } from '../types.js';
 import type { ColorValue } from '../value/parse.js';
 
 /** Writes one mode's color token. */
 export type SetColor = (mode: Mode, path: string, value: ColorValue) => void;
 
 /**
- * Neutral roles: the step of the neutral ramp each semantic color takes, read from the default
- * preset (sidebar colors, slightly tinted there, take the nearest step).
+ * Neutral roles: the OKLCH lightness each semantic color takes on the chosen neutral, read from
+ * the default preset (identity E: tinted canvas, white cards, translucent glass). A role with
+ * `alpha` is a glass surface.
  */
-const NEUTRAL_ROLES: Readonly<Record<Mode, Readonly<Record<string, string>>>> = {
+interface NeutralRole {
+  readonly l: number;
+  readonly alpha?: number;
+}
+const NEUTRAL_ROLES: Readonly<Record<Mode, Readonly<Record<string, NeutralRole>>>> = {
   light: {
-    'color.surface.canvas': '0',
-    'color.surface.card': '0',
-    'color.surface.popover': '0',
-    'color.surface.muted': '100',
-    'color.text.default': '950',
-    'color.text.on-card': '950',
-    'color.text.on-popover': '950',
-    'color.text.muted': '500',
-    'color.border.default': '200',
-    'color.border.input': '200',
-    'color.action.secondary': '100',
-    'color.action.on-secondary': '900',
-    'sidebar.background': '50',
-    'sidebar.foreground': '900',
-    'sidebar.border': '200',
-    'sidebar.accent': '100',
-    'sidebar.on-accent': '900',
+    'color.surface.canvas': { l: 0.942 },
+    'color.surface.card': { l: 1 },
+    'color.surface.popover': { l: 1 },
+    'color.surface.muted': { l: 0.957 },
+    'color.surface.subtle': { l: 0.981 },
+    'color.surface.glass': { l: 1, alpha: 0.62 },
+    'color.surface.glass-strong': { l: 1, alpha: 0.86 },
+    'color.text.default': { l: 0.205 },
+    'color.text.on-card': { l: 0.205 },
+    'color.text.on-popover': { l: 0.205 },
+    'color.text.muted': { l: 0.465 },
+    'color.text.secondary': { l: 0.393 },
+    'color.border.default': { l: 0.957 },
+    'color.border.input': { l: 0.908 },
+    'color.border.strong': { l: 0.843 },
+    'color.action.secondary': { l: 0.957 },
+    'color.action.on-secondary': { l: 0.205 },
+    'sidebar.background': { l: 1, alpha: 0.62 },
+    'sidebar.foreground': { l: 0.393 },
   },
   dark: {
-    'color.surface.canvas': '950',
-    'color.surface.card': '900',
-    'color.surface.popover': '900',
-    'color.surface.muted': '800',
-    'color.text.default': '50',
-    'color.text.on-card': '50',
-    'color.text.on-popover': '50',
-    'color.text.muted': '400',
-    'color.action.secondary': '800',
-    'color.action.on-secondary': '50',
-    'sidebar.background': '950',
-    'sidebar.foreground': '200',
-    'sidebar.accent': '800',
-    'sidebar.on-accent': '200',
+    'color.surface.canvas': { l: 0.169 },
+    'color.surface.card': { l: 0.227 },
+    'color.surface.popover': { l: 0.227 },
+    'color.surface.muted': { l: 0.266 },
+    'color.surface.subtle': { l: 0.21 },
+    'color.surface.glass': { l: 0.227, alpha: 0.6 },
+    'color.surface.glass-strong': { l: 0.227, alpha: 0.86 },
+    'color.text.default': { l: 0.945 },
+    'color.text.on-card': { l: 0.945 },
+    'color.text.on-popover': { l: 0.945 },
+    'color.text.muted': { l: 0.723 },
+    'color.text.secondary': { l: 0.853 },
+    'color.action.secondary': { l: 0.285 },
+    'color.action.on-secondary': { l: 0.945 },
+    'sidebar.background': { l: 0.227, alpha: 0.6 },
+    'sidebar.foreground': { l: 0.853 },
   },
 };
 
@@ -63,22 +66,34 @@ export type GetColor = (mode: Mode, path: string) => ColorValue | undefined;
  * Applies the neutral roles, then moves each role text away from its surface (keeping the tint)
  * until it reaches AA, so choosing a neutral never makes text unreadable.
  */
-export function applyNeutral(name: NeutralName, set: SetColor, get: GetColor): void {
-  const ramp = neutralRamp(name);
+export function applyNeutral(
+  name: NeutralName,
+  set: SetColor,
+  get: GetColor,
+  tokensOf: (mode: Mode) => TokenMap,
+): void {
   for (const mode of ['light', 'dark'] as const) {
     const roles = NEUTRAL_ROLES[mode];
-    for (const [path, step] of Object.entries(roles)) {
-      const value = ramp[step];
-      if (value) set(mode, path, value);
+    for (const [path, { l, alpha }] of Object.entries(roles)) {
+      const value = neutralAt(name, l);
+      set(mode, path, alpha === undefined ? value : { ...value, alpha });
     }
     for (const { text, surface } of CONTRAST_PAIRS) {
-      if (!(text in roles)) continue;
+      // Ambient fields are refitted to the text afterwards (applyAmbient), not the reverse.
+      if (!(text in roles) || surface.startsWith('color.ambient.')) continue;
       let fg = get(mode, text);
       const bg = get(mode, surface);
       if (!fg || !bg) continue;
       const step = toOklchL(fg) > toOklchL(bg) ? 0.001 : -0.001;
       let l = toOklchL(fg);
-      while (contrastRatio(fg, bg) < BODY_TEXT_RATIO && l > 0 && l < 1) {
+      const ratio = (color: ColorValue): number =>
+        pairContrast(
+          { ...tokensOf(mode), [text]: { type: 'color', value: color } },
+          mode,
+          text,
+          surface,
+        ) ?? Infinity;
+      while (ratio(fg) < BODY_TEXT_RATIO && l > 0 && l < 1) {
         l = Math.min(1, Math.max(0, l + step));
         fg = neutralAt(name, l);
       }
@@ -110,18 +125,49 @@ export interface Ink {
   readonly dark: ColorValue;
 }
 
-export function applyPrimary(primary: ColorValue, ink: Ink, set: SetColor): void {
+/** Focus ring alpha per mode (identity E: a soft 3px ring in the accent hue). */
+const RING_ALPHA: Readonly<Record<Mode, number>> = { light: 0.35, dark: 0.5 };
+/** Alpha of the tinted shadow under the primary button (light mode only; dark keeps black). */
+const PRIMARY_SHADOW_ALPHA = 0.28;
+
+/** Writes one mode's token of any type. */
+export type SetToken = (mode: Mode, path: string, value: unknown) => void;
+
+/**
+ * The brand primary fills the primary and accent actions; its ramp tints the focus ring, the
+ * accent surfaces and (in light mode) the primary button's shadow.
+ */
+export function applyPrimary(
+  primary: ColorValue,
+  ink: Ink,
+  set: SetColor,
+  setToken: SetToken = () => undefined,
+): void {
   const ramp = generateRamp(primary);
   const fill: Record<Mode, ColorValue> = { light: primary, dark: ramp['400'] };
   const ring: Record<Mode, ColorValue> = { light: ramp['500'], dark: ramp['400'] };
   for (const mode of ['light', 'dark'] as const) {
     const on = readableOn(fill[mode], ink.light, ink.dark);
+    const focus: ColorValue = { ...ring[mode], alpha: RING_ALPHA[mode] };
     set(mode, 'color.action.primary', fill[mode]);
     set(mode, 'color.action.on-primary', on);
+    set(mode, 'color.action.accent', fill[mode]);
+    set(mode, 'color.action.on-accent', on);
     set(mode, 'sidebar.primary', fill[mode]);
     set(mode, 'sidebar.on-primary', on);
-    set(mode, 'color.focus.ring', ring[mode]);
-    set(mode, 'sidebar.ring', ring[mode]);
+    set(mode, 'color.focus.ring', focus);
+    set(mode, 'sidebar.ring', focus);
+  }
+  for (const path of ['shadow.action-primary', 'shadow.action-accent']) {
+    setToken('light', path, [
+      {
+        color: { ...primary, alpha: PRIMARY_SHADOW_ALPHA },
+        offsetX: { value: 0, unit: 'px' },
+        offsetY: { value: 10, unit: 'px' },
+        blur: { value: 24, unit: 'px' },
+        spread: { value: 0, unit: 'px' },
+      },
+    ]);
   }
   applyAccent(ramp, set);
 }

@@ -26,7 +26,7 @@ interface Correction {
 }
 const corrections = (await read<{ corrections: Correction[] }>('contrast-corrections.json'))
   .corrections;
-/** Legacy value, unless the contrast-corrections table changes it. */
+/** Legacy value, unless the changes table (contrast corrections, identity E) changes it. */
 const expectedValue = (
   preset: string,
   mode: 'light' | 'dark',
@@ -42,7 +42,7 @@ const expectedValue = (
 const normalize = (value: string | undefined): string | undefined =>
   value?.replace(/^0(?:rem|px)$/, '0');
 
-describe('a document naming only a preset reproduces the legacy theme variables, except listed contrast corrections', () => {
+describe('a document naming only a preset reproduces the legacy theme variables, except listed changes', () => {
   for (const [id, expected] of Object.entries(legacy)) {
     it(id, () => {
       const theme = resolveTheme({ schemaVersion: 1, name: id, preset: id });
@@ -52,7 +52,9 @@ describe('a document naming only a preset reproduces the legacy theme variables,
           expect.soft(vars[name], `${mode} ${name}`).toBe(expectedValue(id, mode, name, value));
         }
         for (const [name, value] of Object.entries(expected.root)) {
-          expect.soft(normalize(vars[name]), `${mode} ${name}`).toBe(normalize(value));
+          expect
+            .soft(normalize(vars[name]), `${mode} ${name}`)
+            .toBe(normalize(expectedValue(id, mode, name, value)));
         }
       }
     });
