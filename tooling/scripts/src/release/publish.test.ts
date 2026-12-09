@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { PackageJson } from '../workspace.ts';
 import { PUBLIC_PACKAGES, publish, type RunResult, type Runner } from './publish.ts';
 
 interface Call {
@@ -76,8 +77,24 @@ afterEach(() => {
 });
 
 describe('publish', () => {
-  it('lists the public packages in dependency order', () => {
-    expect(PUBLIC_PACKAGES).toEqual(['tokens', 'theme', 'foundations', 'icons-react', 'react']);
+  it('lists every public package after the @konfiqo packages it depends on at runtime', () => {
+    const repo = resolve(import.meta.dirname, '../../../..');
+    let edges = 0;
+    for (const [index, folder] of PUBLIC_PACKAGES.entries()) {
+      const manifest = JSON.parse(
+        readFileSync(join(repo, 'packages', folder, 'package.json'), 'utf8'),
+      ) as PackageJson;
+      const runtime = Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies });
+      for (const name of runtime.filter((dep) => dep.startsWith('@konfiqo/'))) {
+        const position = PUBLIC_PACKAGES.indexOf(
+          name.slice('@konfiqo/'.length) as (typeof PUBLIC_PACKAGES)[number],
+        );
+        expect(position, `${folder} depends on ${name}`).toBeGreaterThanOrEqual(0);
+        expect(position, `${folder} depends on ${name}`).toBeLessThan(index);
+        edges += 1;
+      }
+    }
+    expect(edges).toBeGreaterThan(0);
   });
 
   it('checks, packs and publishes each package in dependency order', async () => {

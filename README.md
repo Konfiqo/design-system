@@ -47,16 +47,26 @@ credential, which needs a trusted publisher on each package's npmjs settings.
 
 ### Bootstrapping a new package name
 
-npm cannot attach a trusted publisher to a name that does not exist yet, so the first version of
-a new package name is published by hand by a maintainer:
+npm cannot attach a trusted publisher to a name that does not exist yet. A maintainer therefore
+creates a new name by hand with a placeholder prerelease, never with the real version: a
+hand-published release has no provenance, and the workflow would skip it as already published.
+For a new package `<pkg>` in `packages/<folder>`:
 
-1. Logged in to npm (`npm login`), build and pack the package: `pnpm pack` in its folder.
-2. `npm publish <tarball>.tgz --access public` (never `npm publish` from the source folder:
-   npm does not rewrite `workspace:` dependencies).
-3. On npmjs, add a trusted publisher to the package: GitHub Actions, repository
+1. Build it and its dependencies: `pnpm turbo run build --filter=@konfiqo/<pkg>...`.
+2. In `packages/<folder>`, set a placeholder version and pack it:
+   `npm pkg set version=0.0.0-bootstrap.0`, then `pnpm pack` (never `npm publish` from the
+   source folder: npm does not rewrite `workspace:` dependencies).
+3. Check the build is in the tarball: `tar tzf <tarball>.tgz | grep dist/` must list files.
+4. Logged in to npm (`npm login`):
+   `npm publish <tarball>.tgz --access public --tag bootstrap`. The `bootstrap` dist-tag leaves
+   `latest` untouched.
+5. Restore the manifest: `git checkout -- package.json`, and delete the tarball.
+6. On npmjs, add a trusted publisher to the package: GitHub Actions, repository
    `Konfiqo/design-system`, workflow `publish-npm.yml`, environment `npm-publish`.
-4. Push the release tag. The workflow skips the versions that already exist and publishes the
-   rest.
+7. Push the real release tag. The workflow publishes the real version with provenance.
+
+The placeholder can be deprecated afterwards:
+`npm deprecate @konfiqo/<pkg>@0.0.0-bootstrap.0 "bootstrap placeholder, do not use"`.
 
 `@konfiqo/react` already exists on npm: its older 0.x versions are a different, deprecated
 package. Do not bootstrap it; re-point its trusted publisher to this repository, workflow and

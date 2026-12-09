@@ -49,7 +49,7 @@ jobs:
         run: |
           v="$(npm --version)"
           if [ "$(printf '%s\n' 11.5.1 "$v" | sort -V | head -1)" != 11.5.1 ]; then
-            npm install --global npm@11
+            npm install --global npm@11.21.3
             v="$(npm --version)"
           fi
           if [ "$(printf '%s\n' 11.5.1 "$v" | sort -V | head -1)" != 11.5.1 ]; then
