@@ -213,7 +213,11 @@
           "components": [0.4431, 0.5373, 0.9686],
           "alpha": 0.5
         },
-        "$description": "Focus ring: accent at low alpha, drawn 3px wide with a 2px offset."
+        "$description": "Focus halo: accent at low alpha, drawn outside the solid ring."
+      },
+      "solid": {
+        "$value": "{color.action.accent}",
+        "$description": "Solid focus ring (2px, 2px offset). Follows the accent; a theme falls back to the primary action, then ink, where the accent is below 3:1 on canvas or card."
       }
     },
     "overlay": {

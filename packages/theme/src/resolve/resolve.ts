@@ -12,6 +12,7 @@ import { deepFreeze, round4 } from '../util.js';
 import { parseColor, parseValue, type ColorValue } from '../value/parse.js';
 import { applyAmbient } from './ambient.js';
 import { applyAccent, applyNeutral, applyPrimary } from './brand.js';
+import { applyFocusRing } from './focus.js';
 
 export interface ResolvedTheme extends ThemeTokens {
   readonly motionLevel: MotionLevel;
@@ -164,6 +165,7 @@ export function resolveTheme(input: unknown): ResolvedTheme {
   }
 
   scaleRadii(preset.shared, t.shared, set);
+  applyFocusRing(tokensOf, setColor);
 
   return deepFreeze({ ...t, motionLevel, document: doc });
 }

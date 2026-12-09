@@ -195,4 +195,61 @@ describe('identity E contrast', () => {
     expect(css['--ds-focus-ring-width']).toBe('2px');
     expect(css['--ds-focus-ring-offset']).toBe('2px');
   });
+
+  const RING_PAIRS = ['color.surface.canvas', 'color.surface.card', 'color.surface.glass'];
+
+  it('checkContrast reports the solid focus ring on canvas, card and glass at 3:1', () => {
+    const results = checkContrast(presetTokens(DEFAULT_PRESET));
+    for (const mode of MODES) {
+      for (const surface of RING_PAIRS) {
+        const r = results.find(
+          (x) => x.mode === mode && x.text === 'color.focus.solid' && x.surface === surface,
+        );
+        expect(r, `${mode} ${surface}`).toMatchObject({ required: 3, pass: true });
+      }
+    }
+  });
+
+  it('the focus ring follows the accent in presets', () => {
+    for (const id of PRESET_IDS) {
+      const theme = resolveTheme(doc({ preset: id }));
+      for (const mode of MODES)
+        expect(hex(colorOf(theme, mode, 'color.focus.solid')), `${id} ${mode}`).toBe(
+          hex(colorOf(theme, mode, 'color.action.accent')),
+        );
+    }
+  });
+
+  it.each([
+    ['primary', { primary: '#f5c518' }],
+    ['accent', { accent: '#f5c518' }],
+    ['primary and accent', { primary: '#fef08a', accent: '#f5c518' }],
+    ['white primary', { primary: '#ffffff' }],
+    ['ink primary', { primary: '#0b0f18' }],
+  ])('a pale %s never gives an invisible focus ring', (_, brand) => {
+    const theme = resolveTheme(doc({ brand }));
+    for (const mode of MODES) {
+      const tokens = { ...theme.shared, ...theme[mode] };
+      for (const surface of ['color.surface.canvas', 'color.surface.card']) {
+        const ratio = pairContrast(tokens, mode, 'color.focus.solid', surface) ?? 0;
+        expect(ratio, `${mode} ${surface}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+    const failing = checkContrast(theme).filter(
+      (r) => r.text === 'color.focus.solid' && r.surface !== 'color.surface.glass' && !r.pass,
+    );
+    expect(failing).toEqual([]);
+  });
+
+  it('a #f5c518 accent falls back to the primary (or ink) only where it fails', () => {
+    const theme = resolveTheme(doc({ brand: { primary: '#f5c518' } }));
+    // Light: yellow on a light canvas fails, so the ring is not the accent.
+    expect(hex(colorOf(theme, 'light', 'color.focus.solid'))).not.toBe(
+      hex(colorOf(theme, 'light', 'color.action.accent')),
+    );
+    // Dark: the yellow passes on the dark canvas and card, so it stays the accent.
+    expect(hex(colorOf(theme, 'dark', 'color.focus.solid'))).toBe(
+      hex(colorOf(theme, 'dark', 'color.action.accent')),
+    );
+  });
 });

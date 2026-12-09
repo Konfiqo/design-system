@@ -76,19 +76,26 @@ describe('CSS lint', () => {
     }
   });
 
+  it('a private shadow variable never holds none (it is composed into box-shadow lists)', () => {
+    const offenders = cssModules().filter((f) =>
+      /--_shadow:\s*none\b/.test(readFileSync(f, 'utf8')),
+    );
+    expect(offenders.map(rel)).toEqual([]);
+  });
+
   it('finds media blocks with nested rules', () => {
     const css = `.a { @media (forced-colors: active) { .b & { color: CanvasText; } } } @media (x) { .c {} }`;
     expect(mediaBlocks(css, 'forced-colors')).toEqual([' .b & { color: CanvasText; } ']);
   });
 
-  it('focus is a solid accent ring with the soft halo outside it', () => {
+  it('focus is a solid ring (accent, or the theme fallback) with the soft halo outside it', () => {
     const offenders: string[] = [];
     for (const f of cssModules()) {
       const css = readFileSync(f, 'utf8');
       for (const m of css.matchAll(/outline:\s*([^;]+);/g)) {
         const value = m[1] ?? '';
         if (/^(none|0)$/.test(value) || /Highlight|Canvas/.test(value)) continue;
-        if (value !== 'var(--ds-focus-ring-width) solid var(--ds-color-action-accent)')
+        if (value !== 'var(--ds-focus-ring-width) solid var(--ds-color-focus-solid)')
           offenders.push(`${rel(f)}: outline: ${value}`);
       }
       if (/solid var\(--ds-color-focus-ring\)|solid var\(--ds-sidebar-ring\)/.test(css))

@@ -206,7 +206,7 @@
 :is(.dialog .footer, .dialog .legacyFooter) [data-variant='secondary'] {
   --_bg: var(--ds-color-action-secondary);
   --_fg: var(--ds-color-action-on-secondary);
-  --_shadow: none;
+  --_shadow: 0 0 transparent;
   --_hover: color-mix(
     in oklab,
     var(--ds-color-action-secondary) 88%,

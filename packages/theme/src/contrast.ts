@@ -4,9 +4,16 @@ import type { ColorValue } from './value/parse.js';
 
 /** WCAG 2.x AA for body text. */
 export const BODY_TEXT_RATIO = 4.5;
+/** WCAG 2.x 1.4.11 for non-text indicators (the solid focus ring). */
+export const NON_TEXT_RATIO = 3;
 
 /** Text/surface pairs the semantic layer defines; each is checked in both modes. */
-export const CONTRAST_PAIRS: readonly { readonly text: string; readonly surface: string }[] = [
+export const CONTRAST_PAIRS: readonly {
+  readonly text: string;
+  readonly surface: string;
+  /** Required ratio; body text (4.5) unless set. */
+  readonly required?: number;
+}[] = [
   { text: 'color.text.default', surface: 'color.surface.canvas' },
   { text: 'color.text.on-card', surface: 'color.surface.card' },
   { text: 'color.text.on-popover', surface: 'color.surface.popover' },
@@ -33,6 +40,10 @@ export const CONTRAST_PAIRS: readonly { readonly text: string; readonly surface:
   { text: 'sidebar.foreground', surface: 'sidebar.background' },
   { text: 'sidebar.on-accent', surface: 'sidebar.accent' },
   { text: 'sidebar.on-primary', surface: 'sidebar.primary' },
+  // The solid focus ring is a non-text indicator: 3:1 on what it is drawn over.
+  { text: 'color.focus.solid', surface: 'color.surface.canvas', required: NON_TEXT_RATIO },
+  { text: 'color.focus.solid', surface: 'color.surface.card', required: NON_TEXT_RATIO },
+  { text: 'color.focus.solid', surface: 'color.surface.glass', required: NON_TEXT_RATIO },
   ...['success', 'warning', 'error', 'info', 'neutral'].map((role) => ({
     text: `color.status.${role}.text`,
     surface: `color.status.${role}.bg`,
@@ -88,7 +99,7 @@ export function checkContrast(theme: ThemeTokens): ContrastResult[] {
   const results: ContrastResult[] = [];
   for (const mode of MODES) {
     const tokens = { ...theme.shared, ...theme[mode] };
-    for (const { text, surface } of CONTRAST_PAIRS) {
+    for (const { text, surface, required = BODY_TEXT_RATIO } of CONTRAST_PAIRS) {
       const raw = pairContrast(tokens, mode, text, surface);
       if (raw === undefined) continue;
       results.push({
@@ -96,9 +107,9 @@ export function checkContrast(theme: ThemeTokens): ContrastResult[] {
         text,
         surface,
         ratio: Math.round(raw * 100) / 100,
-        required: BODY_TEXT_RATIO,
+        required,
         // WCAG thresholds are not rounded: 4.4995 fails.
-        pass: raw >= BODY_TEXT_RATIO,
+        pass: raw >= required,
       });
     }
   }
