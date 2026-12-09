@@ -248,4 +248,33 @@ describe('layer host', () => {
     expect(host.release).toHaveBeenCalledTimes(1);
     expect(host.acquire).toHaveBeenCalledTimes(1);
   });
+
+  it('a refused layer that stays requested does not keep the hold', async () => {
+    const { host, answer } = fakeHost();
+    render(
+      <Framed host={host}>
+        <Dialog open title="Zorla" />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button>Filtre</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label="Filtreler">x</PopoverContent>
+        </Popover>
+      </Framed>,
+    );
+    await waitFor(() => {
+      expect(host.acquire).toHaveBeenCalledTimes(1);
+    });
+    await answer(false);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Filtre' }));
+    expect(host.acquire).toHaveBeenCalledTimes(2);
+    await answer(true);
+    expect(screen.getByRole('dialog', { name: 'Filtreler' })).toBeTruthy();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => {
+      expect(host.release).toHaveBeenCalledTimes(1);
+    });
+  });
 });

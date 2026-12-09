@@ -90,15 +90,22 @@ export function useLayerGate(requested: boolean, onDenied: () => void): boolean 
   useEffect(() => {
     if (!hold || !requested) return undefined;
     let live = true;
+    let counted = true;
     void hold.claim().then((ok) => {
       if (!live) return;
-      if (ok) setGranted(true);
-      else denied.current();
+      if (ok) {
+        setGranted(true);
+        return;
+      }
+      // A refused layer gives its count back at once: a controlled caller may keep `open` true.
+      counted = false;
+      hold.leave();
+      denied.current();
     });
     return () => {
       live = false;
       setGranted(false);
-      hold.leave();
+      if (counted) hold.leave();
     };
   }, [hold, requested]);
   return hold ? requested && granted : requested;
