@@ -12,10 +12,9 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PUBLIC_PACKAGES } from './release/publish.ts';
 import type { PackageJson } from './workspace.ts';
 
-/** The published set, released as one fixed version. */
-const PUBLIC_PACKAGES = ['tokens', 'theme', 'foundations', 'icons-react', 'react'] as const;
 /** Packed manifests that depend on other workspace packages at runtime. */
 const PACKED = ['foundations', 'icons-react', 'react'] as const;
 

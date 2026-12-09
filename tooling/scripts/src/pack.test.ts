@@ -3,10 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PUBLIC_PACKAGES } from './release/publish.ts';
 import type { PackageJson } from './workspace.ts';
-
-/** The published set. Every other package is private (see the workspace check). */
-const PUBLIC_PACKAGES = ['tokens', 'theme', 'foundations', 'icons-react', 'react'] as const;
 
 const root = resolve(import.meta.dirname, '../../..');
 const scratch = mkdtempSync(join(tmpdir(), 'konfiqo-pack-'));
