@@ -207,20 +207,18 @@ describe('fromLegacyTheme never throws for row content', () => {
     'garbage',
     'var(--x)',
   ];
-  it.each(['light', 'dark'] as const)(
-    'every %s palette key × odd values',
-    (mode) => {
-      const keys = Object.keys(row()[`${mode}Colors`]).filter((k) => k !== 'chartColors');
-      for (const key of keys) {
-        for (const value of odd) {
-          const theme = row();
-          (theme[`${mode}Colors`] as unknown as Record<string, unknown>)[key] = value;
-          expect(() => fromLegacyTheme(theme, 'Acme')).not.toThrow();
-        }
-      }
-    },
-    30_000,
+  const cases = (['light', 'dark'] as const).flatMap((mode) =>
+    Object.keys(row()[`${mode}Colors`])
+      .filter((k) => k !== 'chartColors')
+      .map((key) => [mode, key] as const),
   );
+  it.each(cases)('%s palette key %s × odd values', (mode, key) => {
+    for (const value of odd) {
+      const theme = row();
+      (theme[`${mode}Colors`] as unknown as Record<string, unknown>)[key] = value;
+      expect(() => fromLegacyTheme(theme, 'Acme')).not.toThrow();
+    }
+  });
 });
 
 describe('applyLegacyEditToDocument', () => {
