@@ -1,6 +1,6 @@
 {
   "name": "@konfiqo/tokens",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Generated, deterministic design-token artifacts per brand and theme: CSS custom properties, TypeScript token objects and declarations.",
   "license": "MIT",
   "repository": {

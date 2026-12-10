@@ -1,6 +1,6 @@
 {
   "name": "@konfiqo/theme",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Runtime theme documents: validation, resolution over presets, contrast checks, CSS and native output. Platform-neutral, ESM and CJS.",
   "license": "MIT",
   "repository": {

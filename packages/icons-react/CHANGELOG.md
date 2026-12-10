@@ -1,5 +1,11 @@
 # @konfiqo/icons-react
 
+## 1.1.0
+
+### Patch Changes
+
+- @konfiqo/foundations@1.1.0
+
 ## 1.0.0
 
 ### Major Changes
