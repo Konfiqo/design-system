@@ -1,51 +1,123 @@
 {
   "sidebar": {
     "$type": "color",
+    "$description": "Floating glass sidebar (shell). Opaque fallback under reduced transparency / forced colors is color.surface.card.",
     "background": {
       "$value": {
-        "colorSpace": "oklch",
-        "components": [0.13, 0.01, 270]
-      }
+        "colorSpace": "srgb",
+        "components": [0.0863, 0.1098, 0.1647],
+        "alpha": 0.6
+      },
+      "$description": "Glass: translucent, used with backdrop blur glass.blur."
     },
     "foreground": {
       "$value": {
-        "colorSpace": "oklch",
-        "components": [0.92, 0.01, 270]
+        "colorSpace": "srgb",
+        "components": [0.7804, 0.8118, 0.8667],
+        "hex": "#c7cfdd"
       }
     },
     "primary": {
       "$value": {
-        "colorSpace": "oklch",
-        "components": [0.569, 0.22, 265]
+        "colorSpace": "srgb",
+        "components": [0.9098, 0.9294, 0.9647],
+        "hex": "#e8edf6"
       }
     },
     "on-primary": {
-      "$value": "{color.neutral.50}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0431, 0.0588, 0.0941],
+        "hex": "#0b0f18"
+      }
     },
     "accent": {
       "$value": {
-        "colorSpace": "oklch",
-        "components": [0.19, 0.015, 270]
-      }
+        "colorSpace": "srgb",
+        "components": [0.4431, 0.5373, 0.9686],
+        "alpha": 0.18
+      },
+      "$description": "Active navigation item."
     },
     "on-accent": {
       "$value": {
-        "colorSpace": "oklch",
-        "components": [0.92, 0.01, 270]
+        "colorSpace": "srgb",
+        "components": [0.9098, 0.9294, 0.9647],
+        "hex": "#e8edf6"
       }
     },
     "border": {
       "$value": {
-        "colorSpace": "oklch",
-        "components": [1, 0, 0],
+        "colorSpace": "srgb",
+        "components": [1.0, 1.0, 1.0],
         "alpha": 0.08
       }
     },
     "ring": {
       "$value": {
-        "colorSpace": "oklch",
-        "components": [0.6, 0.15, 265]
+        "colorSpace": "srgb",
+        "components": [0.4431, 0.5373, 0.9686],
+        "alpha": 0.5
       }
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0, 0, 0],
+            "alpha": 0.35
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 20,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 40,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Elevation of the floating sidebar."
+    },
+    "accent-shadow": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0.4431, 0.5373, 0.9686],
+            "alpha": 0.5
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 1,
+            "unit": "px"
+          },
+          "inset": true
+        }
+      ],
+      "$description": "Elevation (light) or ring (dark) of the active navigation item."
     }
   }
 }

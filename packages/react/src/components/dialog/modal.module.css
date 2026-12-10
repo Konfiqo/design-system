@@ -3,6 +3,11 @@
   inset: 0;
   z-index: var(--ds-z-index-overlay);
   background-color: var(--ds-color-overlay-scrim);
+  backdrop-filter: blur(var(--ds-overlay-blur));
+
+  @media (prefers-reduced-transparency: reduce) {
+    backdrop-filter: none;
+  }
 }
 
 .content {
@@ -12,26 +17,28 @@
   flex-direction: column;
   /* Fixed: percentages resolve against the viewport, so no viewport units are needed. */
   max-block-size: calc(100% - var(--ds-space-8));
-  border: var(--ds-border-width-thin) solid var(--ds-color-border-default);
+  /* Transparent border: the layer shadow draws the edge; forced-colors modes paint it. */
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-layer);
   background-color: var(--ds-color-surface-popover);
   color: var(--ds-color-text-on-popover);
   font-family: var(--ds-font-family-sans);
-  box-shadow: var(--ds-shadow-elevated);
+  box-shadow: var(--ds-shadow-layer);
 
   &:focus-visible {
     outline: none;
   }
 }
 
+/* Dialogs are an opaque card, centred. */
 .dialog {
   inset-block-start: 50%;
   inset-inline-start: 50%;
   inline-size: calc(100% - var(--ds-space-8));
-  border-radius: var(--ds-radius-lg);
   transform: translate(-50%, -50%);
 
   &[data-size='sm'] {
-    max-inline-size: 24rem;
+    max-inline-size: 25rem;
   }
   &[data-size='md'] {
     max-inline-size: 32rem;
@@ -48,20 +55,29 @@
   }
 }
 
+/*
+ * Sheets are a floating glass panel inset from the viewport edges. Fields inside sit on the card
+ * colour (the private --_field-bg is read by the field components).
+ */
 .sheet {
-  max-block-size: 100%;
-  border-radius: 0;
+  --_inset: var(--ds-space-4);
+  --_field-bg: var(--ds-color-surface-card);
+
+  max-block-size: calc(100% - 2 * var(--_inset));
+  border-color: var(--ds-color-border-glass);
+  background-color: var(--ds-color-surface-glass-strong);
+  backdrop-filter: blur(var(--ds-glass-blur-strong));
 
   &[data-side='right'],
   &[data-side='left'] {
-    inset-block: 0;
+    inset-block: var(--_inset);
     inline-size: calc(100% - var(--ds-space-12));
   }
   &[data-side='right'] {
-    inset-inline-end: 0;
+    inset-inline-end: var(--_inset);
   }
   &[data-side='left'] {
-    inset-inline-start: 0;
+    inset-inline-start: var(--_inset);
   }
   &[data-side='right'][data-size='sm'],
   &[data-side='left'][data-size='sm'] {
@@ -69,7 +85,7 @@
   }
   &[data-side='right'][data-size='md'],
   &[data-side='left'][data-size='md'] {
-    max-inline-size: 28rem;
+    max-inline-size: 29rem;
   }
   &[data-side='right'][data-size='lg'],
   &[data-side='left'][data-size='lg'] {
@@ -78,14 +94,14 @@
 
   &[data-side='top'],
   &[data-side='bottom'] {
-    inset-inline: 0;
+    inset-inline: var(--_inset);
     block-size: auto;
   }
   &[data-side='top'] {
-    inset-block-start: 0;
+    inset-block-start: var(--_inset);
   }
   &[data-side='bottom'] {
-    inset-block-end: 0;
+    inset-block-end: var(--_inset);
   }
   &[data-side='top'][data-size='sm'],
   &[data-side='bottom'][data-size='sm'] {
@@ -99,13 +115,37 @@
   &[data-side='bottom'][data-size='lg'] {
     max-block-size: 80%;
   }
+
+  /* No see-through layer when the user asks for less transparency or a forced palette. */
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--ds-color-surface-card);
+    backdrop-filter: none;
+  }
+  @media (forced-colors: active) {
+    border-color: ButtonBorder;
+    background-color: Canvas;
+    color: CanvasText;
+    backdrop-filter: none;
+  }
 }
 
 .header {
   display: flex;
   align-items: flex-start;
   gap: var(--ds-space-3);
-  padding: var(--ds-space-5) var(--ds-space-5) var(--ds-space-3);
+  padding: var(--ds-space-6) var(--ds-space-6) var(--ds-space-3);
+}
+
+/* The round close button, top-right. */
+.close {
+  flex-shrink: 0;
+  margin-block-start: calc(-1 * var(--ds-space-1));
+
+  .header & {
+    --_bg: var(--ds-color-surface-muted);
+    --_fg: var(--ds-color-text-default);
+    --_hover: color-mix(in oklab, var(--ds-color-surface-muted) 88%, var(--ds-color-text-default));
+  }
 }
 
 .headerText {
@@ -118,33 +158,71 @@
 
 .title {
   margin: 0;
-  font-size: var(--ds-font-size-lg);
-  font-weight: var(--ds-font-weight-semibold);
-  line-height: var(--ds-font-line-height-tight);
+  font-size: var(--ds-type-section-size);
+  font-weight: var(--ds-type-section-weight);
+  line-height: var(--ds-type-section-line-height);
+  letter-spacing: calc(var(--ds-type-section-letter-spacing) * 1em);
   overflow-wrap: anywhere;
+
+  .sheet & {
+    font-size: var(--ds-type-title-size);
+    font-weight: var(--ds-type-title-weight);
+    line-height: var(--ds-type-title-line-height);
+    letter-spacing: calc(var(--ds-type-title-letter-spacing) * 1em);
+  }
 }
 
 .description {
   margin: 0;
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
 }
 
 .body {
   flex: 1;
   min-block-size: 0;
   overflow: auto;
-  padding: 0 var(--ds-space-5) var(--ds-space-5);
+  padding: var(--ds-space-2) var(--ds-space-6) var(--ds-space-6);
   font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
+
+  .sheet & {
+    padding-block-end: var(--ds-space-4);
+  }
 }
 
+/* Actions stay at the bottom while the body scrolls (the body is the only scroller). */
 .footer {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-3) var(--ds-space-5);
-  border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-default);
+  gap: calc(var(--ds-space-2) + var(--ds-space-0-5));
+  padding: var(--ds-space-4) var(--ds-space-6) var(--ds-space-6);
+}
+
+/* In a dialog footer the secondary (cancel) action is a muted pill instead of a raised one. */
+:is(.dialog .footer, .dialog .legacyFooter) [data-variant='secondary'] {
+  --_bg: var(--ds-color-action-secondary);
+  --_fg: var(--ds-color-action-on-secondary);
+  --_shadow: 0 0 transparent;
+  --_hover: color-mix(
+    in oklab,
+    var(--ds-color-action-secondary) 88%,
+    var(--ds-color-action-on-secondary)
+  );
+}
+
+/* A confirmation dialog's destructive action is solid; elsewhere danger buttons are tinted. */
+:is(.dialog .footer, .dialog .legacyFooter) [data-variant='danger'] {
+  --_bg: var(--ds-color-action-destructive);
+  --_fg: var(--ds-color-action-on-destructive);
+  --_hover: color-mix(
+    in oklab,
+    var(--ds-color-action-destructive) 88%,
+    var(--ds-color-text-default)
+  );
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -163,7 +241,7 @@
 .legacy {
   gap: var(--ds-space-4);
   overflow: auto;
-  padding: var(--ds-space-5);
+  padding: var(--ds-space-6);
 }
 
 .legacyHeader {
@@ -182,6 +260,12 @@
 
 .legacyClose {
   position: absolute;
-  inset-block-start: var(--ds-space-3);
-  inset-inline-end: var(--ds-space-3);
+  inset-block-start: var(--ds-space-5);
+  inset-inline-end: var(--ds-space-5);
+}
+
+.content .legacyClose {
+  --_bg: var(--ds-color-surface-muted);
+  --_fg: var(--ds-color-text-default);
+  --_hover: color-mix(in oklab, var(--ds-color-surface-muted) 88%, var(--ds-color-text-default));
 }

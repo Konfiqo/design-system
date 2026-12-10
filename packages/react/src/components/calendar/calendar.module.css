@@ -1,5 +1,5 @@
 .root {
-  --_cell: var(--ds-size-control-md);
+  --_cell: calc(var(--ds-size-control-sm) + var(--ds-space-1));
 
   inline-size: max-content;
   padding: var(--ds-space-1);
@@ -26,7 +26,7 @@
 }
 
 .captionLabel {
-  font-weight: var(--ds-font-weight-medium);
+  font-weight: var(--ds-font-weight-extrabold);
   text-transform: capitalize;
 }
 
@@ -47,7 +47,7 @@
   block-size: var(--_cell);
   padding: 0;
   border: 0;
-  border-radius: var(--ds-radius-md);
+  border-radius: var(--ds-radius-full);
   background: transparent;
   color: var(--ds-color-text-default);
   cursor: pointer;
@@ -57,8 +57,10 @@
     background-color: var(--ds-color-surface-muted);
   }
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 1px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-solid);
+    outline-offset: var(--ds-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--ds-focus-ring-offset) + var(--ds-focus-ring-width) + 3px)
+      var(--ds-color-focus-ring);
   }
   &[aria-disabled='true'] {
     opacity: var(--ds-opacity-disabled);
@@ -81,7 +83,7 @@
   block-size: var(--ds-space-8);
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-xs);
-  font-weight: var(--ds-font-weight-medium);
+  font-weight: var(--ds-font-weight-bold);
 }
 
 .day {
@@ -96,7 +98,7 @@
   block-size: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--ds-radius-md);
+  border-radius: var(--ds-radius-full);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -107,8 +109,10 @@
     background-color: var(--ds-color-surface-muted);
   }
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 1px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-solid);
+    outline-offset: var(--ds-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--ds-focus-ring-offset) + var(--ds-focus-ring-width) + 3px)
+      var(--ds-color-focus-ring);
   }
   &:disabled {
     cursor: not-allowed;
@@ -116,9 +120,8 @@
 }
 
 .today .dayButton {
-  font-weight: var(--ds-font-weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: var(--ds-font-weight-extrabold);
+  color: var(--ds-color-action-accent);
 }
 
 .outside {
@@ -142,17 +145,19 @@
 .selected:not(.rangeMiddle) .dayButton,
 .rangeStart .dayButton,
 .rangeEnd .dayButton {
-  background-color: var(--ds-color-action-primary);
-  color: var(--ds-color-action-on-primary);
+  background-color: var(--ds-color-action-accent);
+  color: var(--ds-color-action-on-accent);
 }
 
 .rangeStart {
-  border-start-start-radius: var(--ds-radius-md);
-  border-end-start-radius: var(--ds-radius-md);
+  border-start-start-radius: var(--ds-radius-full);
+  border-end-start-radius: var(--ds-radius-full);
+  background-color: var(--ds-color-surface-accent);
 }
 .rangeEnd {
-  border-start-end-radius: var(--ds-radius-md);
-  border-end-end-radius: var(--ds-radius-md);
+  border-start-end-radius: var(--ds-radius-full);
+  border-end-end-radius: var(--ds-radius-full);
+  background-color: var(--ds-color-surface-accent);
 }
 
 .hidden {

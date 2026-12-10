@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { buttonContract } from '@konfiqo/foundations';
-import { ArrowRight, Plus } from '@konfiqo/icons-react';
+import { ArrowRight, Filter, Plus } from '@konfiqo/icons-react';
+import { IconButton } from '../icon-button/icon-button.js';
 import { Button } from './button.js';
 
 const meta = {
@@ -46,6 +47,33 @@ export const States: Story = {
       <Button variant="outline" endIcon={ArrowRight}>
         Devam
       </Button>
+    </div>
+  ),
+};
+
+/** The identity board: primary (ink), secondary (raised), ghost, tinted danger, small, round icon. */
+export const Board: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <Button>Kaydet</Button>
+        <Button variant="secondary">Dışa aktar</Button>
+        <Button variant="ghost">Vazgeç</Button>
+        <Button variant="danger">Sil</Button>
+        <Button variant="accent" startIcon={Plus}>
+          Yeni seviye
+        </Button>
+        <Button variant="outline">Ayrıntılar</Button>
+      </div>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <Button size="sm">Küçük</Button>
+        <IconButton icon={Filter} label="Filtre" variant="secondary" />
+        <Button disabled>Pasif</Button>
+        <Button variant="secondary" loading>
+          Kaydediliyor
+        </Button>
+        <Button size="lg">Büyük</Button>
+      </div>
     </div>
   ),
 };

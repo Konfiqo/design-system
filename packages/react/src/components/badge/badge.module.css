@@ -5,16 +5,24 @@
 
   display: inline-flex;
   align-items: center;
-  gap: var(--ds-space-1);
+  gap: calc(var(--ds-space-1) + var(--ds-space-0-5));
   max-inline-size: 100%;
-  padding: var(--ds-space-0-5) var(--ds-space-2);
+  min-block-size: calc(var(--ds-space-6) + var(--ds-space-0-5));
+  padding: 0 calc(var(--ds-space-2) + var(--ds-space-0-5));
   border: var(--ds-border-width-thin) solid transparent;
-  border-radius: var(--ds-radius-full);
+  border-radius: var(--ds-radius-pill);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-xs);
-  font-weight: var(--ds-font-weight-medium);
+  font-weight: var(--ds-font-weight-bold);
   line-height: var(--ds-font-line-height-tight);
   white-space: nowrap;
+
+  /* An optional leading glyph (icon) passed as a child. */
+  & > svg {
+    flex-shrink: 0;
+    inline-size: var(--ds-icon-size-xs);
+    block-size: var(--ds-icon-size-xs);
+  }
 
   &[data-tone='info'] {
     --_fg: var(--ds-color-status-info-text);

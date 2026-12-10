@@ -18,6 +18,37 @@ export const WithError: Story = { args: { error: 'Geçerli bir e-posta adresi gi
 export const Required: Story = { args: { required: true } };
 export const Disabled: Story = { args: { disabled: true } };
 
+/** The form board: muted fills, help text under the field, a tinted invalid state. */
+export const Board: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 14, maxWidth: 420 }}>
+      <Field label="Seviye adı">
+        <Input defaultValue="Gümüş" />
+      </Field>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <Field label="Eşik puanı">
+          <Input defaultValue="1.000" inputMode="numeric" endAdornment="puan" />
+        </Field>
+        <Field label="Para birimi">
+          <NativeSelect
+            defaultValue="try"
+            options={[
+              { value: 'try', label: 'TRY' },
+              { value: 'eur', label: 'EUR' },
+            ]}
+          />
+        </Field>
+      </div>
+      <Field label="Geçerlilik (ay)" description="Kazanılan puanın kaç ay geçerli olacağı.">
+        <Input placeholder="Boş bırakılırsa puan sona ermez" />
+      </Field>
+      <Field label="Kod" error="Kod yalnızca küçük harf, rakam ve tire içerebilir.">
+        <Input defaultValue="gümüş" />
+      </Field>
+    </div>
+  ),
+};
+
 export const Controls: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 16, maxWidth: 360 }}>

@@ -21,11 +21,25 @@ describe('@konfiqo/tokens artifacts', () => {
 
   it('defines the overlay scrim and shell sizes', () => {
     const t = tokens as unknown as Record<'shared' | 'light' | 'dark', Record<string, string>>;
-    expect(t.light['--ds-color-overlay-scrim']).toBe('oklch(0.145 0 0 / 50%)');
-    expect(t.dark['--ds-color-overlay-scrim']).toBe('oklch(0.145 0 0 / 70%)');
+    expect(t.light['--ds-color-overlay-scrim']).toBe('rgba(15, 23, 38, 0.18)');
+    expect(t.dark['--ds-color-overlay-scrim']).toBe('rgba(5, 8, 14, 0.55)');
     expect(t.shared['--ds-size-shell-sidebar']).toBe('16rem');
-    expect(t.shared['--ds-size-shell-sidebar-collapsed']).toBe('3rem');
+    expect(t.shared['--ds-size-shell-sidebar-collapsed']).toBe('5.25rem');
     expect(t.shared['--ds-size-shell-topbar']).toBe('3.5rem');
+  });
+
+  it('defines the identity E base: canvas, glass, ambient, radius scale, Manrope', () => {
+    const t = tokens as unknown as Record<'shared' | 'light' | 'dark', Record<string, string>>;
+    expect(t.shared['--ds-font-family-sans']).toMatch(/^Manrope,/);
+    expect(t.shared['--ds-radius-base']).toBe('0.875rem');
+    expect(t.shared['--ds-radius-card']).toBe('1.5rem');
+    expect(t.shared['--ds-radius-layer']).toBe('1.75rem');
+    expect(t.light['--ds-color-surface-canvas']).toBe('#e8ecf2');
+    expect(t.dark['--ds-color-surface-canvas']).toBe('#0b0f18');
+    expect(t.light['--ds-color-surface-glass']).toBe('rgba(255, 255, 255, 0.62)');
+    expect(t.dark['--ds-color-surface-glass']).toBe('rgba(22, 28, 42, 0.6)');
+    expect(t.light['--ds-color-ambient-1']).toBe('#c9d3ff');
+    expect(t.dark['--ds-color-ambient-2']).toBe('#0f5a4f');
   });
 
   it('ships the default preset first', () => {

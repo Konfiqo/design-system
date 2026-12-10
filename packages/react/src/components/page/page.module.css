@@ -1,4 +1,5 @@
 .root {
+  box-sizing: border-box;
   inline-size: 100%;
   margin-inline: auto;
   padding: var(--ds-space-6);
@@ -34,15 +35,16 @@
   flex-direction: column;
   flex-shrink: 0;
   gap: var(--ds-space-2);
-  margin-block-end: var(--ds-space-6);
+  margin-block-end: var(--ds-space-5);
+  padding-block-start: var(--ds-space-2);
 }
 
 .headerRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-4);
 }
 
 .headerText {
@@ -52,14 +54,30 @@
   min-inline-size: 0;
 }
 
+/* The section the page belongs to, above the title. */
+.eyebrow {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-family-sans);
+  font-size: calc(var(--ds-font-size-sm) - 1px);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-height-tight);
+}
+
+/* The display title. */
 .title {
   margin: 0;
   color: var(--ds-color-text-default);
   font-family: var(--ds-font-family-sans);
-  font-size: var(--ds-font-size-2xl);
-  font-weight: var(--ds-font-weight-semibold);
-  line-height: var(--ds-font-line-height-tight);
+  font-size: var(--ds-type-display-size);
+  font-weight: var(--ds-type-display-weight);
+  line-height: var(--ds-type-display-line-height);
+  letter-spacing: calc(var(--ds-type-display-letter-spacing) * 1em);
   overflow-wrap: anywhere;
+
+  @media (max-width: 767.98px) {
+    font-size: var(--ds-type-title-size);
+  }
 }
 
 .description {
@@ -72,7 +90,8 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ds-space-2);
+  align-items: center;
+  gap: calc(var(--ds-space-2) + var(--ds-space-0-5));
 }
 
 .body {

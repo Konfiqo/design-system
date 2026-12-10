@@ -2,8 +2,10 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  border: var(--ds-border-width-thin) solid var(--ds-color-border-default);
-  border-radius: var(--ds-radius-lg);
+  /* Transparent border: the shadow draws the edge (dark mode's shadow carries a hairline ring);
+     forced-colors modes paint it. */
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-card);
   background-color: var(--ds-color-surface-card);
   color: var(--ds-color-text-on-card);
   box-shadow: var(--ds-shadow-card);
@@ -15,7 +17,7 @@
     --_pad: var(--ds-space-3);
   }
   &[data-padding='md'] {
-    --_pad: var(--ds-space-5);
+    --_pad: calc(var(--ds-space-5) + var(--ds-space-0-5));
   }
   &[data-padding='lg'] {
     --_pad: var(--ds-space-8);
@@ -40,9 +42,10 @@
 .title {
   margin: 0;
   font-family: var(--ds-font-family-sans);
-  font-size: var(--ds-font-size-base);
-  font-weight: var(--ds-font-weight-semibold);
-  line-height: var(--ds-font-line-height-tight);
+  font-size: var(--ds-type-section-size);
+  font-weight: var(--ds-type-section-weight);
+  line-height: var(--ds-type-section-line-height);
+  letter-spacing: calc(var(--ds-type-section-letter-spacing) * 1em);
   overflow-wrap: anywhere;
 }
 

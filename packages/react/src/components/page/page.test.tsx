@@ -28,6 +28,19 @@ describe('Page', () => {
     expect(screen.getByText('liste')).toBeTruthy();
   });
 
+  it('renders the eyebrow above the title when given, and nothing extra without it', () => {
+    const { container, rerender } = render(<PageHeader eyebrow="Sadakat" title="Seviyeler" />);
+    const title = screen.getByRole('heading', { level: 1, name: 'Seviyeler' });
+    const eyebrow = screen.getByText('Sadakat');
+    expect(eyebrow.tagName).toBe('P');
+    expect(eyebrow.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The eyebrow is not part of the heading's accessible name.
+    expect(title.textContent).toBe('Seviyeler');
+    rerender(<PageHeader title="Seviyeler" />);
+    expect(screen.queryByText('Sadakat')).toBeNull();
+    expect(container.querySelectorAll('p')).toHaveLength(0);
+  });
+
   it('never renders a main landmark', () => {
     render(
       <Page>

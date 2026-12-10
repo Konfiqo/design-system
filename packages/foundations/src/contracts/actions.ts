@@ -1,6 +1,6 @@
 import { defineContract } from '../contract.js';
 
-const VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'danger', 'link'] as const;
+const VARIANTS = ['primary', 'accent', 'secondary', 'outline', 'ghost', 'danger', 'link'] as const;
 const SIZES = ['md', 'sm', 'lg'] as const;
 
 export const buttonContract = defineContract({
@@ -10,7 +10,8 @@ export const buttonContract = defineContract({
     variant: {
       values: VARIANTS,
       default: 'primary',
-      description: 'Emphasis; `danger` for destructive actions.',
+      description:
+        'Emphasis: `primary` (ink) for the main action, `accent` for a highlighted creation action, `danger` for destructive actions.',
     },
     size: { values: SIZES, default: 'md', description: 'Height from the control-size tokens.' },
     loading: {

@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { ChevronDown, Search } from '@konfiqo/icons-react';
 import { Badge } from '../badge/badge.js';
+import { Button } from '../button/button.js';
+import { Card } from '../card/card.js';
+import { Input } from '../input/input.js';
 import {
   Table,
   TableBody,
@@ -54,4 +58,58 @@ export const Default: Story = {
     </Table>
   ),
 };
+/** In a card: toolbar (search + filter) in one row, the table, a pagination footer. */
+export const InCard: Story = {
+  render: (args) => (
+    <Card padding="none" style={{ overflow: 'hidden', maxWidth: 640 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 22px' }}>
+        <strong>Siparişler</strong>
+        <div style={{ marginInlineStart: 'auto', inlineSize: 200 }}>
+          <Input
+            size="sm"
+            aria-label="Ara"
+            placeholder="Ara"
+            startAdornment={<Search size={16} />}
+          />
+        </div>
+        <Button variant="secondary" size="sm" endIcon={ChevronDown}>
+          Durum
+        </Button>
+      </div>
+      <Table {...args}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>No</TableHead>
+            <TableHead>Müşteri</TableHead>
+            <TableHead align="end">Tutar</TableHead>
+            <TableHead>Durum</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r, i) => (
+            <TableRow key={r.id} selected={i === 1}>
+              <TableCell style={{ fontWeight: 700 }}>{r.id}</TableCell>
+              <TableCell>{r.customer}</TableCell>
+              <TableCell numeric>{r.total}</TableCell>
+              <TableCell>
+                <Badge tone={r.status === 'Ödendi' ? 'success' : 'warning'}>{r.status}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <div
+        style={{
+          display: 'flex',
+          padding: '14px 22px',
+          borderBlockStart: '1px solid var(--ds-color-border-default)',
+          color: 'var(--ds-color-text-muted)',
+        }}
+      >
+        1–3 / 3<span style={{ marginInlineStart: 'auto' }}>Sayfa 1 / 1</span>
+      </div>
+    </Card>
+  ),
+};
+
 export const Compact: Story = { ...Default, args: { density: 'compact', striped: true } };

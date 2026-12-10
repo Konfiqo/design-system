@@ -62,8 +62,9 @@ const legacyDefault = JSON.parse(
   ),
 ) as { root: Record<string, string>; light: Record<string, string>; dark: Record<string, string> };
 
-// Values M2 changed for contrast in each preset; conversion applies them to rows that still hold
-// the old preset value (user decision 2026-12-08).
+// Values changed in each preset since the legacy themes: M2 contrast corrections (user decision
+// 2026-12-08) and visual identity E (2026-12-10). Conversion applies them to rows that still hold
+// the old preset value, so untouched rows get the new look and customised values are kept.
 const contrastCorrections = (
   JSON.parse(
     await readFile(
@@ -129,8 +130,8 @@ await writeFile(
     "/** backoffice globals.css before any tenant theme: `root` (both modes) and each mode's variables. */",
     `export const LEGACY_DEFAULT: Readonly<{ root: Readonly<Record<string, string>>; light: Readonly<Record<string, string>>; dark: Readonly<Record<string, string>> }> = ${json(legacyDefault)};`,
     '',
-    '/** Preset values changed for WCAG AA: applied to legacy rows that still hold the old value. */',
-    `export const CONTRAST_CORRECTIONS: readonly { readonly preset: string; readonly mode: 'light' | 'dark'; readonly variable: string; readonly legacy: string; readonly corrected: string }[] = ${json(contrastCorrections)};`,
+    '/** Preset values changed since the legacy themes (WCAG AA corrections, identity E): applied to legacy rows that still hold the old value. */',
+    `export const LEGACY_VALUE_CHANGES: readonly { readonly preset: string; readonly mode: 'light' | 'dark'; readonly variable: string; readonly legacy: string; readonly corrected: string; readonly reason: 'contrast' | 'identity-e' }[] = ${json(contrastCorrections)};`,
     '',
     '/** The theme for React Native, nested by token path. */',
     `export type NativeTheme = ${printType(typeTree, '')};`,

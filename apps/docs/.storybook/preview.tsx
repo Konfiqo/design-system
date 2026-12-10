@@ -23,10 +23,12 @@ function ThemeFrame({ preset, mode, locale, children }: FrameProps) {
     }
     style.textContent = toCss(presetTokens(preset));
     document.documentElement.classList.toggle('dark', mode === 'dark');
+    // Uppercase labels need the document language (Turkish dotted capital İ).
+    document.documentElement.lang = locale;
     document.body.style.background = 'var(--ds-color-surface-canvas)';
     document.body.style.color = 'var(--ds-color-text-default)';
     document.body.style.fontFamily = 'var(--ds-font-family-sans)';
-  }, [preset, mode]);
+  }, [preset, mode, locale]);
   return <DesignSystemProvider locale={locale}>{children}</DesignSystemProvider>;
 }
 

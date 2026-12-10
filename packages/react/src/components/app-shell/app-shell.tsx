@@ -19,8 +19,10 @@ export interface AppShellProps extends ComponentPropsWithRef<'div'> {
 }
 
 /**
- * Sidebar, top bar and the page's <main>. The document scrolls the page and the sidebar scrolls on
- * its own; give `html` and `body` `min-height: 100%` so the background covers the whole scroll.
+ * Sidebar, top bar and the page's <main>, over a fixed, non-scrolling layer of ambient colour
+ * fields (hidden for reduced transparency and forced colours). The document scrolls the page and
+ * the sidebar scrolls on its own; give `html` and `body` `min-height: 100%` so the background
+ * covers the whole scroll.
  */
 export function AppShell({ sidebar, topBar, children, className, ...rest }: AppShellProps) {
   const isMobile = useIsMobile();
@@ -41,6 +43,7 @@ export function AppShell({ sidebar, topBar, children, className, ...rest }: AppS
         data-collapsed={collapsed && !isMobile ? '' : undefined}
         data-no-topbar={topBar == null ? '' : undefined}
       >
+        <div className={styles.ambient} aria-hidden="true" data-ambient="" />
         {sidebar}
         <div className={styles.column}>
           {topBar}

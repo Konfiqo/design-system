@@ -4,11 +4,12 @@
   animation: pulse 1.6s ease-in-out infinite;
 
   &[data-shape='rect'] {
-    border-radius: var(--ds-radius-md);
+    border-radius: var(--ds-radius-control);
     block-size: var(--ds-space-4);
   }
+  /* Text lines are pill bars. */
   &[data-shape='text'] {
-    border-radius: var(--ds-radius-sm);
+    border-radius: var(--ds-radius-pill);
     block-size: 1em;
   }
   &[data-shape='circle'] {

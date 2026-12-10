@@ -52,17 +52,22 @@ throws `ThemeError` with `issues`. The ESM and CJS builds are separate copies, s
 `error.name === 'ThemeError'` rather than `instanceof` when both may be loaded. Preset data and
 resolved themes are deeply frozen.
 
-| Step            | Effect                                                                                                                                                          |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| preset          | `presetTokens(preset)`                                                                                                                                          |
-| `brand.neutral` | surfaces, text, borders, secondary action and sidebar take the chosen neutral ramp (same lightness as the base neutrals)                                        |
-| `brand.primary` | action primary = the input (light) / ramp 400 (dark); readable on-primary; focus and sidebar ring = ramp 500 / 400; sidebar primary; accent pairs from the ramp |
-| `brand.accent`  | accent surfaces and their text from the accent ramp                                                                                                             |
-| `typography`    | `font.family.sans` / `font.family.mono` with system fallbacks                                                                                                   |
-| `shape.radius`  | `radius.base` = `radius.none` … `radius.lg`; `full` = `radius.2xl` (1rem)                                                                                       |
-| `density`       | `compact`: `size.control.*` × 0.875                                                                                                                             |
-| `motion.level`  | `none`: durations `0ms`, no hover lift; `subtle`: no hover lift                                                                                                 |
-| `overrides`     | applied last                                                                                                                                                    |
+| Step            | Effect                                                                                                                                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| preset          | `presetTokens(preset)`                                                                                                                                                                                                        |
+| `brand.neutral` | surfaces (incl. glass), text, borders, secondary action and sidebar take the chosen neutral at the identity E lightness of each role; ambient fields refit                                                                    |
+| `brand.primary` | action primary and accent = the input (light) / ramp 400 (dark); readable on-primary; focus ring = ramp 500 / 400 at 35 % / 50 %; tinted button shadow; accent pairs; `color.ambient.1` (and `.2` at +150° without an accent) |
+| `brand.accent`  | accent surfaces and their text from the accent ramp; `color.ambient.2` from the accent hue                                                                                                                                    |
+| `typography`    | `font.family.sans` / `font.family.mono` with system fallbacks                                                                                                                                                                 |
+| `shape.radius`  | `radius.base` = `radius.none` … `radius.lg`; `full` = `radius.2xl` (1rem); component radii scale with it (also after a `radius.base` override)                                                                                |
+| `density`       | `compact`: `size.control.*` × 0.875                                                                                                                                                                                           |
+| `motion.level`  | `none`: durations `0ms`, no hover lift; `subtle`: no hover lift                                                                                                                                                               |
+| `overrides`     | applied last                                                                                                                                                                                                                  |
+
+**Ambient fields.** A brand colour gives the fields its hue only: lightness and a chroma ceiling
+are fixed per canvas tone (light canvas: L 0.874 / 0.921, C ≤ 0.062 / 0.044; dark canvas: L
+0.389 / 0.422, C ≤ 0.08 / 0.071), then the field moves toward the canvas lightness until body
+and muted text over it (at `ambient.opacity`) reach AA. Any primary gives a calm field.
 
 ## Outputs
 
@@ -103,11 +108,19 @@ Themes stored before theme documents (one column per CSS variable) convert with
   preset does not already reproduce;
 - values are compared parsed (`#FFF` equals `rgb(255, 255, 255)`); CSS named colors, legal in the
   old CSS, become hex;
-- where the row still holds a preset value that was corrected for WCAG AA, the corrected value is
-  used; any value the tenant chose stays as it was;
+- where the row still holds a preset value that changed since (a WCAG AA correction, or the
+  identity E restyle: canvas, surfaces, statuses, shape, elevation, chart colours), the new value
+  is used, so an untouched row gets the current look; any value the tenant chose stays as it was;
+- on a row with its own primary, brand-derived variables it did not change (focus ring, accent and
+  sidebar colours, dark primary) are left to `brand.primary` instead of taking the default's blue
+  identity-E accents;
+- the old default font `Inter` (stored by every untouched row) takes the preset font (Manrope in
+  `default`); any other allowlisted font is kept;
 - `notes` lists what could not be carried over (`lossy: true` changes what tenants see; a font
-  outside the allowlist is `lossy: false`). `lossless` is true when
-  `compareLegacyConversion(theme, document)` is empty.
+  outside the allowlist is `lossy: false`), and every contrast pair that fails AA in the result but
+  passes in the preset (`/contrast/<mode>/<text>/<surface>`, `lossy: true`): a kept tenant text
+  colour can fall below AA over the new canvas or ambient fields. `lossless` is true when
+  `compareLegacyConversion(theme, document)` is empty and there is no lossy note.
 
 `legacyThemeVariables(theme, mode)` is what the backoffice shows for a legacy row (its
 `globals.css` defaults plus the injected tenant theme), the reference those comparisons use.

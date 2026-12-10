@@ -1,12 +1,28 @@
 .content {
   z-index: var(--ds-z-index-tooltip);
   max-inline-size: 20rem;
-  padding: var(--ds-space-1) var(--ds-space-2);
-  border-radius: var(--ds-radius-sm);
-  background-color: var(--ds-color-text-default);
-  color: var(--ds-color-surface-canvas);
+  padding: var(--ds-space-1-5) calc(var(--ds-space-2) + var(--ds-space-0-5));
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-glass);
+  border-radius: var(--ds-radius-item);
+  background-color: var(--ds-color-surface-glass-strong);
+  color: var(--ds-color-text-on-popover);
+  backdrop-filter: blur(var(--ds-glass-blur-strong));
+  box-shadow: var(--ds-shadow-raised);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-semibold);
   line-height: var(--ds-font-line-height-normal);
   overflow-wrap: anywhere;
+
+  /* No see-through layer when the user asks for less transparency or a forced palette. */
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--ds-color-surface-card);
+    backdrop-filter: none;
+  }
+  @media (forced-colors: active) {
+    border-color: ButtonBorder;
+    background-color: Canvas;
+    color: CanvasText;
+    backdrop-filter: none;
+  }
 }

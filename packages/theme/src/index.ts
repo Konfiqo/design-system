@@ -33,6 +33,7 @@ export { validateThemeDocument, type ValidationResult } from './document/validat
 export { resolveTheme, ThemeError, type ResolvedTheme } from './resolve/resolve.js';
 export {
   BODY_TEXT_RATIO,
+  NON_TEXT_RATIO,
   checkContrast,
   CONTRAST_PAIRS,
   newContrastFailures,

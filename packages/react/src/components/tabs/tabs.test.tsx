@@ -40,6 +40,13 @@ describe('Tabs', () => {
     expect(screen.getByRole('tabpanel').textContent).toBe('Kullanıcı içerik');
   });
 
+  it('defaults to the segmented pill track; line is opt-in', () => {
+    render(<Sample />);
+    expect(screen.getByRole('tablist').dataset['variant']).toBe('pill');
+    expect(tabsContract.props.variant.default).toBe('pill');
+    expect(tabsContract.props.variant.values).toContain('line');
+  });
+
   it.each(tabsContract.props.variant.values)('list variant %s', (variant) => {
     render(<Sample variant={variant} />);
     expect(screen.getByRole('tablist').dataset['variant']).toBe(variant);

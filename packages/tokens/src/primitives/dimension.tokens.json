@@ -124,6 +124,24 @@
         "unit": "rem"
       }
     },
+    "3xl": {
+      "$value": {
+        "value": 1.125,
+        "unit": "rem"
+      }
+    },
+    "4xl": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    },
+    "5xl": {
+      "$value": {
+        "value": 1.75,
+        "unit": "rem"
+      }
+    },
     "full": {
       "$value": {
         "value": 9999,
@@ -151,7 +169,7 @@
   "size": {
     "control": {
       "$type": "dimension",
-      "$description": "Control heights (buttons, inputs) at comfortable density.",
+      "$description": "Control heights at comfortable density: buttons sm 32 / md 40 / lg 44px; fields add 4px (36 / 44 / 48).",
       "sm": {
         "$value": {
           "value": 2,
@@ -160,20 +178,20 @@
       },
       "md": {
         "$value": {
-          "value": 2.25,
+          "value": 2.5,
           "unit": "rem"
         }
       },
       "lg": {
         "$value": {
-          "value": 2.5,
+          "value": 2.75,
           "unit": "rem"
         }
       }
     },
     "shell": {
       "$type": "dimension",
-      "$description": "App shell: sidebar widths and top bar height.",
+      "$description": "App shell: sidebar column widths (the floating panel plus its inset from the viewport edge) and top bar height.",
       "sidebar": {
         "$value": {
           "value": 16,
@@ -182,7 +200,7 @@
       },
       "sidebar-collapsed": {
         "$value": {
-          "value": 3,
+          "value": 5.25,
           "unit": "rem"
         }
       },
@@ -191,6 +209,34 @@
           "value": 3.5,
           "unit": "rem"
         }
+      }
+    }
+  },
+  "blur": {
+    "$type": "dimension",
+    "$description": "Blur radii for backdrop-filter and filter.",
+    "sm": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "3xl": {
+      "$value": {
+        "value": 120,
+        "unit": "px"
       }
     }
   }

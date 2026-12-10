@@ -118,7 +118,12 @@ export function ModalFrame({
             </div>
             {dismissible ? (
               <DialogPrimitive.Close asChild>
-                <IconButton icon={X} label={messages.close} variant="ghost" size="sm" />
+                <IconButton
+                  icon={X}
+                  label={messages.close}
+                  variant="ghost"
+                  className={styles.close}
+                />
               </DialogPrimitive.Close>
             ) : null}
           </div>

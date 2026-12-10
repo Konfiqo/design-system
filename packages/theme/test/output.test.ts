@@ -38,7 +38,7 @@ describe('toCssVariables', () => {
   it('holds --ds-* and legacy variables with resolved values, never var()', () => {
     const vars = toCssVariables(theme('default', { brand: { primary: '#4f46e5' } }), 'dark');
     expect(vars['--primary']).toBe(vars['--ds-color-action-primary']);
-    expect(vars['--radius']).toBe('0.625rem');
+    expect(vars['--radius']).toBe('0.875rem');
     expect(Object.values(vars).some((v) => v.includes('var('))).toBe(false);
     expect(vars['--ds-color-neutral-0']).toBe('oklch(1 0 0)');
   });
@@ -51,21 +51,23 @@ describe('toNativeTheme', () => {
   );
 
   it('nests by token path with React Native value forms', () => {
-    expect(native.color.surface.canvas).toBe('#ffffff');
+    expect(native.color.surface.canvas).toBe('#e8ecf2');
     expect(native.color.border.default).toMatch(/^#[0-9a-f]{6}$/);
-    expect(native.radius.base).toBe(10);
+    expect(native.radius.base).toBe(14);
+    expect(native.radius.card).toBe(24);
     expect(native.motion.duration.base).toBe(200);
     expect(native.motion.easing.standard).toEqual([0.2, 0, 0, 1]);
-    expect(native.font.family.sans).toBe('Inter');
+    expect(native.font.family.sans).toBe('Manrope');
     expect(native.shadow.card).toEqual([
-      { color: 'rgba(0, 0, 0, 0.08)', offset: { width: 0, height: 1 }, radius: 3, spread: 0 },
-      { color: 'rgba(0, 0, 0, 0.04)', offset: { width: 0, height: 1 }, radius: 2, spread: 0 },
+      { color: 'rgba(15, 23, 38, 0.04)', offset: { width: 0, height: 1 }, radius: 0, spread: 0 },
+      { color: 'rgba(15, 23, 38, 0.06)', offset: { width: 0, height: 16 }, radius: 40, spread: 0 },
     ]);
   });
 
   it('dark translucent colors become rgba()', () => {
     const dark = toNativeTheme(theme(), 'dark');
-    expect(dark.color.border.default).toBe('rgba(255, 255, 255, 0.1)');
+    expect(dark.color.border.default).toBe('rgba(255, 255, 255, 0.06)');
+    expect(dark.color.surface.glass).toBe('rgba(22, 28, 42, 0.6)');
   });
 
   it('every number is finite and every color is RN-compatible', () => {

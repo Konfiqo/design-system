@@ -3,7 +3,7 @@
     "family": {
       "$type": "fontFamily",
       "sans": {
-        "$value": ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+        "$value": ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       "mono": {
         "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
@@ -52,6 +52,12 @@
           "value": 1.875,
           "unit": "rem"
         }
+      },
+      "4xl": {
+        "$value": {
+          "value": 2.125,
+          "unit": "rem"
+        }
       }
     },
     "weight": {
@@ -67,6 +73,9 @@
       },
       "bold": {
         "$value": 700
+      },
+      "extrabold": {
+        "$value": 800
       }
     },
     "line-height": {
@@ -79,6 +88,22 @@
       },
       "relaxed": {
         "$value": 1.625
+      }
+    },
+    "letter-spacing": {
+      "$type": "number",
+      "$description": "Letter spacing in em (multiply by 1em in CSS: calc(var(...) * 1em)). DTCG dimensions have no em unit.",
+      "tighter": {
+        "$value": -0.03
+      },
+      "tight": {
+        "$value": -0.02
+      },
+      "normal": {
+        "$value": 0
+      },
+      "wide": {
+        "$value": 0.06
       }
     }
   }

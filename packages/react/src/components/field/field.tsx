@@ -80,12 +80,12 @@ function LabelledField({
       <Label id={labelId} htmlFor={id} required={required}>
         {label}
       </Label>
+      <FieldContext.Provider value={value}>{children}</FieldContext.Provider>
       {description ? (
         <p id={descriptionId} className={styles.description}>
           {description}
         </p>
       ) : null}
-      <FieldContext.Provider value={value}>{children}</FieldContext.Provider>
       {error ? (
         <p id={errorId} role="alert" className={styles.error}>
           {error}

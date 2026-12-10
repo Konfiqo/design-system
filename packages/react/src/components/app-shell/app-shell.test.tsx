@@ -85,6 +85,17 @@ describe('AppShell', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Panel' })).toBeTruthy();
   });
 
+  it('renders one hidden, fixed ambient layer behind the shell', () => {
+    const { container } = render(<Shell />);
+    const layers = container.querySelectorAll('[data-ambient]');
+    expect(layers).toHaveLength(1);
+    expect(layers[0]?.getAttribute('aria-hidden')).toBe('true');
+    expect(layers[0]?.childElementCount).toBe(0);
+    const css = readFileSync(join(srcDir, 'components/app-shell/app-shell.module.css'), 'utf8');
+    expect(css).toMatch(/\.ambient \{\s*position: fixed;/);
+    expect(css).toContain('@media (prefers-reduced-transparency: reduce), (forced-colors: active)');
+  });
+
   it('renders no banner when topBar is omitted', () => {
     const { container } = render(<AppShell sidebar={<Sidebar label="Ana menü" />}>x</AppShell>);
     expect(screen.queryByRole('banner')).toBeNull();

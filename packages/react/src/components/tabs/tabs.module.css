@@ -4,13 +4,16 @@
   overflow-x: auto;
 
   &[data-variant='line'] {
-    gap: var(--ds-space-4);
+    gap: var(--ds-space-5);
     border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-default);
   }
+  /* Segmented pill track; the selected tab is a raised card-coloured pill. */
   &[data-variant='pill'] {
+    box-sizing: border-box;
     display: inline-flex;
+    max-inline-size: 100%;
     padding: var(--ds-space-1);
-    border-radius: var(--ds-radius-md);
+    border-radius: var(--ds-radius-pill);
     background-color: var(--ds-color-surface-muted);
   }
 }
@@ -19,22 +22,31 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1-5);
-  padding: var(--ds-space-2) var(--ds-space-1);
+  padding: var(--ds-space-2) var(--ds-space-0-5);
   border: 0;
   background: transparent;
-  color: var(--ds-color-text-muted);
+  color: var(--ds-color-text-secondary);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-sm);
-  font-weight: var(--ds-font-weight-medium);
+  font-weight: var(--ds-font-weight-semibold);
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 
   &:hover {
     color: var(--ds-color-text-default);
   }
+  &[data-state='active'] {
+    color: var(--ds-color-text-default);
+    font-weight: var(--ds-font-weight-bold);
+  }
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-solid);
+    outline-offset: var(--ds-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--ds-focus-ring-offset) + var(--ds-focus-ring-width) + 3px)
+      var(--ds-color-focus-ring);
   }
   &:disabled {
     opacity: var(--ds-opacity-disabled);
@@ -43,22 +55,30 @@
 
   .list[data-variant='line'] & {
     margin-block-end: calc(-1 * var(--ds-border-width-thin));
-    border-block-end: 2px solid transparent;
+    border-block-end: var(--ds-border-width-thick) solid transparent;
 
     &[data-state='active'] {
-      border-block-end-color: var(--ds-color-action-primary);
-      color: var(--ds-color-text-default);
+      border-block-end-color: var(--ds-color-action-accent);
     }
   }
 
   .list[data-variant='pill'] & {
-    padding: var(--ds-space-1-5) var(--ds-space-3);
-    border-radius: var(--ds-radius-sm);
+    block-size: calc(var(--ds-size-control-sm) + var(--ds-space-0-5));
+    padding: 0 calc(var(--ds-space-3) + var(--ds-space-0-5));
+    border-radius: var(--ds-radius-pill);
 
+    &:hover:not([data-state='active'], :disabled) {
+      background-color: color-mix(in oklab, var(--ds-color-text-default) 5%, transparent);
+    }
     &[data-state='active'] {
       background-color: var(--ds-color-surface-card);
       color: var(--ds-color-text-on-card);
-      box-shadow: var(--ds-shadow-card);
+      box-shadow: var(--ds-shadow-control);
+    }
+    @media (forced-colors: active) {
+      &[data-state='active'] {
+        outline: var(--ds-border-width-thick) solid Highlight;
+      }
     }
   }
 }
@@ -67,7 +87,9 @@
   padding-block-start: var(--ds-space-4);
 
   &:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-solid);
+    outline-offset: var(--ds-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--ds-focus-ring-offset) + var(--ds-focus-ring-width) + 3px)
+      var(--ds-color-focus-ring);
   }
 }

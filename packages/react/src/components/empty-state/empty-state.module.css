@@ -2,8 +2,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-12) var(--ds-space-6);
+  gap: calc(var(--ds-space-2) + var(--ds-space-0-5));
+  padding: var(--ds-space-10) var(--ds-space-6);
+  border-radius: var(--ds-radius-card);
+  background-color: var(--ds-color-surface-subtle);
   text-align: center;
 
   &[data-size='sm'] {
@@ -12,14 +14,26 @@
   }
 }
 
-.icon {
-  color: var(--ds-color-text-muted);
-  inline-size: var(--ds-space-10);
-  block-size: var(--ds-space-10);
+/* A soft tile in the ambient colours behind the icon. */
+.icon,
+.legacyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: calc(var(--ds-space-12) + var(--ds-space-2));
+  block-size: calc(var(--ds-space-12) + var(--ds-space-2));
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-popover);
+  background-image: linear-gradient(140deg, var(--ds-color-ambient-1), var(--ds-color-ambient-2));
+  color: var(--ds-color-text-secondary);
 
   .root[data-size='sm'] & {
-    inline-size: var(--ds-icon-size-lg);
-    block-size: var(--ds-icon-size-lg);
+    inline-size: var(--ds-space-10);
+    block-size: var(--ds-space-10);
+    padding: var(--ds-space-2);
+    border-radius: var(--ds-radius-control);
   }
 }
 
@@ -27,33 +41,32 @@
   margin: 0;
   color: var(--ds-color-text-default);
   font-family: var(--ds-font-family-sans);
-  font-size: var(--ds-font-size-lg);
-  font-weight: var(--ds-font-weight-semibold);
+  font-size: var(--ds-font-size-base);
+  font-weight: var(--ds-font-weight-extrabold);
+  line-height: var(--ds-font-line-height-tight);
 
   .root[data-size='sm'] & {
-    font-size: var(--ds-font-size-base);
+    font-size: var(--ds-font-size-sm);
   }
 }
 
 .description {
-  max-inline-size: 28rem;
+  max-inline-size: 22rem;
   margin: 0;
   color: var(--ds-color-text-muted);
   font-family: var(--ds-font-family-sans);
   font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
 }
 
 .action {
-  margin-block-start: var(--ds-space-2);
+  margin-block-start: var(--ds-space-1);
 }
 
 /* Legacy (@konfiqo/ui) EmptyIcon: a wrapper around the caller's svg. */
 .legacyIcon {
-  display: flex;
-  color: var(--ds-color-text-muted);
-
   & > svg {
-    inline-size: var(--ds-space-10);
-    block-size: var(--ds-space-10);
+    inline-size: 100%;
+    block-size: 100%;
   }
 }

@@ -3,11 +3,14 @@
   --ds-shell-topbar-height: var(--ds-size-shell-topbar);
   --ds-shell-viewport-height: 100dvh;
 
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: var(--ds-shell-sidebar-width) minmax(0, 1fr);
   min-block-size: 100%;
   background-color: var(--ds-color-surface-canvas);
   color: var(--ds-color-text-default);
+  font-family: var(--ds-font-family-sans);
 
   &[data-no-topbar] {
     --ds-shell-topbar-height: 0px;
@@ -19,6 +22,45 @@
 
   @media (max-width: 767.98px) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * The ambient fields: two large blurred colour fields on a fixed layer behind the shell. It never
+ * scrolls and never takes pointer events; the content column stays transparent over it.
+ */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: var(--ds-radius-full);
+    opacity: var(--ds-ambient-opacity);
+    filter: blur(var(--ds-ambient-blur));
+  }
+  &::before {
+    inset-block-start: -16rem;
+    inset-inline-start: 38%;
+    inline-size: 45rem;
+    block-size: 45rem;
+    background-color: var(--ds-color-ambient-1);
+  }
+  &::after {
+    inset-block-end: -10rem;
+    inset-inline-end: -7.5rem;
+    inline-size: 32.5rem;
+    block-size: 32.5rem;
+    background-color: var(--ds-color-ambient-2);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    display: none;
   }
 }
 

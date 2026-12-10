@@ -14,7 +14,7 @@ const meta = {
     trigger: <Button variant="danger">Sil</Button>,
     footer: (
       <>
-        <Button variant="outline">Vazgeç</Button>
+        <Button variant="secondary">Vazgeç</Button>
         <Button variant="danger">Sil</Button>
       </>
     ),

@@ -11,7 +11,12 @@ export const tabsContract = defineContract({
     value: { type: 'string', description: 'Controlled active tab.' },
     defaultValue: { type: 'string', description: 'Initial tab when uncontrolled.' },
     onValueChange: { type: 'function', description: 'Called with the new tab value.' },
-    variant: { values: ['line', 'pill'], default: 'line', description: 'TabsList look.' },
+    variant: {
+      values: ['pill', 'line'],
+      default: 'pill',
+      description:
+        'TabsList look: a segmented pill track, or `line` (underline) for dense page navigation.',
+    },
   },
   example:
     '<Tabs defaultValue="a"><TabsList><TabsTrigger value="a">Genel</TabsTrigger></TabsList><TabsContent value="a">…</TabsContent></Tabs>',

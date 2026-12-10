@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { toOklch } from '../color/convert.js';
+import type { ColorValue } from '../value/parse.js';
 import { legacyFixture, rowOf, type LegacyVariables } from '../../test/legacy-rows.js';
 import {
   applyLegacyEditToDocument,
@@ -104,7 +106,11 @@ describe('fromLegacyTheme', () => {
     (primary) => {
       const theme = row();
       theme.lightColors.primary = primary;
-      losslessBothModes(theme);
+      const { document, notes } = fromLegacyTheme(theme, 'Acme');
+      expect(compareLegacyConversion(theme, document)).toEqual([]);
+      // Kept as stored; over the identity E canvas its button text may fall below AA, which is
+      // reported rather than changed.
+      expect(notes.filter((n) => n.lossy && !n.path.startsWith('/contrast/'))).toEqual([]);
     },
   );
 
@@ -137,9 +143,12 @@ describe('fromLegacyTheme', () => {
     );
   });
 
-  it("fontFamily 'Inter' → typography; 'ui-monospace' mono → non-lossy note", () => {
+  it("fontFamily 'Inter' (the old default) → preset font; 'ui-monospace' mono → non-lossy note", () => {
     const { document, notes, lossless } = fromLegacyTheme(row(), 'Acme');
-    expect(document.typography).toEqual({ fontFamily: 'Inter' });
+    expect(document.typography).toBeUndefined();
+    expect(toCssVariables(resolveTheme(document), 'light')['--ds-font-family-sans']).toMatch(
+      /^Manrope,/,
+    );
     expect(notes).toContainEqual(
       expect.objectContaining({ path: '/fontFamilyMono', lossy: false }),
     );
@@ -198,20 +207,18 @@ describe('fromLegacyTheme never throws for row content', () => {
     'garbage',
     'var(--x)',
   ];
-  it.each(['light', 'dark'] as const)(
-    'every %s palette key × odd values',
-    (mode) => {
-      const keys = Object.keys(row()[`${mode}Colors`]).filter((k) => k !== 'chartColors');
-      for (const key of keys) {
-        for (const value of odd) {
-          const theme = row();
-          (theme[`${mode}Colors`] as unknown as Record<string, unknown>)[key] = value;
-          expect(() => fromLegacyTheme(theme, 'Acme')).not.toThrow();
-        }
-      }
-    },
-    30_000,
+  const cases = (['light', 'dark'] as const).flatMap((mode) =>
+    Object.keys(row()[`${mode}Colors`])
+      .filter((k) => k !== 'chartColors')
+      .map((key) => [mode, key] as const),
   );
+  it.each(cases)('%s palette key %s × odd values', (mode, key) => {
+    for (const value of odd) {
+      const theme = row();
+      (theme[`${mode}Colors`] as unknown as Record<string, unknown>)[key] = value;
+      expect(() => fromLegacyTheme(theme, 'Acme')).not.toThrow();
+    }
+  });
 });
 
 describe('applyLegacyEditToDocument', () => {
@@ -293,3 +300,61 @@ function legacyOf(document: Parameters<typeof resolveTheme>[0]): LegacyTheme {
     dark: vars('dark'),
   });
 }
+
+describe('identity E conversion', () => {
+  const hueDistance = (a: number, b: number): number => {
+    const d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+  };
+  const BRAND_DERIVED = [
+    'color.focus.ring',
+    'sidebar.ring',
+    'color.surface.accent',
+    'color.text.on-accent',
+    'sidebar.accent',
+    'sidebar.on-accent',
+    'sidebar.primary',
+    'color.action.primary',
+  ];
+
+  it('a row with its own primary gets brand-derived accents, not the default blue', () => {
+    const theme = row();
+    theme.lightColors.primary = '#e11d48';
+    const { document } = fromLegacyTheme(theme, 'Acme');
+    expect(document.brand?.primary).toBe('#e11d48');
+    for (const section of ['light', 'dark'] as const) {
+      const overridden = Object.keys(document.overrides?.[section] ?? {});
+      expect(
+        overridden.filter((path) => BRAND_DERIVED.includes(path)),
+        section,
+      ).toEqual([]);
+    }
+    const resolved = resolveTheme(document);
+    for (const mode of ['light', 'dark'] as const) {
+      for (const path of BRAND_DERIVED) {
+        const [, chroma, hue] = toOklch(resolved[mode][path]?.value as ColorValue).components;
+        if (chroma < 0.02) continue;
+        expect(hueDistance(hue, 270), `${mode} ${path}`).toBeGreaterThan(30);
+      }
+    }
+  });
+
+  it('a kept text colour that fails AA on the E surfaces is reported and the conversion is not lossless', () => {
+    const theme = row();
+    theme.lightColors.mutedForeground = '#737373';
+    const { document, notes, lossless } = fromLegacyTheme(theme, 'Acme');
+    expect(document.overrides?.light?.['color.text.muted']).toBe('#737373');
+    expect(lossless).toBe(false);
+    expect(notes).toContainEqual(
+      expect.objectContaining({
+        lossy: true,
+        path: '/contrast/light/color.text.muted/color.surface.canvas',
+      }),
+    );
+  });
+
+  it('a font other than the old default is kept', () => {
+    const { document } = fromLegacyTheme({ ...row(), fontFamily: 'Roboto' }, 'Acme');
+    expect(document.typography).toEqual({ fontFamily: 'Roboto' });
+  });
+});
