@@ -1,6 +1,9 @@
 /*
- * The column is the shell's sidebar width; the visible sidebar is a floating glass panel inset
- * from the viewport edges inside it (the page's own padding is the gap on the other side).
+ * The sidebar sets its own width and the shell's column follows it; the visible sidebar is a
+ * floating glass panel inset from the viewport edges inside it (the page's own padding is the gap
+ * on the other side). The width comes from the sidebar's own `data-collapsed`, which is right on
+ * its first render: the shell learns the state from an effect, after the first paint, so a width
+ * taken from the shell would show a persisted collapsed sidebar at full width and then animate it.
  */
 .root {
   --_inset: var(--ds-space-4);
@@ -10,15 +13,14 @@
   align-self: start;
   box-sizing: border-box;
   block-size: var(--ds-shell-viewport-height, 100%);
-  inline-size: var(--ds-shell-sidebar-width, var(--ds-size-shell-sidebar));
+  inline-size: var(--ds-size-shell-sidebar);
   padding-block: var(--_inset);
   padding-inline-start: var(--_inset);
   color: var(--ds-sidebar-foreground);
   transition: inline-size var(--ds-motion-duration-base) var(--ds-motion-easing-standard);
 
-  /* Outside an AppShell (no shell variable) a collapsed sidebar is the rail width. */
   &[data-collapsed] {
-    inline-size: var(--ds-shell-sidebar-width, var(--ds-size-shell-sidebar-collapsed));
+    inline-size: var(--ds-size-shell-sidebar-collapsed);
   }
 
   @media (max-width: 767.98px) {

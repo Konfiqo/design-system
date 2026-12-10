@@ -6,7 +6,8 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: var(--ds-shell-sidebar-width) minmax(0, 1fr);
+  /* The sidebar sets the column's width (see sidebar.module.css). */
+  grid-template-columns: auto minmax(0, 1fr);
   min-block-size: 100%;
   background-color: var(--ds-color-surface-canvas);
   color: var(--ds-color-text-default);

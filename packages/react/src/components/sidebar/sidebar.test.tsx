@@ -257,3 +257,22 @@ describe('SidebarGroup', () => {
     await expectNoAxeViolations(collapsed.container);
   });
 });
+
+describe('Sidebar width', () => {
+  // The shell learns the sidebar's state from an effect, after the first paint. A width taken
+  // from the shell would paint a persisted collapsed sidebar at full width and then animate it
+  // to the rail on every load; the sidebar's own `data-collapsed` is right from its first render.
+  const css = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
+
+  it('a collapsed sidebar takes the rail width from its own state, not the shell', () => {
+    const collapsed =
+      /&\[data-collapsed\]\s*\{([^}]*)\}/.exec(css('sidebar.module.css'))?.[1] ?? '';
+    expect(collapsed).toContain('inline-size: var(--ds-size-shell-sidebar-collapsed)');
+    expect(collapsed).not.toContain('--ds-shell-sidebar-width');
+  });
+
+  it("the shell's sidebar column follows the sidebar's width", () => {
+    const shell = css('../app-shell/app-shell.module.css');
+    expect(shell).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\)/);
+  });
+});
