@@ -76,7 +76,7 @@
   );
   padding-inline: calc(var(--ds-space-3) + var(--ds-space-0-5));
   overflow: hidden;
-  color: var(--ds-color-text-default);
+  color: var(--ds-sidebar-foreground);
   font-weight: var(--ds-font-weight-extrabold);
   white-space: nowrap;
 
@@ -120,7 +120,9 @@
 .sectionTitle {
   margin: 0;
   padding: var(--ds-space-1) var(--ds-space-3);
-  color: var(--ds-color-text-muted);
+  /* Quieter than the items, from the sidebar's own foreground: a preset may paint the sidebar
+     dark on a light page, where the page's muted text would not read. */
+  color: color-mix(in oklab, var(--ds-sidebar-foreground) 78%, transparent);
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
   letter-spacing: calc(var(--ds-type-label-letter-spacing) * 1em);
@@ -151,7 +153,7 @@
 
   &:hover {
     background-color: color-mix(in oklab, var(--ds-sidebar-foreground) 8%, transparent);
-    color: var(--ds-color-text-default);
+    color: var(--ds-sidebar-foreground);
   }
   /* The current page: a raised pill in the accent colour. */
   &[data-active],
@@ -176,7 +178,7 @@
   &[data-trail]:hover {
     background-color: color-mix(in oklab, var(--ds-sidebar-foreground) 8%, transparent);
     box-shadow: none;
-    color: var(--ds-color-text-default);
+    color: var(--ds-sidebar-foreground);
   }
   &:focus-visible {
     outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-solid);
