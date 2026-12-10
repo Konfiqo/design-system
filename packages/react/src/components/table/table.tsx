@@ -64,11 +64,18 @@ export interface TableHeadProps extends Omit<ComponentPropsWithRef<'th'>, 'align
   align?: TableAlign;
   /** Current sort of this column (sets aria-sort). */
   sort?: TableSort;
+  /**
+   * Shrink the column to its content and keep it on one line, so the
+   * remaining width goes to the columns without `fit`. For short values:
+   * ranks, codes, amounts, statuses, dates.
+   */
+  fit?: boolean;
 }
 
 export function TableHead({
   align = 'start',
   sort,
+  fit = false,
   scope = 'col',
   className,
   ...rest
@@ -80,6 +87,7 @@ export function TableHead({
       aria-sort={sort ? ARIA_SORT[sort] : undefined}
       className={cx(styles.head, className)}
       data-align={align}
+      data-fit={fit ? '' : undefined}
     />
   );
 }
@@ -88,11 +96,14 @@ export interface TableCellProps extends Omit<ComponentPropsWithRef<'td'>, 'align
   align?: TableAlign;
   /** Tabular figures, end-aligned. */
   numeric?: boolean;
+  /** Keep the text on one line: use it in a column whose head has `fit`. */
+  fit?: boolean;
 }
 
 export function TableCell({
   align = 'start',
   numeric = false,
+  fit = false,
   className,
   ...rest
 }: TableCellProps) {
@@ -102,6 +113,7 @@ export function TableCell({
       className={cx(styles.cell, className)}
       data-align={align}
       data-numeric={numeric ? '' : undefined}
+      data-fit={fit ? '' : undefined}
     />
   );
 }

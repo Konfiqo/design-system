@@ -72,6 +72,38 @@ describe('Table', () => {
     expect(screen.getByRole('columnheader').getAttribute('aria-sort')).toBe(aria);
   });
 
+  it('fit shrinks a column to its content; other columns are untouched', () => {
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead fit>No</TableHead>
+            <TableHead>Müşteri</TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>,
+    );
+    const [fit, rest] = screen.getAllByRole('columnheader');
+    expect(fit?.dataset['fit']).toBe('');
+    expect(rest?.dataset['fit']).toBeUndefined();
+  });
+
+  it('a fit cell keeps its text on one line', () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell fit>9 Ara 2026 01:47</TableCell>
+            <TableCell>Ayşe Yılmaz</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const [fit, rest] = screen.getAllByRole('cell');
+    expect(fit?.dataset['fit']).toBe('');
+    expect(rest?.dataset['fit']).toBeUndefined();
+  });
+
   it('marks selected rows and numeric cells', () => {
     render(<Sample />);
     const rows = screen.getAllByRole('row');
