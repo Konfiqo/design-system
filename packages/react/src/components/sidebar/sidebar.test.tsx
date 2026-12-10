@@ -274,5 +274,21 @@ describe('Sidebar width', () => {
   it("the shell's sidebar column follows the sidebar's width", () => {
     const shell = css('../app-shell/app-shell.module.css');
     expect(shell).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\)/);
+
+describe('Sidebar text colours', () => {
+  // A preset may paint the sidebar dark on a light page (midnight-ocean, corporate-blue): text on
+  // the sidebar must follow the sidebar's own foreground, never the page's text colours.
+  const css = readFileSync(join(import.meta.dirname, 'sidebar.module.css'), 'utf8');
+  const page = /var\(--ds-color-text-(default|muted)\)/;
+
+  it('no sidebar text takes a page text colour', () => {
+    expect(css).not.toMatch(page);
+  });
+
+  it('the header and section titles use the sidebar foreground', () => {
+    const block = (selector: string) =>
+      new RegExp(`\\${selector}\\s*\\{([^}]*)`).exec(css)?.[1] ?? '';
+    expect(block('.header')).toContain('var(--ds-sidebar-foreground)');
+    expect(block('.sectionTitle')).toContain('var(--ds-sidebar-foreground)');
   });
 });
