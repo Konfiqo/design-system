@@ -31,10 +31,12 @@ export const Default: Story = {
       <TableCaption>Son siparişler</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>No</TableHead>
+          <TableHead fit>No</TableHead>
           <TableHead sort="asc">Müşteri</TableHead>
-          <TableHead>Durum</TableHead>
-          <TableHead align="end">Tutar</TableHead>
+          <TableHead fit>Durum</TableHead>
+          <TableHead fit align="end">
+            Tutar
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

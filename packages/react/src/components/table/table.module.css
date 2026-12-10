@@ -97,6 +97,16 @@
   }
 }
 
+/* A fit column takes the width of its widest cell; the table's spare width
+   goes to the other columns. */
+.head[data-fit] {
+  inline-size: 1%;
+}
+
+.cell[data-fit] {
+  white-space: nowrap;
+}
+
 .head {
   padding-block: calc(var(--ds-space-2) + var(--ds-space-0-5));
   background-color: var(--ds-color-surface-subtle);
