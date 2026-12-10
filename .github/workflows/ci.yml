@@ -44,4 +44,13 @@ jobs:
           diff -u /tmp/first.sha /tmp/second.sha
       - name: Changeset status
         if: github.event_name == 'pull_request'
-        run: pnpm changeset status --since="origin/${{ github.base_ref }}"
+        # A version PR (`pnpm version-packages`) consumes every pending changeset and
+        # bumps the packages itself, so it has none left to show: skip the check there.
+        run: |
+          consumed="$(git diff --diff-filter=D --name-only "origin/${{ github.base_ref }}...HEAD" -- '.changeset/*.md')"
+          pending="$(find .changeset -name '*.md' ! -name README.md)"
+          if [ -n "$consumed" ] && [ -z "$pending" ]; then
+            echo "Version PR: all pending changesets consumed."
+            exit 0
+          fi
+          pnpm changeset status --since="origin/${{ github.base_ref }}"
