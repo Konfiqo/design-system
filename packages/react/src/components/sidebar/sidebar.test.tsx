@@ -274,6 +274,8 @@ describe('Sidebar width', () => {
   it("the shell's sidebar column follows the sidebar's width", () => {
     const shell = css('../app-shell/app-shell.module.css');
     expect(shell).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\)/);
+  });
+});
 
 describe('Sidebar text colours', () => {
   // A preset may paint the sidebar dark on a light page (midnight-ocean, corporate-blue): text on
