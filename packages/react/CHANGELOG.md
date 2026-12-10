@@ -1,5 +1,15 @@
 # @konfiqo/react
 
+## 1.1.1
+
+### Patch Changes
+
+- 3a9c358: A sidebar that starts collapsed (a persisted preference, `collapsed` or `defaultCollapsed`) is painted at the rail width from the first frame instead of animating there from full width on every load. The sidebar sets its own width and the `AppShell` column follows it.
+- b67a8bc: Sidebar text (the header, section titles and the hover colour of items) follows the sidebar's own foreground instead of the page's text colours. Presets that paint the sidebar dark on a light page (midnight-ocean, corporate-blue) showed the header in the sidebar's own background colour, so it could not be seen.
+- @konfiqo/foundations@1.1.1
+  - @konfiqo/icons-react@1.1.1
+  - @konfiqo/tokens@1.1.1
+
 ## 1.1.0
 
 ### Minor Changes

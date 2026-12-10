@@ -1,5 +1,11 @@
 # @konfiqo/foundations
 
+## 1.1.1
+
+### Patch Changes
+
+- @konfiqo/tokens@1.1.1
+
 ## 1.1.0
 
 ### Patch Changes
