@@ -1,5 +1,17 @@
 # @konfiqo/react
 
+## 1.2.0
+
+### Minor Changes
+
+- 9e46d7c: `LayerHost` takes an optional `onRevoke(listener)`. When the host takes the screen back on its own (a sandbox frame's close button), the open dialog, sheet, popover, select, menu or date picker closes through its `onOpenChange(false)`, and the provider releases nothing. The custom-code sandbox already passes a host with `onRevoke`.
+
+### Patch Changes
+
+- @konfiqo/foundations@1.2.0
+  - @konfiqo/icons-react@1.2.0
+  - @konfiqo/tokens@1.2.0
+
 ## 1.1.1
 
 ### Patch Changes
