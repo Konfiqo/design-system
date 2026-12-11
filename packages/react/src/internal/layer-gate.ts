@@ -13,6 +13,11 @@ export interface LayerHost {
   acquire(): Promise<boolean>;
   /** Called once the last layer has closed and its exit animation has ended. */
   release(): void;
+  /**
+   * Optional: the host took the screen back on its own (e.g. its close button). The open layers
+   * close through their `onOpenChange(false)`, and nothing is released. Returns an unsubscribe.
+   */
+  onRevoke?(listener: () => void): () => void;
 }
 
 /**
@@ -24,10 +29,33 @@ export class ScreenHold {
   private count = 0;
   private held = false;
   private pending: Promise<boolean> | null = null;
+  private unsubscribe: (() => void) | undefined;
+  private readonly revokeListeners = new Set<() => void>();
 
   /** Set by the provider before any layer can ask. */
   setHost(host: LayerHost | undefined): void {
+    if (host === this.host) return;
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
     this.host = host;
+    this.unsubscribe = host?.onRevoke?.(() => {
+      this.revoke();
+    });
+  }
+
+  /** Tells a granted layer when the host takes the screen back. Returns an unsubscribe. */
+  onRevoke(listener: () => void): () => void {
+    this.revokeListeners.add(listener);
+    return () => {
+      this.revokeListeners.delete(listener);
+    };
+  }
+
+  /** The host already freed the screen: forget the hold without a release, close the layers. */
+  private revoke(): void {
+    if (!this.held) return;
+    this.held = false;
+    for (const listener of [...this.revokeListeners]) listener();
   }
 
   /** A layer asks to open: true at once while held, else after the host answers. */
@@ -91,10 +119,15 @@ export function useLayerGate(requested: boolean, onDenied: () => void): boolean 
     if (!hold || !requested) return undefined;
     let live = true;
     let counted = true;
+    let stopListening: (() => void) | undefined;
     void hold.claim().then((ok) => {
       if (!live) return;
       if (ok) {
         setGranted(true);
+        stopListening = hold.onRevoke(() => {
+          setGranted(false);
+          denied.current();
+        });
         return;
       }
       // A refused layer gives its count back at once: a controlled caller may keep `open` true.
@@ -104,6 +137,7 @@ export function useLayerGate(requested: boolean, onDenied: () => void): boolean 
     });
     return () => {
       live = false;
+      stopListening?.();
       setGranted(false);
       if (counted) hold.leave();
     };
