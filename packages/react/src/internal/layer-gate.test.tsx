@@ -92,6 +92,43 @@ describe('layer host', () => {
     expect(host.acquire).toHaveBeenCalledTimes(2);
   });
 
+  it('a revoke closes the open layer through onOpenChange(false) and releases nothing', async () => {
+    const { host, answer } = fakeHost();
+    let revoke: (() => void) | undefined;
+    const revocable: LayerHost = {
+      ...host,
+      onRevoke: (listener) => {
+        revoke = listener;
+        return () => {
+          if (revoke === listener) revoke = undefined;
+        };
+      },
+    };
+    const onOpenChange = vi.fn();
+    render(
+      <Framed host={revocable}>
+        <Dialog title="Sil" trigger={<Button>Aç</Button>} onOpenChange={onOpenChange} />
+      </Framed>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Aç' }));
+    await answer(true);
+    expect(screen.getByRole('dialog', { name: 'Sil' })).toBeTruthy();
+
+    await act(async () => {
+      revoke?.();
+      await Promise.resolve();
+    });
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(host.release).not.toHaveBeenCalled();
+
+    // The host took the screen back: a new open asks it again.
+    await userEvent.click(screen.getByRole('button', { name: 'Aç' }));
+    expect(host.acquire).toHaveBeenCalledTimes(2);
+  });
+
   it('a nested select inside an open dialog opens without a second acquire', async () => {
     const { host, answer } = fakeHost();
     render(
