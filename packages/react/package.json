@@ -1,6 +1,6 @@
 {
   "name": "@konfiqo/react",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Accessible React components styled with design-token CSS variables. Works with Next.js App Router.",
   "license": "MIT",
   "repository": {
